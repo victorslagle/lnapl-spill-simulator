@@ -123,7 +123,7 @@ figcaption em{color:var(--ink)}
 <div class="scroll"><table class="stack" id="ptable"><thead><tr><th>Symbol</th><th>Code name</th><th>Meaning</th><th>Default</th><th>Units</th><th>Label</th><th>Basis</th></tr></thead><tbody></tbody></table></div>
 
 <h2 id="borehole">Borehole 015 comparison</h2>
-<p>The base model reproduces the lens: its peak sits within 0.1 m of the observed peak and its column is 30% short. The 50 × 100 row (0.1 m cells) is the reported result, about 3% from grid-converged. The 50 × 50 rows are kept for comparison with the page default. Every run misses the 0.1 to 0.3 oil saturation observed between 424 and 430 m.</p>
+<p>The base model reproduces the lens: its peak sits within 0.1 m of the observed peak and its column is 30% short. The 50 × 100 row (0.1 m cells) is the reported result, about 3% from grid-converged. Every run misses the 0.1 to 0.3 oil saturation observed between 424 and 430 m.</p>
 <div class="scroll"><table class="stack"><thead><tr><th>Profile</th><th>Oil column (m)</th><th>Peak S<sub>o</sub></th><th>Peak at (m)</th><th>Mean S<sub>o</sub> above 424.2 m</th></tr></thead><tbody>
 <tr><td>Observed (USGS Panel 4)</td><td>0.92</td><td>0.59</td><td>423.4</td><td>0.12</td></tr>
 <tr><td>USGS uniform simulation (Essaid et al. 1993)</td><td>0.61</td><td>0.83</td><td>423.8</td><td>0.00</td></tr>
@@ -132,7 +132,7 @@ figcaption em{color:var(--ink)}
 <tr><td>Entrapment and water table fluctuation, 50 × 50</td><td>0.84</td><td>0.72</td><td>423.1</td><td>0.05</td></tr>
 </tbody></table></div>
 <div class="alignrow">
-<figure><img src="figures/fig_profile_015.png" alt="Oil saturation profile at borehole 015: observed, USGS uniform simulation and this model"><figcaption><em>Figure 4: Simulated Oil Saturation Profile, Borehole 015.</em> Base model (Python reference, 50 × 50) against the digitized Panel 4 profiles. Drawn on the Panel 4 elevation scale, so the two figures line up.</figcaption></figure>
+<figure><img src="figures/fig_profile_015.png" alt="Oil saturation profile at borehole 015: observed, USGS uniform simulation and this model"><figcaption><em>Figure 4: Simulated Oil Saturation Profile, Borehole 015.</em> Base model (Python reference, 50 × 50) against the digitized Panel 4 profiles.</figcaption></figure>
 <figure><img src="assets/usgs_panel4_profiles.jpg" alt="USGS Panel 4 simulated and observed oil saturation profiles at borehole 015"><figcaption><em>Figure 5: Published Oil Saturation Profiles, Borehole 015 (USGS Panel 4).</em> USGS simulations (left three) and the observed profile (right). <a href="https://mn.water.usgs.gov/projects/bemidji/results/panel4.html" target="_blank" rel="noopener">Panel 4 of 4</a>.</figcaption></figure>
 </div>
 
@@ -141,7 +141,7 @@ figcaption em{color:var(--ink)}
 <div class="evorow">
 <figure class="evg"><img src="animations/bemidji_core_fine.gif" alt="Animation of the base model, capillary-gravity flow, 50 by 100 grid, oil saturation from 1 day to 10 years"><figcaption><em>Figure 6: Base Model Oil Saturation Over Time.</em> Capillary-gravity flow, 50 × 100 grid (0.1 m cells), 65 frames from 1 day to 10 years.</figcaption></figure>
 <figure class="evg"><img src="animations/bemidji_complexity_2_3.gif" alt="Animation with oil entrapment and water table fluctuation, oil saturation from 1 day to 10 years"><figcaption><em>Figure 7: Oil Saturation Over Time with Oil Entrapment and Water Table Fluctuation.</em> Water table rising and falling 0.5 m each year, oil trapped where water returns. 84 frames.</figcaption></figure>
-<figure class="evp"><img src="assets/usgs_panel1_oil_section.jpg" alt="USGS observed oil saturation cross-section, wells 018 to 013"><figcaption><em>Figure 8: Observed Oil Saturation (USGS Panel 1).</em> About 10 years after the spill, drawn at the same vertical scale as Figures 6 and 7 with 420 m aligned. <a href="https://mn.water.usgs.gov/projects/bemidji/results/panel1.html" target="_blank" rel="noopener">Panel 1 of 4</a>.</figcaption></figure>
+<figure class="evp"><img src="assets/usgs_panel1_oil_section.jpg" alt="USGS observed oil saturation cross-section, wells 018 to 013"><figcaption><em>Figure 8: Observed Oil Saturation (USGS Panel 1).</em> About 10 years after the spill. <a href="https://mn.water.usgs.gov/projects/bemidji/results/panel1.html" target="_blank" rel="noopener">Panel 1 of 4</a>.</figcaption></figure>
 </div>
 
 <h2 id="complexity">Added physical processes</h2>
