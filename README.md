@@ -11,8 +11,9 @@ Victor Slagle, 2026. Developed from a final project for CE173 Groundwater and Se
 | Page | What it is |
 |---|---|
 | `index.html` | The simulator: parameters, added physical processes, cross-section, profile, animations |
-| `docs.html` | How it works: governing equations, numerical solution, verification, limitations, references |
-| `results.html` | Bemidji case study: comparison with the USGS data, added processes, sensitivity, grid, verification |
+| `docs.html` | How it works: governing equations, numerical method and solution, algorithm, added processes, limitations, references |
+| `results.html` | Case study (Bemidji): data, parameters, comparison with the USGS observations, calibration, sensitivity, grid, verification and validation |
+| `improvements.html` | Ways to improve the simulator |
 
 Open `index.html` directly from the folder or from GitHub Pages. Data files are also shipped as `.js`, so the pages work from `file://` as well as when served.
 
@@ -31,7 +32,7 @@ Long runs (fine grid, water table fluctuation, sensitivity sweeps) belong here r
 
 | Step | Command |
 |---|---|
-| Pages from templates | `python build_pages.py` (index.html, docs.html, results.html) |
+| Pages from templates | `python build_pages.py` (index, docs, results, improvements). `nav.py` is the shared tab bar, `cite.py` the reference list |
 | Flowcharts | `python make_flowchart.py` |
 | Location maps | `npm install` then `npm run maps` |
 | Borehole profile figure | `python make_profile_fig.py` |

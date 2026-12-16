@@ -11,10 +11,10 @@ Equation references [s.u.n] follow docs.html section numbering. Algorithm steps 
 match the flowchart on results.html and the same comments in solver_core.js. IDs (A#, BC#, V#, D-##) follow project_log.md.
 
 Notation follows CE173 Lectures 25 (Movement of Separate Phase) and 26
-(Unsaturated Flow), see docs.html Section 3.0a. Porosity is n (code name phi),
+(Unsaturated Flow), see docs.html Section 2.2a. Porosity is n (code name phi),
 van Genuchten n is n_vG (code name n_vg), capillary pressure P_C,ow = P_o - P_w
 and P_C,ao = P_a - P_o, written as heads psi_C = P_C / (rho_w g). The governing
-equation [3.2.5] is the Lecture 25 multiphase equation [3.1.1] with passive air.
+equation [2.2.5] is the Lecture 25 multiphase equation [2.1.1] with passive air.
 
 Primary unknowns per cell, in water-equivalent pressure head [m]:
     psi_w = P_w / (rho_w g)      water pressure head
@@ -46,7 +46,7 @@ YEAR = 365.25 * DAY
 
 
 # ---------------------------------------------------------------------------
-# Default parameters (parameter register, project_log.md Section 6)
+# Default parameters (parameter register, project_log.md Section 4)
 # Code names are identical in defaults.json and the HTML page.
 # ---------------------------------------------------------------------------
 DEFAULTS = {
@@ -88,10 +88,10 @@ def beta_ao_from(beta_ow):
 
 
 # ---------------------------------------------------------------------------
-# Material relations, [3.4.3] to [3.5.2]
+# Material relations, [2.4.3] to [2.5.2]
 # ---------------------------------------------------------------------------
 def vg(X, alpha, n):
-    """Effective saturation from scaled capillary head X = beta psi_C [m], [3.4.4], [3.4.5].
+    """Effective saturation from scaled capillary head X = beta psi_C [m], [2.4.4], [2.4.5].
     S = [1 + (alpha X)^n_vG]^(-m), m = 1 - 1/n_vG, for X > 0, S = 1 for X <= 0.
     The argument n is n_vG (n is porosity in the course notation)."""
     m = 1.0 - 1.0 / n
@@ -109,31 +109,31 @@ def psi_o_star(psi_w, beta_ao):
 
 def saturations(psi_w, psi_o, p, alpha):
     """Return (S_w, S_t, S_o) for heads psi_w, psi_o [m].
-    alpha may be scalar or per-cell (Tier 4). [3.4.1] to [3.4.8]."""
+    alpha may be scalar or per-cell (Tier 4). [2.4.1] to [2.4.8]."""
     b_ow, b_ao = p["beta_ow"], beta_ao_from(p["beta_ow"])
     swr = p["S_wr"]
     po = np.maximum(psi_o, psi_o_star(psi_w, b_ao))       # oil-free clamp
-    psiC_ao = -po                                         # [3.4.1], [3.4.2], P_C,ao = P_a - P_o, P_a = 0
-    psiC_ow = po - psi_w                                  # [3.4.1], [3.4.2], P_C,ow = P_o - P_w
+    psiC_ao = -po                                         # [2.4.1], [2.4.2], P_C,ao = P_a - P_o, P_a = 0
+    psiC_ow = po - psi_w                                  # [2.4.1], [2.4.2], P_C,ow = P_o - P_w
     Sbt = vg(b_ao * psiC_ao, alpha, p["n_vg"])
     Sbw = vg(b_ow * psiC_ow, alpha, p["n_vg"])
     Sbw = np.minimum(Sbw, Sbt)
-    Sw = swr + (1.0 - swr) * Sbw                         # [3.4.3] inverted
+    Sw = swr + (1.0 - swr) * Sbw                         # [2.4.3] inverted
     St = swr + (1.0 - swr) * Sbt
     return Sw, St, St - Sw
 
 
 def kr_water(Sw, p):
-    """Mualem water relative permeability, [3.5.1]."""
+    """Mualem water relative permeability, [2.5.1]."""
     m = 1.0 - 1.0 / p["n_vg"]
     Sb = np.clip((Sw - p["S_wr"]) / (1.0 - p["S_wr"]), 0.0, 1.0)
     return np.sqrt(Sb) * (1.0 - (1.0 - Sb ** (1.0 / m)) ** m) ** 2
 
 
 def kr_oil(Sw, So, S_im, p):
-    """Parker et al. (1987) oil relative permeability, [3.5.2].
+    """Parker et al. (1987) oil relative permeability, [2.5.2].
     S_im is immobile oil (Tier 1 residual and Tier 2 trapped). Only free oil
-    So_f = max(0, So - S_im) enters the formula, [7.1.1]."""
+    So_f = max(0, So - S_im) enters the formula, [5.1.1]."""
     m = 1.0 - 1.0 / p["n_vg"]
     swr = p["S_wr"]
     Sbw = np.clip((Sw - swr) / (1.0 - swr), 0.0, 1.0)
@@ -145,7 +145,7 @@ def kr_oil(Sw, So, S_im, p):
 
 
 def land_trapped(S_rev, S_trmax):
-    """Land (1968) entrapment as written on Panel 3, [7.1.2]:
+    """Land (1968) entrapment as written on Panel 3, [5.1.2]:
     S_tr = S_rev / [1 - S_rev (1 - 1/S_trmax)]."""
     return S_rev / (1.0 - S_rev * (1.0 - 1.0 / S_trmax))
 
@@ -173,7 +173,7 @@ class Model:
         self.x = self.X.ravel()
         self.z = self.Z.ravel()
 
-        # permeability and hydraulic conductivity, [3.2.3]
+        # permeability and hydraulic conductivity, [2.2.3]
         if 4 in self.tiers:
             k_cell = self._k_field_panel2()
         else:
@@ -181,7 +181,7 @@ class Model:
         self.k_cell = k_cell
         Kx = k_cell * p["rho_w"] * G / p["mu_w"]             # m/s, water
         Kz = Kx / p["kx_kz"]
-        # Miller-Miller scaling of alpha, [7.1.4] (Tier 4 only)
+        # Miller-Miller scaling of alpha, [5.1.4] (Tier 4 only)
         if 4 in self.tiers:
             ka = math.exp(np.mean(np.log(k_cell)))
             self.alpha = p["alpha_vg"] * np.sqrt(k_cell / ka)
@@ -193,7 +193,7 @@ class Model:
         # face lists: (cell a, cell b, intrinsic conductance per volume [1/s], dz_ab)
         fa, fb, Tf, dzf = [], [], [], []
         idx = np.arange(self.N).reshape(nz, nx)
-        # horizontal faces, harmonic mean, [5.1.1]
+        # horizontal faces, harmonic mean, [3.1.1]
         a, b = idx[:, :-1].ravel(), idx[:, 1:].ravel()
         Kh = 2 * Kx[a] * Kx[b] / (Kx[a] + Kx[b])
         fa.append(a); fb.append(b); Tf.append(Kh / self.dx ** 2); dzf.append(np.zeros(a.size))
@@ -236,7 +236,7 @@ class Model:
         lk = lk - lk.mean() + math.log10(self.p["k"])
         return 10.0 ** lk
 
-    # -- boundary heads, BC1 and [7.1.3] --------------------------------
+    # -- boundary heads, BC1 and [5.1.3] --------------------------------
     def boundary_head(self, t):
         p = self.p
         H0L = p["wt_z0"]
@@ -335,19 +335,19 @@ def assemble_flux(M, psi, kr_face, rho_r):
 
 
 def coupled_iteration(M, pw, po, Sw_n, So_n, dt, bc, S_im):
-    """One linearization of the coupled water-oil system ([3.2.4] for both phases, discretized as [5.2.1]).
+    """One linearization of the coupled water-oil system ([2.2.4] for both phases, discretized as [3.2.1]).
     Relative permeabilities are lagged (Picard), storage is linearized with the
     full 2x2 saturation Jacobian (mass-conservative form, Celia et al. 1990).
     Unknowns are interleaved per cell: [pw_0, po_0, pw_1, po_1, ...].
     bc: dict with src_w, src_o [1/s] and lists of Dirichlet boundary
     (cells, T [1/s], potential [m]) for water ('dir_w') and oil ('dir_o')."""
     N, phi, p = M.N, M.p["phi"], M.p
-    # (6) Coefficients at the guess: saturations, 2 x 2 storage block [5.2.2], kr [3.5.1] [3.5.2]
+    # (6) Coefficients at the guess: saturations, 2 x 2 storage block [3.2.2], kr [2.5.1] [2.5.2]
     Sw, So, dww, dwo, dow, doo = sat_jacobian(M, pw, po)
     doo = doo + p["eps_oil_storage"]
     krw = kr_water(Sw, p)
     kro = kr_oil(Sw, So, S_im, p) * M.mob_ratio
-    # (7) Assemble: upstream kr [5.2.3], face fluxes [6.2.1], storage [5.2.1]
+    # (7) Assemble: upstream kr [3.2.3], face fluxes [4.2.1], storage [3.2.1]
     pot_w = pw + M.z
     pot_o = po + M.rho_ro * M.z
     Tw, gw = assemble_flux(M, pw, upstream(krw, pot_w[M.fa], pot_w[M.fb], M.fa, M.fb), 1.0)
@@ -445,11 +445,11 @@ def field_bc(M, t, dt, krw):
 
 def run(params=None, tiers=(), out_times_yr=None, verbose=False, progress=None):
     """Run the cross-section model. Returns a results dict (JSON-serializable)."""
-    # (1) Set up grid and properties: cells, K [3.2.3], harmonic face K [5.1.1]
+    # (1) Set up grid and properties: cells, K [2.2.3], harmonic face K [3.1.1]
     M = Model(params, tiers)
     p = M.p
     phi = p["phi"]
-    # (2) Initial state: hydrostatic water, no oil (psi_o = psi_o*) [3.4.1]-[3.4.9]
+    # (2) Initial state: hydrostatic water, no oil (psi_o = psi_o*) [2.4.1]-[2.4.9]
     psi_w, psi_o = M.initial_state()
     Sw, St, So = saturations(psi_w, psi_o, p, M.alpha)
     So_max = So.copy()
@@ -470,7 +470,7 @@ def run(params=None, tiers=(), out_times_yr=None, verbose=False, progress=None):
     t0 = time.time()
 
     while t < t_end - 1e-6:
-        # (3) Choose the time step: spill or post-spill maximum, land on output times (Section 5.3)
+        # (3) Choose the time step: spill or post-spill maximum, land on output times (Section 3.3)
         dt_max = (p["dt_max_spill_d"] if t < ts else p["dt_max_d"]) * DAY
         dt = min(dt, dt_max, t_end - t)
         if t < ts:
@@ -478,7 +478,7 @@ def run(params=None, tiers=(), out_times_yr=None, verbose=False, progress=None):
         nxt = [o for o in out_times if o > t + 1e-6]
         if nxt:
             dt = min(dt, nxt[0] - t)
-        # (4) Boundary values at t + dt: immobile oil [7.1.1] [7.1.2], side heads [7.1.3], spill source
+        # (4) Boundary values at t + dt: immobile oil [5.1.1] [5.1.2], side heads [5.1.3], spill source
         S_im = np.maximum(S_im_res, S_tr)
         krw_now = kr_water(Sw, p)
         bc = field_bc(M, t, dt, krw_now)
@@ -501,7 +501,7 @@ def run(params=None, tiers=(), out_times_yr=None, verbose=False, progress=None):
         krw_c = kr_water(Sw_new, p)
         for cells, Tb, Hb in bc["dir_w"]:
             water_bnd += dt * M.dx * M.dz * (Tb * (Hb - (pw[cells] + M.z[cells]))).sum()
-        if 2 in M.tiers:     # Land entrapment on water imbibition, [7.1.2]
+        if 2 in M.tiers:     # Land entrapment on water imbibition, [5.1.2]
             imb = (Sw_new > Sw + 1e-6) & (So_max > 1e-4)
             trap = np.minimum(land_trapped(So_max, p["S_trmax"]), So_max)
             S_tr = np.where(imb, np.maximum(S_tr, trap), S_tr)
@@ -576,7 +576,7 @@ def verify_V1():
     """V1: static equilibrium and steady regional flow, no oil.
     The initial state (hydrostatic with gradient i) is the steady solution, so
     heads must not drift, and the horizontal Darcy flux below the water table
-    must equal K i (Darcy, [3.2.1], [3.2.2])."""
+    must equal K i (Darcy, [2.2.1], [2.2.2])."""
     p = {"V_spill": 0.0, "t_end_yr": 1.0, "nx": 40, "nz": 40}
     M = Model(p)
     psi_w0, _ = M.initial_state()
@@ -600,7 +600,7 @@ def verify_V2(nx=200, plot=None):
     """V2: Buckley-Leverett oil-water displacement, 1D horizontal column,
     liquid saturated (S_t = 1). Water injected at the left at flux q, outflow at
     the right. Capillarity made small (large alpha) so the analytic
-    Buckley-Leverett front applies. Relative permeabilities are [3.5.1], [3.5.2]
+    Buckley-Leverett front applies. Relative permeabilities are [2.5.1], [2.5.2]
     with S_t = 1."""
     L, q, phi = 10.0, 1e-5, 0.38
     p = dict(DEFAULTS)

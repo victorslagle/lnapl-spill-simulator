@@ -10,7 +10,8 @@
 :root{color-scheme:light dark;--bg:light-dark(#FAF9F6,#1C1B19);--ink:light-dark(#2C2C2A,#ECEAE3);--muted:light-dark(#5F5E5A,#A9A69C);--panel:light-dark(#F0EEE6,#262420);--line:light-dark(#D8D5C9,#3D3A32);--inp:light-dark(#FFFFFF,#201F1C);--inpb:light-dark(#B4B2A9,#5A574E);--obs:#D55E00;--mod:#0072B2;--ben:#009E73;--c4:#E69F00;--c5:#56B4E9;--c6:#CC79A7}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 'Times New Roman',Georgia,serif;padding:22px clamp(12px,3vw,30px);overflow-x:clip}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 'Times New Roman',Georgia,serif;padding:0 clamp(12px,3vw,30px) 22px;overflow-x:clip}
+body>.tabbar{margin-left:calc(-1*clamp(12px,3vw,30px));margin-right:calc(-1*clamp(12px,3vw,30px))}
 a{color:var(--mod)}
 h1{font-size:23px;font-weight:600;margin:0 0 4px;line-height:1.2}
 h2{font-size:18px;font-weight:600;margin:0 0 6px}
@@ -20,6 +21,10 @@ h2{font-size:18px;font-weight:600;margin:0 0 6px}
 .pkey{display:flex;flex-wrap:wrap;gap:0 24px;font-size:14px;max-width:1100px}.pkey>div{flex:1 1 260px}.pkey>div:last-child{flex-grow:2}.pkey p{margin:4px 0 2px}.pkey ul{margin:0 0 6px;padding-left:4px;list-style:none}.pkey li{margin:2px 0}.pkey li .tag,.pkey li .conf{margin:0 6px 0 0;display:inline-block;min-width:22px;text-align:center}
 .tag{font-size:11px;font-weight:bold;color:var(--muted);border:1px solid var(--line);border-radius:3px;padding:0 4px;margin-left:4px;font-style:normal;letter-spacing:.02em;text-transform:none}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.menu{position:relative;display:inline-block}.menu summary{list-style:none;cursor:pointer;border:1px solid var(--inpb);border-radius:4px;padding:3px 10px;font-size:13.5px;font-weight:400;background:var(--bg);min-height:28px;display:inline-flex;align-items:center}
+.menu summary::-webkit-details-marker{display:none}.menu .mlist{position:absolute;right:0;z-index:40;background:var(--bg);border:1px solid var(--line);border-radius:5px;box-shadow:0 3px 10px rgba(0,0,0,.18);padding:4px;display:flex;flex-direction:column;min-width:190px}
+.menu .mlist button{text-align:left;border:0;background:none;font-size:14px;padding:5px 9px;min-height:0}.menu .mlist button:hover{background:var(--panel)}
+#expSetMenu .mlist{left:0;right:auto}.btnlike{border:1px solid var(--inpb);border-radius:4px;padding:3px 10px;font-size:13.5px;font-weight:400;cursor:pointer;background:var(--bg);min-height:28px;display:inline-flex;align-items:center}
 .exp{margin-left:auto;display:inline-flex;gap:6px}.exp button{font-size:12.5px;min-height:26px;padding:2px 8px;font-weight:normal}
 :focus-visible{outline:3px solid #0072B2;outline-offset:2px}
 @media (prefers-reduced-motion: reduce){*{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
@@ -35,9 +40,9 @@ h2{font-size:18px;font-weight:600;margin:0 0 6px}
     <h1>LNAPL Spill Simulator</h1>
     <p class="sub">Light nonaqueous phase liquid (LNAPL) infiltration and spreading in a 2D vertical cross-section, oil and water flowing with air at atmospheric pressure, solved in your browser. Shading = oil saturation. Defaults are the Bemidji, Minnesota case study.</p>
   </div>
-  <span style="font-size:15px"><a href="results.html">Case study results</a> &middot; <a href="docs.html">Documentation and method &rarr;</a><button type="button" id="fontDn" class="themebtn" style="margin-left:10px" title="Smaller text" aria-label="Smaller text">A−</button><button type="button" id="fontUp" class="themebtn" style="margin-left:4px" title="Larger text" aria-label="Larger text">A+</button><button type="button" id="themeBtn" class="themebtn" title="Switch between automatic (follows your system), light and dark color schemes" aria-label="Color scheme: automatic">◐ Auto</button></span>
+
 </header>
-<div class="ainote" role="note"><strong>AI-assisted code, validation in progress.</strong> This simulator and its documentation were written with AI assistance (Claude, Anthropic) and reviewed by the author, Victor Slagle. The verification checks pass, but the model has not been independently validated. Check results against independent calculations or field data before relying on them. <a href="docs.html#verification">Verification status</a>.</div>
+<div class="ainote" role="note"><strong>AI-assisted code, validation in progress.</strong> This simulator and its documentation were written with AI assistance (Claude, Anthropic) and reviewed by the author, Victor Slagle. The verification checks pass, but the model has not been independently validated. Check results against independent calculations or field data before relying on them. <a href="results.html#verification">Verification status</a>.</div>
 
 <style>
 .controls{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:14px 18px;margin-bottom:14px;display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:14px 22px}
@@ -120,27 +125,23 @@ details.intro summary{cursor:pointer;font-size:18px;font-weight:600;list-style-p
 </style>
 <nav class="topbar" aria-label="Reference panels">
   <button type="button" data-p="notes" aria-expanded="false">Model notes: assumptions, known issues, calculations, planned work, revisions</button>
-  <button type="button" data-p="checks" id="chkChip" aria-expanded="false">Checks: running</button>
   <span id="ver"></span>
 </nav>
 <section id="tpanel" aria-live="polite"></section>
 
 <details class="intro" id="intro" open>
-  <summary>Background, what the model does and how to use it</summary>
-  <div class="iblocks">
-    <section class="iblock wide"><h3>Background: the Bemidji case study</h3>
-      <div class="bgrow"><div>
-      <p>In 1979 a high-pressure crude oil pipeline ruptured near Bemidji, Minnesota. About 1.7 million liters of light crude oil sprayed over roughly 6,500 m² and collected in low spots. About 75% was recovered at the surface. The rest soaked down through about 6 m of glacial outwash sand and spread sideways at the water table, forming three oil bodies (the north, middle and south pools). The USGS has studied the site as a national research site since 1983.</p>
+  <summary>Background: the Bemidji case study</summary>
+  <div class="bgrow"><div class="bgtext"><p>In 1979 a high-pressure crude oil pipeline ruptured near Bemidji, Minnesota. About 1.7 million liters of light crude oil sprayed over roughly 6,500 m² and collected in low spots. About 75% was recovered at the surface. The rest soaked down through about 6 m of glacial outwash sand and spread sideways at the water table, forming three oil bodies (the north, middle and south pools). The USGS has studied the site as a national research site since 1983.</p>
       <p>About 10 years after the spill, USGS cored a transect through the north pool and measured the oil, water and air content of more than 500 core sections. Oil was found both in a lens at the water table and spread through the unsaturated zone above it. That data set is the case study used to check this model against observations.</p>
-      <figure class="sitephoto"><img src="__IMG_SITE__" alt="Aerial photograph of the 1979 Bemidji spill site: dark oil-stained ground along a drainage path between a dirt road and vegetated uplands, with excavations and equipment"><figcaption class="fcap"><em>Figure 3: Spill Site, 1979.</em> Aerial view shortly after the release, oil-stained ground along the drainage path and the cleanup excavations. USGS photograph, via <a href="https://www.mprnews.org/story/2014/06/03/bemidji-oil-spill-site-research" target="_blank" rel="noopener">MPR News</a>.</figcaption></figure>
-      <p>The site today: about 35 years after the spill, most of the remaining oil was underground, with about 0.6 m (2 ft) of oil floating on the water table about 8.5 m (28 ft) below the surface. The oil-covered wetland had recovered, while the nearby uplands stayed mostly bare with dry soil beneath the surface. The pipeline company pumped groundwater in the early 2000s, and the state chose continued research over a major cleanup. Current work covers oil-degrading microbes, oil-coated water-repellent soils, less intrusive ways to track the oil and a dissolved organic carbon plume[[cite:MPR14]].</p>
-            </div>
-      <div class="maps">
-        <figure>__MAP_US__<figcaption class="fcap"><em>Figure 1: United States.</em> Minnesota shaded, the box marks Figure 2.</figcaption></figure>
-        <figure>__MAP_MN__<figcaption class="fcap"><em>Figure 2: Case Study Site, Beltrami County, Minnesota.</em> The inset shows the spill site about 19 km northwest of Bemidji.</figcaption></figure>
-      </div></div>
-    </section>
-    <section class="iblock wide"><h3>What the model does</h3>
+      <p>The site today: about 35 years after the spill, most of the remaining oil was underground, with about 0.6 m (2 ft) of oil floating on the water table about 8.5 m (28 ft) below the surface. The oil-covered wetland had recovered, while the nearby uplands stayed mostly bare with dry soil beneath the surface. The pipeline company pumped groundwater in the early 2000s, and the state chose continued research over a major cleanup. Current work covers oil-degrading microbes, oil-coated water-repellent soils, less intrusive ways to track the oil and a dissolved organic carbon plume[[cite:MPR14]].</p></div><figure class="sitephoto"><img src="__IMG_SITE__" alt="Aerial photograph of the 1979 Bemidji spill site: dark oil-stained ground along a drainage path between a dirt road and vegetated uplands, with excavations and equipment"><figcaption class="fcap"><em>Figure 1: Spill Site, 1979.</em> Aerial view shortly after the release, oil-stained ground along the drainage path and the cleanup excavations. USGS photograph, via <a href="https://www.mprnews.org/story/2014/06/03/bemidji-oil-spill-site-research" target="_blank" rel="noopener">MPR News</a>.</figcaption></figure></div>
+  <div class="maps">
+        <figure>__MAP_US__<figcaption class="fcap"><em>Figure 2: United States.</em> Minnesota shaded, the box marks Figure 3.</figcaption></figure>
+        <figure>__MAP_MN__<figcaption class="fcap"><em>Figure 3: Case Study Site, Beltrami County, Minnesota.</em> The inset shows the spill site about 19 km northwest of Bemidji.</figcaption></figure>
+      </div>
+</details>
+<details class="intro" id="intro2" open>
+  <summary>What the model does</summary>
+  
       <p>It simulates an LNAPL release at the ground surface infiltrating through the unsaturated zone and spreading at the water table, in a 2D vertical cross-section with water and oil flowing and air at atmospheric pressure. The base model can be extended with added physical processes: residual oil, oil entrapment, a fluctuating water table and heterogeneous permeability. Each process is a switch, so its effect can be seen on its own.</p>
       <p><strong>Assumptions.</strong></p>
       <ul class="assume">
@@ -151,8 +152,11 @@ details.intro summary{cursor:pointer;font-size:18px;font-weight:600;list-style-p
         <li>Base model: uniform properties, no hysteresis, steady water table with a constant regional gradient, flat ground surface.</li>
         <li>Oil enters through the ground surface over the spill footprint at a constant rate for the release duration.</li>
       </ul>
-    </section>
-    <section class="iblock wide"><h3>How to use it</h3>
+    
+</details>
+<details class="intro" id="intro3" open>
+  <summary>How to use it</summary>
+  
       <ol>
         <li>The parameters start at the Bemidji case study values. To model your own problem, set the soil, fluid, spill and water table parameters for your site. <strong>Restore all defaults</strong> reloads the case study. Turn off <strong>Show case study data</strong> to hide the observations, or use <strong>Hide</strong> on each one.</li>
         <li>Hover over a blue <span class="ibtn" style="cursor:default">i</span> to see what a parameter does. Click it to pin the note, which links to the documentation.</li>
@@ -161,12 +165,13 @@ details.intro summary{cursor:pointer;font-size:18px;font-weight:600;list-style-p
         <li>The ↺ arrow restores one value. <strong>Copy settings</strong> saves the current setup as a code you can load later.</li>
       </ol>
       <p style="margin-top:8px"><a href="docs.html">Documentation</a> covers the equations, numerics and limitations. <a href="results.html">Case study results</a> compares the model with the Bemidji observations.</p>
-    </section>
-  </div>
+    
 </details>
 
 <div class="phead">
-  <h2 style="display:flex;align-items:center;gap:12px;flex-wrap:wrap">Model parameters <button type="button" id="copySet" style="font-size:13.5px;min-height:30px;padding:3px 10px" title="Copy a settings code (changed parameters and process switches) to share or reuse">Copy settings</button><button type="button" id="loadSet" style="font-size:13.5px;min-height:30px;padding:3px 10px" title="Paste a settings code to load it">Load settings</button><button type="button" id="resetTop" style="font-size:13.5px;min-height:30px;padding:3px 10px" title="Restore every parameter and process to the Bemidji case study values">Restore all defaults</button><label class="chk" style="font-size:14px;font-weight:400" title="Show the Bemidji observations, published profiles and case study tags"><input type="checkbox" id="caseChk" checked> Show case study data</label></h2>
+  <h2 style="display:flex;align-items:center;gap:12px;flex-wrap:wrap">Model parameters <details class="menu" id="expSetMenu"><summary title="Download the full setup (every parameter, unit and process switch) to share or reproduce a run">Export settings ▾</summary><div class="mlist">
+<button type="button" data-set="csv">CSV (spreadsheet)</button><button type="button" data-set="tsv">TSV (tab separated)</button><button type="button" data-set="txt">Text (key = value)</button><button type="button" data-set="json">JSON</button><button type="button" data-set="link">Copy share link</button></div></details>
+<label class="btnlike" title="Load a settings file exported from this page (CSV, TSV, TXT or JSON)">Import settings<input type="file" id="impSet" accept=".csv,.tsv,.txt,.json" hidden></label><button type="button" id="resetTop" style="font-size:13.5px;min-height:30px;padding:3px 10px" title="Restore every parameter and process to the Bemidji case study values">Restore all defaults</button><span class="chkwrap"><button type="button" data-p="checks" id="chkChip" aria-expanded="false">Checks: running</button></span><label class="chk" style="font-size:14px;font-weight:400" title="Show the Bemidji observations, published profiles and case study tags"><input type="checkbox" id="caseChk" checked> Show case study data</label></h2>
   <div class="pkey">
   <div class="cs-only"><p><strong>Source of each case study default:</strong></p>
   <ul>
@@ -190,7 +195,7 @@ details.intro summary{cursor:pointer;font-size:18px;font-weight:600;list-style-p
     <li>&#8634; restores one value to its default.</li>
   </ul></div>
   </div>
-  <p style="font-size:14px;margin:2px 0 8px"><a href="docs.html#parameters">How the parameters are used</a></p>
+  <p style="font-size:14px;margin:2px 0 8px"><a href="results.html#parameters">How the parameters are used</a></p>
 </div>
 <section class="controls" id="controls" aria-label="Model parameters"></section>
 <div id="infoPop" role="tooltip"></div>
@@ -225,11 +230,14 @@ body.nocase .cs-only{display:none!important}
 .panelfig.hid{display:none}
 .hidebtn{font-size:12.5px;min-height:26px;padding:2px 9px;margin-left:8px;vertical-align:middle;font-weight:400}
 .imgclip{overflow:hidden}
-.imgclip img{display:block;max-width:none}
+.imgclip img{display:block;max-width:none;margin:0 auto}
 .fcap{font-size:14px;color:var(--muted);margin:6px 0 0}
 .fcap em,figcaption em{color:var(--ink)}
-.bgrow{display:block}
-.sitephoto{margin:6px 0 10px;max-width:760px}.sitephoto img{width:100%;height:auto;display:block;border-radius:4px}
+.bgrow{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:20px;align-items:start}
+@media(max-width:900px){.bgrow{grid-template-columns:minmax(0,1fr)}}
+.bgtext p:first-child{margin-top:4px}
+.maps{margin-top:6px}
+.sitephoto{margin:4px 0 0}.sitephoto img{width:100%;height:auto;display:block;border-radius:4px}
 @media(max-width:900px){.bgrow{grid-template-columns:minmax(0,1fr)}}
 ul.assume{margin:4px 0 0 18px;padding:0}ul.assume li{margin:2px 0}
 @media(max-width:900px){.pair{grid-template-columns:minmax(0,1fr)}}
@@ -247,7 +255,7 @@ svg text{font-family:'Times New Roman',Georgia,serif;fill:var(--ink)}
 </style>
 <section class="pair">
   <div class="card">
-    <h2>Simulated cross-section <span class="exp"><button type="button" data-png="xsec" title="Save the cross-section as a PNG image">⤓ PNG</button></span></h2>
+    <h2>Simulated cross-section <span class="exp"><details class="menu"><summary>Download ▾</summary><div class="mlist"><button type="button" data-fig="xsec" data-fmt="png">Image, PNG</button><button type="button" data-fig="xsec" data-fmt="jpg">Image, JPEG</button><button type="button" data-fig="xsec" data-fmt="svg">Vector, SVG</button><button type="button" data-field="csv">Field data, CSV</button><button type="button" data-field="tsv">Field data, TSV</button><button type="button" data-field="json">Field data, JSON</button></div></details></span></h2>
     <div class="snapbar" id="animbar"><span class="muted" style="font-size:13.5px">Precomputed animations (case study, uncalibrated):</span> <button data-a="c23" title="Oil entrapment and water table fluctuation on, 50 by 50 grid, about 80 frames">Entrapment + fluctuating water table</button> <button data-a="core_fine" title="Base model, 50 by 100 grid (0.1 m cells), about 65 frames">Base model, fine vertical grid</button></div>
     <div class="snapbar" id="fieldbar"></div>
     <div class="snapbar" id="snapbar"></div>
@@ -266,7 +274,7 @@ svg text{font-family:'Times New Roman',Georgia,serif;fill:var(--ink)}
 
 <section class="pair">
   <div class="card">
-    <h2>Simulated oil saturation profile <span class="exp"><button type="button" data-png="prof" title="Save the profile plot as a PNG image">⤓ PNG</button><button type="button" id="csvProf" title="Save every profile on the plot as CSV: profile, elevation, oil saturation">⤓ Profile CSV</button><button type="button" id="csvMet" title="Save the metrics table as CSV">⤓ Metrics CSV</button></span></h2>
+    <h2>Simulated oil saturation profile <span class="exp"><details class="menu"><summary>Download ▾</summary><div class="mlist"><button type="button" data-fig="prof" data-fmt="png">Image, PNG</button><button type="button" data-fig="prof" data-fmt="jpg">Image, JPEG</button><button type="button" data-fig="prof" data-fmt="svg">Vector, SVG</button><button type="button" data-prof="csv">Profiles, CSV</button><button type="button" data-prof="tsv">Profiles, TSV</button><button type="button" data-prof="json">Profiles, JSON</button><button type="button" data-met="csv">Table, CSV</button><button type="button" data-met="tsv">Table, TSV</button></div></details></span></h2>
     <div style="display:flex;flex-wrap:wrap;gap:12px 18px;align-items:flex-start">
     <svg id="prof" width="420" height="380" role="img" aria-label="Oil saturation profile at borehole 015" style="flex:none"></svg>
     <table id="metrics" style="flex:1 1 300px;border-collapse:collapse;font-size:14px"></table>
@@ -350,6 +358,7 @@ const P = [
  {g:'Time and grid', a:'numerics', id:'nx', d:"Number of cells across the section. More cells give finer results and longer runs.", l:'Cells across n<sub>x</sub>', u:'', s:'A', min:20, max:100, st:5},
  {g:'Time and grid', a:'numerics', id:'nz', d:"Number of cells between the base and the ground surface. Run time grows quickly with this number.", l:'Cells deep n<sub>z</sub>', u:'', s:'A', min:20, max:100, st:5},
 ];
+const BASE_NAME = 'Capillary-gravity flow';
 const TIERS = [
  {t:1, l:'Residual oil', info:'Adds a residual oil saturation that cannot flow, held as films and blobs after oil drains through a pore.', d:'oil below S<sub>or</sub> cannot drain', p:{a:'tiers', id:'S_or', sl:'lin', d:"Residual oil. Oil saturation that stays trapped as films and blobs and cannot drain. Holds oil in the unsaturated zone.", l:'S<sub>or</sub>', s:'A', min:0, max:0.3, st:0.01}},
  {t:2, l:'Oil entrapment (hysteresis)', info:'When water re-enters a pore that held oil, part of the oil is trapped and can no longer flow (Land model). Capillary scanning curves are not modeled.', d:'oil trapped as water re-imbibes', p:{a:'tiers', id:'S_trmax', sl:'lin', d:"Oil entrapment. Largest oil saturation that can be trapped when water re-enters the pores (Land model).", l:'S<sub>tr,max</sub>', s:'D', min:0.05, max:0.4, st:0.01}},
@@ -376,7 +385,7 @@ const esc = t => String(t).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>'
 const ib = (d, doc) => d ? `<button type="button" class="ibtn" data-info="${esc(d)}"${doc?` data-doc="${doc}"`:''} aria-label="More information">i</button>` : '';
 const fmtR = v => (Math.abs(v) >= 1000 || (Math.abs(v) < 0.01 && v !== 0)) ? (+v).toPrecision(2) : +(+v).toPrecision(4);
 const inp = (q,val) => {
-  const doc = 'docs.html#' + (q.a || 'parameters');
+  const doc = {parameters:'results.html#parameters', numerics:'docs.html#numerics', tiers:'docs.html#tiers'}[q.a || 'parameters'] || 'docs.html';
   const cf = CONF[q.id];
   const desc = q.d ? q.d + ' Default (case study) ' + val + (q.u?' '+q.u.replace(/<[^>]+>/g,''):'') + '.' : '';
   const lg = q.sl === 'log', a0 = lg?Math.log10(q.min):q.min, a1 = lg?Math.log10(q.max):q.max, av = lg?Math.log10(val):val;
@@ -390,7 +399,7 @@ const inp = (q,val) => {
 ctl.innerHTML = groups.map(gname=>{
   const qs = P.filter(q=>q.g===gname), anchor = qs[0].a||'parameters';
   return `<div class="grp"><h3>${gname}</h3>${gname==='Time and grid'?PRESETS_HTML:''}${qs.map(q=>inp(q, ui(q,DEF[q.id]))).join('')}</div>`;
-}).join('') + `<div class="grp"><h3>Added physical processes</h3><p class="pguide" style="margin:0 0 6px">The base model has uniform properties, no hysteresis and a steady water table. Each switch adds one process.</p>${TIERS.map(T=>`<label class="tier"><input type="checkbox" id="tier${T.t}"><span>${T.l}${ib(T.info,'docs.html#tiers')}<br><small>${T.d}</small></span></label>${T.p?inp(T.p,DEF[T.p.id]):''}${T.p2?inp(T.p2,DEF[T.p2.id]):''}`).join('')}</div>`;
+}).join('') + `<div class="grp"><h3>Added physical processes</h3><p class="pguide" style="margin:0 0 6px"><strong>0 ${BASE_NAME}</strong> (base, always on): water and oil move by Darcy flow driven by gravity and capillary pressure, with uniform soil, no hysteresis and a steady water table. No oil dissolves, so there is no dissolved-phase transport or molecular diffusion. Each switch below adds one process.</p>${TIERS.map(T=>`<label class="tier"><input type="checkbox" id="tier${T.t}"><span>${T.t} ${T.l}${ib(T.info,'docs.html#tiers')}<br><small>${T.d}</small></span></label>${T.p?inp(T.p,DEF[T.p.id]):''}${T.p2?inp(T.p2,DEF[T.p2.id]):''}`).join('')}</div>`;
 function ui(q,v){ const x = q.b?q.b(v):v; return +x.toPrecision(6); }
 const allQ = [...P, ...TIERS.flatMap(T=>[T.p,T.p2].filter(Boolean))];
 
@@ -554,6 +563,7 @@ ctl.addEventListener('change', e => { if (e.target.type === 'number') syncSlider
 // info popovers: show on hover or focus, pin on click (same behavior as the R2 tools)
 {
   const pop = $('infoPop'); let pinned = null;
+  document.body.appendChild(pop);   // outside the zoomed page wrapper, so its position is not scaled by the text size setting
   const showFor = (b, pin) => { pop.textContent = b.dataset.info;
     if (b.dataset.doc) { const a = document.createElement('a'); a.href = b.dataset.doc; a.textContent = pin ? 'More in the documentation' : 'Click i to pin this note and open the documentation link'; if (!pin) a.removeAttribute('href'); pop.appendChild(a); }
     pop.style.display = 'block';
@@ -563,10 +573,11 @@ ctl.addEventListener('change', e => { if (e.target.type === 'number') syncSlider
   const hide = () => { if (!pinned) pop.style.display = 'none'; };
   document.addEventListener('mouseover', e => { const b = e.target.closest('.ibtn'); if (b && !pinned) showFor(b); });
   document.addEventListener('mouseout', e => { if (e.target.closest('.ibtn')) hide(); });
-  document.addEventListener('focusin', e => { const b = e.target.closest('.ibtn'); if (b) showFor(b); });
+  document.addEventListener('focusin', e => { const b = e.target.closest('.ibtn'); if (b && !pinned) showFor(b); });
   document.addEventListener('focusout', e => { if (e.target.closest('.ibtn')) hide(); });
   document.addEventListener('click', e => { const b = e.target.closest('.ibtn');
-    if (b) { e.preventDefault(); e.stopPropagation(); pinned = pinned === b ? null : b; if (pinned) showFor(b, true); else pop.style.display = 'none'; return; }
+    // a click always shows that icon's note and pins it, replacing any other note (only one at a time)
+    if (b) { e.preventDefault(); e.stopPropagation(); pinned = b; showFor(b, true); return; }
     if (pinned && !e.target.closest('#infoPop')) { pinned = null; pop.style.display = 'none'; } }, true);
   document.addEventListener('keydown', e => { if (e.key === 'Escape') { pinned = null; pop.style.display = 'none'; } });
 }
@@ -576,11 +587,11 @@ $('resetBtn').onclick = ()=>{ for (const q of allQ){ const el=$('in_'+q.id); el.
 
 // ---------- CALC block: every formula used by the tables, checks and math panels (units in comments) ----------
 const CALC = {
-  // [3.2.3] hydraulic conductivity from permeability: K [m/s] = k [m2] * rho_w [kg/m3] * g [m/s2] / mu_w [Pa s]
+  // [2.2.3] hydraulic conductivity from permeability: K [m/s] = k [m2] * rho_w [kg/m3] * g [m/s2] / mu_w [Pa s]
   K_from_k: (k, rho_w, mu_w) => k * rho_w * 9.81 / mu_w,
-  // [3.4.8] closure for oil spreading on water: beta_ao [-] = beta_ow / (beta_ow - 1)
+  // [2.4.8] closure for oil spreading on water: beta_ao [-] = beta_ow / (beta_ow - 1)
   beta_ao: b_ow => b_ow / (b_ow - 1),
-  // [3.4.4], [3.4.5] van Genuchten effective saturation [-] at scaled capillary head X [m]
+  // [2.4.4], [2.4.5] van Genuchten effective saturation [-] at scaled capillary head X [m]
   vg: (X, alpha, n) => X <= 0 ? 1 : Math.pow(1 + Math.pow(alpha * X, n), -(1 - 1 / n)),
   // integrated oil in a profile: sum of So [-] * dz [m] = [m]
   columnOil: (S, dz) => S.reduce((a, v) => a + v * dz, 0),
@@ -596,8 +607,9 @@ const CALC = {
 // solver functions on the main thread too, so the test cases call the same code as the worker
 { const sc = document.createElement('script'); sc.textContent = $('solverSrc').textContent; document.head.appendChild(sc); }
 
-const APP_VERSION = 'v1.29, 2026-12-15';
+const APP_VERSION = 'v1.30, 2026-12-15';
 const REVISIONS = [
+  ['v1.30','2026-12-15','Changed: fixed tab bar on every page (Simulator, Documentation, Case study, Improvements) holding the text size (up to 200%) and color buttons. Background, What the model does and How to use it are separate boxes, photo beside the text, larger map text. USGS panels drawn at the same meters per pixel as the plots. Cross-section conditions list the physical processes in order, 0 Capillary-gravity flow (base) to 4. Settings export as CSV, TSV, TXT or JSON and import from those files, share link. Plot downloads as PNG, JPEG or SVG and data as CSV, TSV or JSON. Checks moved to the parameters header. Documentation keeps theory and numerics (with the algorithm flowcharts), case study data, parameters, calibration, sensitivity, verification and validation moved to the Case study page.'],
   ['v1.29','2026-12-15','Added: AI-assisted code notice at the top of the model, docs and results pages. Repository: MIT license, NOTICE.md with content and third-party licenses.'],
   ['v1.28','2026-12-15','Added: Domain group (section length, ground and base elevation, observation column), so any site geometry can be entered. Footprint, observation column and water table are kept inside the section before a run. The cross-section and profile axes follow the domain. Without case study data the unsaturated-zone mean uses the band from 0.8 m above the model water table to the ground.'],
   ['v1.27','2026-12-15','Changed: renamed LNAPL Spill Simulator, with Bemidji as the case study. Background (with maps and a 1979 site photo), What the model does (with assumptions) and How to use it as separate sections. Model complexity options are now added physical processes. Simulated time 0.5 to 50 yr with presets to 50 yr, snapshots at fixed fractions of the run. Show case study data switch and a Hide per USGS panel, panels aligned with the plots by elevation. Stored case study profiles can be overlaid. Oil mass plot and sensitivity bars removed (sensitivity stays on the case study page). Numbered italic figure captions.'],
@@ -657,14 +669,14 @@ function runChecks(){
   const chk = (name, ok, detail) => out.push({name, ok: !!ok, detail});
   // test cases with hand calculations through the same functions
   const K = CALC.K_from_k(2.8e-12, 1000, 1e-3);
-  chk('T1 K from k [3.2.3]', Math.abs(K - 2.7468e-5) < 1e-9, `2.8e-12 × 1000 × 9.81 / 1e-3 = ${K.toExponential(4)} m/s, hand 2.7468e-5`);
-  chk('T2 β_ao closure [3.4.8]', Math.abs(CALC.beta_ao(2.65) - 1.60606) < 1e-5, `2.65 / 1.65 = ${CALC.beta_ao(2.65).toFixed(5)}, hand 1.60606`);
+  chk('T1 K from k [2.2.3]', Math.abs(K - 2.7468e-5) < 1e-9, `2.8e-12 × 1000 × 9.81 / 1e-3 = ${K.toExponential(4)} m/s, hand 2.7468e-5`);
+  chk('T2 β_ao closure [2.4.8]', Math.abs(CALC.beta_ao(2.65) - 1.60606) < 1e-5, `2.65 / 1.65 = ${CALC.beta_ao(2.65).toFixed(5)}, hand 1.60606`);
   const s1 = L.vg(1/6.26, 6.26, 3.12), h1 = Math.pow(2, -(1-1/3.12));
-  chk('T3 van Genuchten at X = 1/α [3.4.4], [3.4.5]', Math.abs(s1 - h1) < 1e-12 && Math.abs(CALC.vg(1/6.26,6.26,3.12)-h1) < 1e-12, `S = 2^-(1-1/n) = ${h1.toFixed(5)}, solver ${s1.toFixed(5)}`);
-  chk('T4 relative permeability end points [3.5.1], [3.5.2]', Math.abs(L.krWater(1, DEF) - 1) < 1e-12 && Math.abs(L.krOil(0, 1, 0, DEF) - 1) < 1e-12 && L.krWater(0, DEF) === 0,
+  chk('T3 van Genuchten at X = 1/α [2.4.4], [2.4.5]', Math.abs(s1 - h1) < 1e-12 && Math.abs(CALC.vg(1/6.26,6.26,3.12)-h1) < 1e-12, `S = 2^-(1-1/n) = ${h1.toFixed(5)}, solver ${s1.toFixed(5)}`);
+  chk('T4 relative permeability end points [2.5.1], [2.5.2]', Math.abs(L.krWater(1, DEF) - 1) < 1e-12 && Math.abs(L.krOil(0, 1, 0, DEF) - 1) < 1e-12 && L.krWater(0, DEF) === 0,
       `krw(1) = ${L.krWater(1,DEF)}, kro(Sw 0, So 1) = ${L.krOil(0,1,0,DEF)}, krw(0) = ${L.krWater(0,DEF)}`);
   const tr = L.landTrapped(1, 0.2);
-  chk('T5 Land trapping limit [7.1.2]', Math.abs(tr - 0.2) < 1e-12, `S_rev = 1 gives S_tr = S_tr,max: ${tr}`);
+  chk('T5 Land trapping limit [5.1.2]', Math.abs(tr - 0.2) < 1e-12, `S_rev = 1 gives S_tr = S_tr,max: ${tr}`);
   // checks on the result shown
   const mb = cur.mass_balance, p = cur.params, g = cur.grid, s = cur.snapshots[cur.snapshots.length-1];
   chk('C1 oil mass balance within 1% (V3)', Math.abs(mb.oil_error_frac) < 0.01, `relative error ${(mb.oil_error_frac*100).toExponential(2)} %`);
@@ -740,10 +752,13 @@ function showPanel(k){
   P.innerHTML = h; P.style.display = 'block';
   $('pclose').onclick = () => { P.style.display = 'none'; openPanel = null; document.querySelectorAll('.topbar button').forEach(b => b.setAttribute('aria-expanded', false)); };
 }
-document.querySelector('.topbar').addEventListener('click', e => { const b = e.target.closest('button[data-p]'); if (!b) return;
-  if (openPanel === b.dataset.p) { $('pclose').click(); return; } showPanel(b.dataset.p); });
+document.addEventListener('click', e => { const b = e.target.closest('.topbar button[data-p], #chkChip'); if (!b) return;
+  if (openPanel === b.dataset.p) { $('pclose').click(); return; }
+  // the panel opens next to the button that asked for it: checks under the parameters header, notes under the top bar
+  const host = b.id === 'chkChip' ? document.querySelector('.phead') : document.querySelector('.topbar'); host.after($('tpanel'));
+  showPanel(b.dataset.p); });
 document.addEventListener('click', e => { const c = e.target.closest('.calc'); if (!c) return;
-  showPanel('notes'); $('mathout').innerHTML = mathHTML(c.dataset.m, +c.dataset.r); $('tpanel').scrollIntoView({behavior:'smooth', block:'start'}); });
+  document.querySelector('.topbar').after($('tpanel')); showPanel('notes'); $('mathout').innerHTML = mathHTML(c.dataset.m, +c.dataset.r); $('tpanel').scrollIntoView({behavior:'smooth', block:'start'}); });
 
 // ---------- plotting ----------
 const WELLS = [['018',11.1],['017',22.4],['016',33.4],['015',47.3],['014',65.1],['013',73.8]];
@@ -1222,7 +1237,7 @@ function drawCtx(){ setTimeout(()=>{ if ($('xctx')) $('xsec').setAttribute('aria
   const yr = 1979.64 + s.t_yr;
   const wt = t.includes(3) ? `rising and falling ${p.wt_amp} m every ${p.wt_period_d} d` : 'fixed in time';
   $('xctx').innerHTML = `<b>Shown:</b> ${s.t_yr<0.2?Math.round(s.t_yr*365.25)+' d':(+s.t_yr.toFixed(1))+' yr'} after the start of the release${CASE?` (case study: August 1979, so about ${Math.floor(yr)})`:''}. `
-   + `<b>Run:</b> ${curLabel || 'current settings'}. <b>Added processes:</b> ${t.length?t.map(i=>TIERS.find(T=>T.t===i).l).join(', '):'none (base model)'}. `
+   + `<b>Run:</b> ${curLabel || 'current settings'}. <b>Physical processes:</b> ${PROCLIST(t)}. `
    + `<b>Spill:</b> ${+p.V_spill} m³ of oil per m of width over x = ${+p.spill_x0}–${+p.spill_x1} m during ${+p.t_spill_d} d. `
    + `<b>Soil:</b> ${t.includes(4)?'digitized Panel 2 field centered on':'uniform'} k = ${+(p.k/1e-12).toPrecision(3)}×10<sup>-12</sup> m², k<sub>x</sub>/k<sub>z</sub> = ${+p.kx_kz}, n = ${+p.phi}, α = ${+p.alpha_vg} 1/m, n = ${+p.n_vg}. `
    + `<b>Oil:</b> ρ<sub>o</sub> = ${+p.rho_o} kg/m³, μ<sub>o</sub> = ${+(p.mu_o*1e3).toPrecision(3)} mPa·s. `
@@ -1236,7 +1251,7 @@ function drawX(){
   const m = {l:46,r:84,t:16,b:anim?84:38};
   const g = cur.grid, s = cur.snapshots[snapIdx], Lx = g.nx*g.dx, z0 = g.zc[0]-g.dz/2, z1 = g.zc[g.nz-1]+g.dz/2, zTop = CASE ? Math.max(434, z1) : z1 + Math.max(0.6, 0.08*(z1-z0));
   // same meters per pixel as the Panel 1 image beside it: 617 px per 85 m across, 570 px per 14 m up (vertical exaggeration 5.6)
-  const img = $('p1img'), sc = CASE && !hidden.fig1 && img && img.clientWidth ? img.clientWidth/760 : 0.7;
+  const clip = $('clip1'), sc = CASE && !hidden.fig1 && clip && clip.clientWidth ? clip.clientWidth/760 : 0.7;   // column width, not the image (alignPanels resizes the image)
   let pxx = sc*617/85, pxz = sc*570/14;
   const Wmax = $('xsec').clientWidth; if (Wmax < 200) return;
   if (m.l + m.r + Lx*pxx > Wmax){ const f = (Wmax-m.l-m.r)/(Lx*pxx); pxx *= f; pxz *= f; }
@@ -1333,7 +1348,7 @@ function obsStats(arr){ // arr [[z,S]...] fine spacing, z descending
 function drawP(){
   const svg = d3.select('#prof'); svg.selectAll('*').remove();
   // same scale as one Panel 4 column: 153 px per unit saturation, 405 px per 10 m, in a 754 px wide image. Legend sits to the right
-  const img = $('p4img'), sc = CASE && !hidden.fig2 && img && img.clientWidth ? img.clientWidth/754 : 0.8;
+  const clip = $('clip2'), sc = CASE && !hidden.fig2 && clip && clip.clientWidth ? clip.clientWidth/754 : 0.8;
   const m = {l:50,r:200,t:12,b:40};
   const W = m.l + 153*sc + m.r, H = Math.round(m.t + m.b + 405*sc);
   svg.attr('height', H).attr('width', W);
@@ -1405,12 +1420,17 @@ document.querySelectorAll('[data-show]').forEach(b=>b.addEventListener('click', 
 // Image rows of known elevations, read from the images: Panel 1 has 420 m at row 759 and 40.8 px per m,
 // Panel 4 has 420 m at row 422 and 40.8 px per m.
 const PANEL_AX = {fig1:{img:'p1img', svg:'xsec', z420:759, ppm:40.8, nat:760}, fig2:{img:'p4img', svg:'prof', z420:422, ppm:40.8, nat:754}};
+function PROCLIST(t){ // tiered list: the base model, then each added process on or off
+  const items = [['0', BASE_NAME, true], ...TIERS.map(T=>[String(T.t), T.l, t.includes(T.t)])];
+  return items.map(([n,l,on])=>`${n} ${l} ${on?'✓':'✗'}`).join(', '); }
 function alignPanels(){
   for (const [id, a] of Object.entries(PANEL_AX)){
     const img = $(a.img), sv = $(a.svg), fig = $(id);
     img.style.marginTop = '0px'; sv.style.marginTop = '0px';
-    if (!CASE || hidden[id] || !sv.__y || !img.complete || !img.clientWidth) continue;
-    const sc = img.clientWidth / a.nat;
+    if (!CASE || hidden[id] || !sv.__y || !img.complete || !img.naturalWidth) continue;
+    // same meters per pixel as the plot: the plot's px per m over the image's px per m sets the image width
+    const ppm = Math.abs(sv.__y(420) - sv.__y(421)), sc = ppm / a.ppm;
+    img.style.width = Math.round(a.nat * sc) + 'px'; img.style.height = 'auto';
     const ySvg = sv.getBoundingClientRect().top + sv.__y(420);
     const yImg = img.getBoundingClientRect().top + a.z420 * sc;
     const d = Math.round(ySvg - yImg);
@@ -1437,47 +1457,90 @@ setTimeout(function tryBar(){ if (CACHE.length) buildCacheBar(); else setTimeout
 $('xobs').textContent = DEF.x_obs;
 setTimeout(applyCase, 0);
 
-// text size: scales the whole page, saved per browser
-(function(){ let z = 1; try { z = parseFloat(localStorage.getItem('lnapl_zoom')) || 1; } catch(e){}
-  const set = v=>{ z = Math.round(Math.min(1.4, Math.max(0.8, v))*10)/10; document.body.style.zoom = z; try { localStorage.setItem('lnapl_zoom', z); } catch(e){} if (cur) drawAll(); };
-  $('fontDn').onclick = ()=>set(z-0.1); $('fontUp').onclick = ()=>set(z+0.1); if (z !== 1) document.body.style.zoom = z; })();
+// text size: handled by the shared tab bar script (nav.py), which calls window.__redraw after a change
+window.__redraw = () => { if (cur) drawAll(); };
 // file saves: downloads capability on the published page, plain link for a local copy
 async function saveFile(name, data){
   const dl = await DLCAP;
   if (dl) { try { await dl.save({filename: name, data}); $('status').textContent = name + ' saved.'; } catch(err){ $('status').className='warn'; $('status').textContent = err && err.code==='declined' ? 'Not saved.' : 'This view cannot save files. Open the page in a browser on a computer.'; } }
   else { const a = document.createElement('a'); a.href = URL.createObjectURL(data instanceof Blob ? data : new Blob([data])); a.download = name; a.click(); }
 }
-// PNG of a plot: the SVG drawn on a canvas at twice the size, page background behind it
-async function svgPng(id){
-  const el = $(id), W = +el.getAttribute('width') || el.clientWidth, H = +el.getAttribute('height') || el.clientHeight;
+
+// ---------- downloads: figures as PNG, JPEG or SVG, data as CSV, TSV or JSON ----------
+function svgClone(id){ const el = $(id), W = +el.getAttribute('width') || el.clientWidth, H = +el.getAttribute('height') || el.clientHeight;
   const c = el.cloneNode(true); c.querySelector('#xtip')?.remove(); c.setAttribute('xmlns','http://www.w3.org/2000/svg'); c.setAttribute('width',W); c.setAttribute('height',H);
   c.setAttribute('font-family', getComputedStyle(document.body).fontFamily); c.querySelectorAll('.axis text').forEach(t=>t.setAttribute('font-size',11)); c.querySelectorAll('.axis path,.axis line').forEach(l=>l.setAttribute('stroke', css('--ink')));
   c.querySelectorAll('text:not([fill])').forEach(t=>t.setAttribute('fill', css('--ink')));
-  const url = URL.createObjectURL(new Blob([new XMLSerializer().serializeToString(c)], {type:'image/svg+xml'}));
+  const bg = document.createElementNS('http://www.w3.org/2000/svg','rect'); bg.setAttribute('width',W); bg.setAttribute('height',H); bg.setAttribute('fill',css('--bg')); c.insertBefore(bg, c.firstChild);
+  return {c, W, H}; }
+async function figBlob(id, fmt){
+  const {c, W, H} = svgClone(id), txt = new XMLSerializer().serializeToString(c);
+  if (fmt === 'svg') return new Blob([txt], {type:'image/svg+xml'});
+  const url = URL.createObjectURL(new Blob([txt], {type:'image/svg+xml'}));
   const img = new Image(); await new Promise((ok,bad)=>{ img.onload=ok; img.onerror=bad; img.src=url; });
   const cv = document.createElement('canvas'); cv.width = W*2; cv.height = H*2; const cx = cv.getContext('2d'); cx.scale(2,2); cx.fillStyle = css('--bg'); cx.fillRect(0,0,W,H); cx.drawImage(img,0,0,W,H); URL.revokeObjectURL(url);
-  return await new Promise(r=>cv.toBlob(r,'image/png'));
+  return await new Promise(r=>cv.toBlob(r, fmt==='jpg'?'image/jpeg':'image/png', 0.92));
 }
+async function svgPng(id){ return figBlob(id, 'png'); }
 const runTag = ()=>(curLabel||'run').replace(/[^A-Za-z0-9]+/g,'_').replace(/^_|_$/g,'');
-document.querySelectorAll('[data-png]').forEach(b=>b.onclick = async ()=>{ const id = b.dataset.png; saveFile(`bemidji_${id}_${runTag()}.png`, await svgPng(id)); });
 const csvCell = v=>{ const t = String(v); return /[",\n]/.test(t) ? '"'+t.replace(/"/g,'""')+'"' : t; };
-$('csvProf').onclick = ()=>{ const lines = ['profile,z_m,So']; for (const r of LASTROWS) r.z.forEach((z,j)=>lines.push([r.n, (+z).toFixed(3), (+r.S[j]).toFixed(4)].map(csvCell).join(',')));
-  saveFile(`bemidji_015_profiles_${runTag()}.csv`, lines.join('\n')+'\n'); };
-$('csvMet').onclick = ()=>{ const rows = [...$('metrics').querySelectorAll('tr')].map(tr=>[...tr.children].map(td=>csvCell(td.innerText.replace(/\s+/g,' ').trim())).join(','));
-  saveFile(`bemidji_015_metrics_${runTag()}.csv`, rows.join('\n')+'\n'); };
-// settings code: parameters that differ from the defaults plus the added processes, as text to copy and paste
+function table(rows, fmt){ // rows: array of arrays, first row is the header
+  if (fmt === 'json') { const [hd, ...rs] = rows; return JSON.stringify(rs.map(r=>Object.fromEntries(r.map((v,i)=>[hd[i], v]))), null, 1); }
+  const sep = fmt === 'tsv' ? '\t' : ',';
+  return rows.map(r=>r.map(v=>fmt==='tsv' ? String(v).replace(/\t/g,' ') : csvCell(v)).join(sep)).join('\n') + '\n'; }
+const closeMenus = ()=>document.querySelectorAll('details.menu[open]').forEach(d=>d.open=false);
+document.addEventListener('click', e=>{ if (!e.target.closest('details.menu')) closeMenus(); });
+document.querySelectorAll('[data-fig]').forEach(b=>b.onclick = async ()=>{ closeMenus(); const f = b.dataset.fmt; saveFile(`lnapl_${b.dataset.fig}_${runTag()}.${f}`, await figBlob(b.dataset.fig, f)); });
+document.querySelectorAll('[data-field]').forEach(b=>b.onclick = ()=>{ closeMenus(); const g = cur.grid, sn = cur.snapshots[snapIdx], rows = [['x_m','z_m','So','Sw','S_tr']];
+  for (let j=0;j<g.nz;j++) for (let i=0;i<g.nx;i++) rows.push([((i+0.5)*g.dx).toFixed(3), (+g.zc[j]).toFixed(3), sn.So[j][i], sn.Sw?sn.Sw[j][i]:'', sn.S_tr?sn.S_tr[j][i]:'']);
+  saveFile(`lnapl_field_t${(+sn.t_yr).toFixed(2)}yr_${runTag()}.${b.dataset.field}`, table(rows, b.dataset.field)); });
+document.querySelectorAll('[data-prof]').forEach(b=>b.onclick = ()=>{ closeMenus(); const rows = [['profile','z_m','So']];
+  for (const r of LASTROWS){ if (!CASE && /Observed|USGS/.test(r.n)) continue; r.z.forEach((z,j)=>rows.push([r.n, (+z).toFixed(3), (+r.S[j]).toFixed(4)])); }
+  saveFile(`lnapl_profiles_${runTag()}.${b.dataset.prof}`, table(rows, b.dataset.prof)); });
+document.querySelectorAll('[data-met]').forEach(b=>b.onclick = ()=>{ closeMenus(); const rows = [...$('metrics').querySelectorAll('tr')].filter(tr=>!tr.hidden).map(tr=>[...tr.children].map(td=>td.innerText.replace(/\s+/g,' ').trim()));
+  saveFile(`lnapl_profile_table_${runTag()}.${b.dataset.met}`, table(rows, b.dataset.met)); });
+// ---------- settings: export every parameter with units and the process switches, import the same files ----------
+const plain = h => String(h).replace(/<sup>(.*?)<\/sup>/g,'^$1').replace(/<sub>(.*?)<\/sub>/g,'_$1').replace(/<[^>]+>/g,'');
+function settingsRows(){ const {p,tiers} = readParams();
+  const rows = [['group','parameter','code_name','value','units','case_study_default']];
+  for (const q of allQ){ const g = q.g || 'Added processes'; rows.push([g, plain(q.l), q.id, +ui(q,p[q.id]).toPrecision(8), plain(q.u||''), +ui(q,DEF[q.id]).toPrecision(8)]); }
+  for (const T of TIERS) rows.push(['Added processes', T.l, 'process_'+T.t, tiers.includes(T.t)?'on':'off', '', 'off']);
+  return rows; }
 function settingsCode(){ const {p,tiers} = readParams(); const parts = allQ.filter(q=>Math.abs(p[q.id]-DEF[q.id]) > 1e-9*Math.abs(DEF[q.id]||1)).map(q=>q.id+'='+(+ui(q,p[q.id]).toPrecision(6)));
   return 'bemidji1:' + (tiers.length ? 'c='+tiers.join('+') : 'c=0') + (parts.length ? '&'+parts.join('&') : ''); }
-function applyCode(code){ const m = /bemidji1:(.*)/.exec(code.trim()); if (!m) return false;
+function applySettings(map){ // map: code_name -> value (ui units), process_N -> on/off
   for (const q of allQ){ $('in_'+q.id).value = ui(q, DEF[q.id]); } TIERS.forEach(T=>$('tier'+T.t).checked = false);
-  for (const kv of m[1].split('&')){ const [k,v] = kv.split('='); if (k==='c') (v||'').split('+').filter(x=>x!=='0').forEach(t=>{ const e=$('tier'+t); if (e) e.checked = true; });
-    else if ($('in_'+k)) $('in_'+k).value = v; }
+  let n = 0; for (const [k,v] of Object.entries(map)){
+    const pm = /^process_(\d)$/.exec(k); if (pm){ const e = $('tier'+pm[1]); if (e){ e.checked = /^(on|true|1|yes)$/i.test(String(v).trim()); n++; } continue; }
+    if ($('in_'+k) && isFinite(parseFloat(v))){ $('in_'+k).value = parseFloat(v); n++; } }
   allQ.forEach(q=>{ const sl = $('sl_'+q.id); if (sl) { const v = parseFloat($('in_'+q.id).value); sl.value = q.sl==='log'?Math.log10(v):v; } });
-  onChange(); return true; }
-$('copySet').onclick = async ()=>{ const c = settingsCode(); let ok = false; try { await navigator.clipboard.writeText(c); ok = true; } catch(e){}
-  $('status').className=''; $('status').textContent = ok ? 'Settings code copied: ' + c : 'Copy this settings code: ' + c; };
-$('loadSet').onclick = ()=>{ const box = document.createElement('input'); box.type='text'; box.placeholder='Paste a settings code, then press Enter'; box.style.cssText='font-size:14px;min-width:320px;margin-left:8px';
-  $('loadSet').after(box); box.focus(); box.onkeydown = e=>{ if (e.key==='Enter'){ if (!applyCode(box.value)) { $('status').className='warn'; $('status').textContent = 'That is not a settings code (it starts with bemidji1:).'; } box.remove(); } else if (e.key==='Escape') box.remove(); }; };
+  onChange(); return n; }
+function applyCode(code){ const m = /bemidji1:(.*)/.exec(code.trim()); if (!m) return false; const map = {};
+  for (const kv of m[1].split('&')){ const [k,v] = kv.split('='); if (k==='c') (v||'').split('+').filter(x=>x!=='0').forEach(t=>map['process_'+t]='on'); else map[k] = v; }
+  applySettings(map); return true; }
+function parseSettings(text, name){
+  const t = text.trim(); if (/^\{|\[/.test(t) || /\.json$/i.test(name)){ const j = JSON.parse(t); const arr = Array.isArray(j) ? j : (j.settings || []);
+    if (!Array.isArray(j) && j.parameters) return Object.assign({}, j.parameters, j.processes||{});
+    return Object.fromEntries(arr.map(r=>[r.code_name, r.value])); }
+  if (/^bemidji1:/.test(t)) return null;
+  const lines = t.split(/\r?\n/).filter(l=>l.trim() && !/^#/.test(l));
+  if (/\t/.test(lines[0]) || /,/.test(lines[0])){ const sep = /\t/.test(lines[0]) ? '\t' : ',';
+    const split = l => sep==='\t' ? l.split('\t') : (l.match(/("([^"]|"")*"|[^,]*)(,|$)/g)||[]).map(c=>c.replace(/,$/,'').replace(/^"|"$/g,'').replace(/""/g,'"'));
+    const hd = split(lines[0]).map(h=>h.trim()), ik = hd.indexOf('code_name'), iv = hd.indexOf('value');
+    return Object.fromEntries(lines.slice(1).map(split).map(c=>[c[ik], c[iv]])); }
+  return Object.fromEntries(lines.map(l=>l.split('=').map(x=>x.trim())).filter(kv=>kv.length===2).map(([k,v])=>[k.replace(/\s*\(.*$/,''), v.split(/\s/)[0]])); }
+document.querySelectorAll('[data-set]').forEach(b=>b.onclick = async ()=>{ closeMenus(); const f = b.dataset.set, stamp = new Date().toISOString().slice(0,10);
+  if (f === 'link'){ const url = location.href.split('#')[0] + '#' + encodeURIComponent(settingsCode()); let ok = false; try { await navigator.clipboard.writeText(url); ok = true; } catch(e){}
+    $('status').className=''; $('status').textContent = (ok ? 'Share link copied: ' : 'Share link: ') + url; return; }
+  const rows = settingsRows(); let out;
+  if (f === 'txt') out = `# LNAPL Spill Simulator settings, ${APP_VERSION}, exported ${stamp}\n# code_name = value  (units)  parameter\n` + rows.slice(1).map(r=>`${r[2]} = ${r[3]}${r[4]?'  ('+r[4]+')':''}  ${r[1]}`).join('\n') + '\n';
+  else if (f === 'json') out = JSON.stringify({tool:'LNAPL Spill Simulator', version:APP_VERSION, exported:stamp, settings: rows.slice(1).map(r=>Object.fromEntries(r.map((v,i)=>[rows[0][i], v])))}, null, 1);
+  else out = table(rows, f);
+  saveFile(`lnapl_settings_${stamp}.${f}`, out); });
+$('impSet').addEventListener('change', async e=>{ const file = e.target.files[0]; if (!file) return; const text = await file.text(); e.target.value = '';
+  try { if (/^\s*bemidji1:/.test(text)) { applyCode(text); return; }
+    const n = applySettings(parseSettings(text, file.name)); $('status').className=''; $('status').textContent = `Loaded ${n} settings from ${file.name}.`; }
+  catch(err){ $('status').className='warn'; $('status').textContent = 'That file could not be read as settings. Use a file exported from this page.'; } });
 // a settings code in the page address (#bemidji1:...) loads on open
 try { if (location.hash.length > 10) setTimeout(()=>applyCode(decodeURIComponent(location.hash.slice(1))), 0); } catch(e){}
 // color scheme toggle: Auto (system), Light, Dark. Saved per browser. Plots redraw because their colors are read from CSS

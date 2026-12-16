@@ -104,21 +104,21 @@ def chart_run(mode):
     W = 920; cx = 280; w = 420
     c = Chart(mode, W, 1400, 'Chart A: one model run, function run()', 'Start, read inputs, set up, initial state, then the time loop: choose the time step, set boundary values, solve the time step (Chart B), check it, accept and record, repeat until the end time, then write output.')
     y = heading(c, 'Chart A. One model run: run() in bemidji_lnapl.py and solver_core.js', [
-        'Time scheme: fully implicit (backward Euler). Every flux is evaluated at the new time t + Δt [5.2.1], so each',
-        'step is a nonlinear system for the new heads, solved by Picard iteration in Chart B. Stable for any Δt (docs 6.3).']); nodes = {}
+        'Time scheme: fully implicit (backward Euler). Every flux is evaluated at the new time t + Δt [3.2.1], so each',
+        'step is a nonlinear system for the new heads, solved by Picard iteration in Chart B. Stable for any Δt (docs 4.3).']); nodes = {}
     def put(key, kind, h, lines, wd=w, gap=34, center=None):
         nonlocal y
         nodes[key] = (y, h, wd); c.shape(kind, cx, y, wd, h, lines, center); y += h + gap
     put('start', 'term', 44, [('Start: run(params, options)', 'title')], 320)
     put('in', 'io', 58, [('Input: parameters and options', 'title'), ('defaults.json or page settings, Panel 2 k field', 'body')])
-    put('p1', 'proc', 74, [('(1) Set up grid and properties', 'title'), ('cells, faces, K [3.2.3], harmonic face K [5.1.1]', 'body'), ('py Model.__init__ · js buildModel · docs 5.1, 6.2', 'code')])
-    put('p2', 'proc', 74, [('(2) Initial state', 'title'), ('hydrostatic water, no oil, ψo = ψo* [3.4.9]', 'body'), ('py Model.initial_state · js run · docs 3.3', 'code')])
-    put('p3', 'proc', 74, [('(3) Choose the time step Δt', 'title'), ('≤ 0.5 d during the spill, ≤ 30 d after, hit output times', 'body'), ('py run · js run · docs 5.3, 6.3', 'code')])
-    put('p4', 'proc', 74, [('(4) Boundary values at t + Δt', 'title'), ('side heads [7.1.3], spill source, immobile oil', 'body'), ('py field_bc · js boundaryHead · docs 5.3, 6.2', 'code')])
-    put('pre', 'pre', 74, [('(5)–(9) Solve the time step', 'title'), ('nonlinear implicit system, Picard loop in Chart B', 'body'), ('py advance · js advance · docs 6.4', 'code')])
+    put('p1', 'proc', 74, [('(1) Set up grid and properties', 'title'), ('cells, faces, K [2.2.3], harmonic face K [3.1.1]', 'body'), ('py Model.__init__ · js buildModel · docs 3.1, 4.2', 'code')])
+    put('p2', 'proc', 74, [('(2) Initial state', 'title'), ('hydrostatic water, no oil, ψo = ψo* [2.4.9]', 'body'), ('py Model.initial_state · js run · docs 2.3, 2.4', 'code')])
+    put('p3', 'proc', 74, [('(3) Choose the time step Δt', 'title'), ('≤ 0.5 d during the spill, ≤ 30 d after, hit output times', 'body'), ('py run · js run · docs 3.3, 4.3', 'code')])
+    put('p4', 'proc', 74, [('(4) Boundary values at t + Δt', 'title'), ('side heads [5.1.3], spill source, immobile oil', 'body'), ('py field_bc · js boundaryHead · docs 3.3, 4.2', 'code')])
+    put('pre', 'pre', 74, [('(5)–(9) Solve the time step', 'title'), ('nonlinear implicit system, Picard loop in Chart B', 'body'), ('py advance · js advance · docs 4.4', 'code')])
     put('d10', 'dec', 116, [('(10) Converged and', 'title'), ('every ΔS ≤ 0.2?', 'title')], 300, 34)
-    put('p11', 'proc', 74, [('(11) Accept the step', 'title'), ('update S, trap oil [7.1.2], t = t + Δt, adapt Δt', 'body'), ('py run · js run · docs 5.3, 7.1', 'code')])
-    put('p12', 'proc', 74, [('(12) Record', 'title'), ('oil mass balance (V3), snapshots at output times', 'body'), ('py run, _snapshot · js run · docs 10', 'code')])
+    put('p11', 'proc', 74, [('(11) Accept the step', 'title'), ('update S, trap oil [5.1.2], t = t + Δt, adapt Δt', 'body'), ('py run · js run · docs 3.3, 5.1', 'code')])
+    put('p12', 'proc', 74, [('(12) Record', 'title'), ('oil mass balance (V3), snapshots at output times', 'body'), ('py run, _snapshot · js run · case study page', 'code')])
     put('d12', 'dec', 100, [('t < t_end?', 'title')], 240, 34)
     put('out', 'io', 58, [('(13) Output', 'title'), ('fields, 015 profile, mass history, statistics', 'body')])
     put('end', 'term', 44, [('End', 'title')], 200, 20)
@@ -151,17 +151,17 @@ def chart_step(mode):
     W = 920; cx = 280; w = 420
     c = Chart(mode, W, 1200, 'Chart B: one time step, function advance()', 'Called by step 5 to 9 of Chart A. First guess, then repeated Picard passes: coefficients, assemble, solve, limit the change, test convergence. Returns converged, or not converged after 15 passes.')
     y = heading(c, 'Chart B. One time step: advance() and coupled_iteration()', [
-        'Solves the backward Euler equations of one step [5.2.1]. K kr and C depend on the unknown heads, so they are',
-        'frozen at a guess, the linear system is solved, and the guess is updated until it stops changing (docs 6.4).']); nodes = {}
+        'Solves the backward Euler equations of one step [3.2.1]. K kr and C depend on the unknown heads, so they are',
+        'frozen at a guess, the linear system is solved, and the guess is updated until it stops changing (docs 4.4).']); nodes = {}
     def put(key, kind, h, lines, wd=w, gap=34):
         nonlocal y
         nodes[key] = (y, h, wd); c.shape(kind, cx, y, wd, h, lines); y += h + gap
     put('start', 'term', 44, [('Enter advance(), called by Chart A (5)–(9)', 'title')], 400)
-    put('p5', 'proc', 74, [('(5) First guess, pass m = 1', 'title'), ('old heads plus last step change, scaled by Δt', 'body'), ('py advance · js advance · docs 5.3', 'code')])
-    put('p6', 'proc', 74, [('(6) Coefficients at the guess', 'title'), ('S [3.4.4], [3.4.5], C [5.2.2], kr [3.5.1] [3.5.2], immobile oil', 'body'), ('py sat_jacobian · js satJac · docs 3.3, 3.4, 5.2', 'code')])
-    put('p7', 'proc', 74, [('(7) Assemble the 2N × 2N system', 'title'), ('storage [5.2.1], face fluxes [6.2.1], upstream kr [5.2.3]', 'body'), ('py coupled_iteration · js coupledIteration · docs 6.2', 'code')])
-    put('p8', 'proc', 74, [('(8) Solve the linear system', 'title'), ('Python sparse direct, browser BiCGSTAB + ILU(0)', 'body'), ('py spsolve · js bicgstab · docs 5.4, 6.4', 'code')])
-    put('p9', 'proc', 74, [('(9) Limit the change', 'title'), ('cap |Δψ| at 1 m, enforce ψo ≥ ψo*', 'body'), ('py advance · js advance · docs 5.3', 'code')])
+    put('p5', 'proc', 74, [('(5) First guess, pass m = 1', 'title'), ('old heads plus last step change, scaled by Δt', 'body'), ('py advance · js advance · docs 3.3', 'code')])
+    put('p6', 'proc', 74, [('(6) Coefficients at the guess', 'title'), ('S [2.4.4], [2.4.5], C [3.2.2], kr [2.5.1] [2.5.2], immobile oil', 'body'), ('py sat_jacobian · js satJac · docs 2.4, 3.2, 5.1', 'code')])
+    put('p7', 'proc', 74, [('(7) Assemble the 2N × 2N system', 'title'), ('storage [3.2.1], face fluxes [4.2.1], upstream kr [3.2.3]', 'body'), ('py coupled_iteration · js coupledIteration · docs 4.2', 'code')])
+    put('p8', 'proc', 74, [('(8) Solve the linear system', 'title'), ('Python sparse direct, browser BiCGSTAB + ILU(0)', 'body'), ('py spsolve · js bicgstab · docs 3.4, 4.4', 'code')])
+    put('p9', 'proc', 74, [('(9) Limit the change', 'title'), ('cap |Δψ| at 1 m, enforce ψo ≥ ψo*', 'body'), ('py advance · js advance · docs 3.3', 'code')])
     put('d9', 'dec', 130, [('(9) Converged?', 'title'), ('|Δψ| < 0.0001 m or', 'body'), ('|ΔS| < 0.00001', 'body')], 300)
     put('ret1', 'term', 50, [('Return: converged', 'title'), ('to Chart A (10)', 'body')], 260, 20)
     H = y + 70

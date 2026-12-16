@@ -5,7 +5,7 @@
   Linear solver: BiCGSTAB with ILU(0) on a fixed CSR pattern (Python uses a
   direct sparse solve). Used inside a Web Worker by bemidji_lnapl_model.html
   and by node for verification V4.
-  Notation follows CE173 Lectures 25 and 26 (docs Section 3.0a): porosity n
+  Notation follows CE173 Lectures 25 and 26 (docs Section 2.2a): porosity n
   (code name phi), pressure head psi = P/(rho_w g), capillary heads
   psi_C,ao = -psi_o and psi_C,ow = psi_o - psi_w, van Genuchten n_vG (code n_vg).
 */
@@ -13,7 +13,7 @@
   "use strict";
   const G = 9.81, DAY = 86400.0, YEAR = 365.25 * DAY;
 
-  // ---------- material relations, [3.4.3] to [3.5.2], [7.1.2] ----------
+  // ---------- material relations, [2.4.3] to [2.5.2], [5.1.2] ----------
   function betaAo(bow) { return bow / (bow - 1.0); }
   // X: scaled capillary head beta * psi_C [m], n: van Genuchten n_vG
   function vg(X, alpha, n) {
@@ -26,7 +26,7 @@
   function sat(pw, po, p, alpha, bao) {
     const ps = psiOStar(pw, bao);
     const poe = po > ps ? po : ps;
-    let Sbt = vg(bao * (-poe), alpha, p.n_vg);   // psi_C,ao = -psi_o, [3.4.1], [3.4.2]
+    let Sbt = vg(bao * (-poe), alpha, p.n_vg);   // psi_C,ao = -psi_o, [2.4.1], [2.4.2]
     let Sbw = vg(p.beta_ow * (poe - pw), alpha, p.n_vg);
     if (Sbw > Sbt) Sbw = Sbt;
     const Sw = p.S_wr + (1 - p.S_wr) * Sbw, St = p.S_wr + (1 - p.S_wr) * Sbt;
@@ -250,12 +250,12 @@
     const { Sw, So, dww, dwo, dow, doo, krw, kro, rhs, u } = ws;
     const J = ws.J;
     for (let i = 0; i < N; i++) {
-      // (6) Coefficients at the guess [5.2.2]
+      // (6) Coefficients at the guess [3.2.2]
       satJac(pw[i], po[i], p, M.alpha[i], bao, J);
       Sw[i] = J[0]; So[i] = J[1]; dww[i] = J[2]; dwo[i] = J[3]; dow[i] = J[4]; doo[i] = J[5] + p.eps_oil_storage;
       krw[i] = krWater(Sw[i], p); kro[i] = krOil(Sw[i], So[i], Sim[i], p) * M.mob;
     }
-    // (7) Assemble: storage [5.2.1] then face fluxes with upstream kr [5.2.3] [6.2.1]
+    // (7) Assemble: storage [3.2.1] then face fluxes with upstream kr [3.2.3] [4.2.1]
     const V = P.vals; V.fill(0);
     for (let i = 0; i < N; i++) {
       rhs[2 * i] = c * (dww[i] * pw[i] + dwo[i] * po[i] - Sw[i] + Swn[i]) + bc.src_w[i];
@@ -345,13 +345,13 @@
     opts = opts || {};
     const p = Object.assign({}, params);
     const tiers = new Set(tierList || []);
-    // (1) Set up grid and properties [3.2.3] [5.1.1]
+    // (1) Set up grid and properties [2.2.3] [3.1.1]
     const M = buildModel(p, tiers, opts.kField);
     const P = buildPattern(M);
     const N = M.N, phi = p.phi;
     const ws = {}; for (const k of ["Sw", "So", "dww", "dwo", "dow", "doo", "krw", "kro"]) ws[k] = new Float64Array(N);
     ws.rhs = new Float64Array(2 * N); ws.u = new Float64Array(2 * N); ws.J = new Float64Array(6);
-    // (2) Initial state: hydrostatic water, no oil [3.4.1]-[3.4.9]
+    // (2) Initial state: hydrostatic water, no oil [2.4.1]-[2.4.9]
     let pw = new Float64Array(N), po = new Float64Array(N);
     for (let c = 0; c < N; c++) { pw[c] = p.wt_z0 - p.wt_grad * M.x[c] - M.z[c]; po[c] = psiOStar(pw[c], M.bao); }
     let Sw = new Float64Array(N), So = new Float64Array(N);
@@ -367,7 +367,7 @@
     let lastProg = 0, pred = null;
     while (t < tEnd - 1e-6) {
       if (opts.shouldStop && opts.shouldStop()) return { cancelled: true };
-      // (3) Choose the time step (Section 5.3)
+      // (3) Choose the time step (Section 3.3)
       const dtMax = (t < ts ? p.dt_max_spill_d : p.dt_max_d) * DAY;
       dt = Math.min(dt, dtMax, tEnd - t);
       if (t < ts) dt = Math.min(dt, ts - t);

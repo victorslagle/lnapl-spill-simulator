@@ -38,7 +38,7 @@ def build_model():
         assert k in t, k
         t = t.replace(k, v)
     assert '</script' not in solver
-    import cite; t = cite.apply(t, 'docs.html')
+    import cite, nav; t = nav.add_nav(cite.apply(t, 'docs.html'), 'index.html')
     open(os.path.join(H, 'index.html'), 'w').write(t)
     print('index.html', len(t) // 1024, 'KB')
 
@@ -67,21 +67,53 @@ def build_docs():
         rep['__FIG_TORNADO__'] = b64png('figures/fig_sensitivity_tornado.png')
     for k, v in rep.items():
         if k in t: t = t.replace(k, v)
-    import cite; t = cite.apply(t, '')
+    for k in ['levels', 'run', 'step']:
+        t = t.replace('__FLOW_%s__' % k.upper(), open(os.path.join(H, 'figures', 'inline_algo_%s.svg' % k)).read())
+    t = number_figures(t)
+    import cite, nav; t = nav.add_nav(cite.apply(t, ''), 'docs.html')
     open(os.path.join(H, 'docs.html'), 'w').write(t)
     print('docs.html', len(t) // 1024, 'KB')
+
+def number_figures(t):
+    # number the figure captions in page order: <em>Figure N: Name.</em>
+    import re
+    n = [0]
+    def f(m):
+        n[0] += 1
+        return '<em>Figure %d:' % n[0]
+    return re.sub(r'<em>Figure \d+:', f, t)
+
 
 def build_results():
     import cite
     t = open(os.path.join(H, 'results_template.html')).read()
     for k in ['levels', 'run', 'step']:
         t = t.replace('__FLOW_%s__' % k.upper(), open(os.path.join(H, 'figures', 'inline_algo_%s.svg' % k)).read())
-    t = cite.apply(t, 'docs.html')
+    ref = jload('reference_run.json')
+    rep = {'__IMG_P2__': b64('usgs_panel2_k_map.jpg'), '__IMG_P3__': b64('usgs_panel3_capillary.jpg'),
+           '__FIG_V2__': b64png('figures/fig_V2_buckley_leverett.png'), '__FIG_FIT__': b64png('figures/fig_panel3_fit.png'),
+           '__VERIF__': json.dumps(ref['verification']), '__V4__': v4_text(), '__DEFAULTS__': json.dumps(jload('defaults.json'))}
+    sp = os.path.join(H, 'sensitivity', 'sens_section.html')
+    t = t.replace('__SENS_HTML__', open(sp).read() if os.path.exists(sp) else '')
+    if os.path.exists(os.path.join(H, 'figures', 'fig_sensitivity_tornado.png')):
+        rep['__FIG_TORNADO__'] = b64png('figures/fig_sensitivity_tornado.png')
+    for k, v in rep.items(): t = t.replace(k, v)
+    t = number_figures(t)
+    import nav; t = nav.add_nav(cite.apply(t, 'docs.html'), 'results.html')
     open(os.path.join(H, 'results.html'), 'w').write(t)
     print('results.html', len(t) // 1024, 'KB')
 
 
 
+def build_improvements():
+    import nav
+    t = open(os.path.join(H, 'improvements_template.html')).read()
+    t = nav.add_nav(t, 'improvements.html')
+    open(os.path.join(H, 'improvements.html'), 'w').write(t)
+    print('improvements.html', len(t) // 1024, 'KB')
+
+
 if __name__ == '__main__':
     build_model(); build_docs()
     build_results()
+    build_improvements()

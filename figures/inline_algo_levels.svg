@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 420" width="100%" role="img" font-family="Times New Roman, Georgia, serif" style="max-width:920px">
 <title>Three nested levels of the solver</title><desc>run() loops over time steps. Each time step calls advance(), which loops over Picard passes. Each pass calls coupled_iteration() once to evaluate coefficients, assemble and solve one linear system.</desc>
-<defs><marker id="fa140311274190672" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M2 1L8 5L2 9" fill="none" stroke="var(--ink)" stroke-width="1.5"/></marker></defs>
+<defs><marker id="fa140267949127504" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M2 1L8 5L2 9" fill="none" stroke="var(--ink)" stroke-width="1.5"/></marker></defs>
 <text x="30" y="30" font-size="19" fill="var(--ink)" text-anchor="start" font-weight="bold">How the loops nest</text>
 <text x="30" y="54" font-size="13.5" fill="var(--muted)" text-anchor="start">Each box runs entirely inside the one around it. Docs section 6 explains each level: 6.3 why the steps are implicit, 6.4 why they need Picard passes.</text>
 <g transform="translate(0,67)">
@@ -16,11 +16,11 @@
 <rect x="135.0" y="192" width="190" height="50" rx="2" fill="var(--fc-proc-f)" stroke="var(--fc-proc-s)" stroke-width="1.2"/>
 <text x="230" y="212.5" font-size="15" fill="var(--fc-proc-t)" text-anchor="middle" font-weight="bold">(6) Coefficients</text>
 <text x="230" y="229.5" font-size="13" fill="var(--fc-proc-u)" text-anchor="middle">S, C, kr at the guess</text>
-<path d="M325 217 L365 217" fill="none" stroke="var(--ink)" stroke-width="1.1" marker-end="url(#fa140311274190672)"/>
+<path d="M325 217 L365 217" fill="none" stroke="var(--ink)" stroke-width="1.1" marker-end="url(#fa140267949127504)"/>
 <rect x="365.0" y="192" width="190" height="50" rx="2" fill="var(--fc-proc-f)" stroke="var(--fc-proc-s)" stroke-width="1.2"/>
 <text x="460" y="212.5" font-size="15" fill="var(--fc-proc-t)" text-anchor="middle" font-weight="bold">(7) Assemble</text>
 <text x="460" y="229.5" font-size="13" fill="var(--fc-proc-u)" text-anchor="middle">2N × 2N matrix</text>
-<path d="M555 217 L595 217" fill="none" stroke="var(--ink)" stroke-width="1.1" marker-end="url(#fa140311274190672)"/>
+<path d="M555 217 L595 217" fill="none" stroke="var(--ink)" stroke-width="1.1" marker-end="url(#fa140267949127504)"/>
 <rect x="595.0" y="192" width="190" height="50" rx="2" fill="var(--fc-proc-f)" stroke="var(--fc-proc-s)" stroke-width="1.2"/>
 <text x="690" y="212.5" font-size="15" fill="var(--fc-proc-t)" text-anchor="middle" font-weight="bold">(8) Solve</text>
 <text x="690" y="229.5" font-size="13" fill="var(--fc-proc-u)" text-anchor="middle">one linear system</text>
