@@ -338,6 +338,7 @@ figcaption em{color:var(--ink)}
 <li><strong>No capillary scanning curves.</strong> Oil entrapment traps oil when water returns but keeps one retention curve, so drainage and imbibition follow the same capillary relation.</li>
 <li><strong>Immiscible flow only.</strong> No dissolution, volatilization or biodegradation, so oil mass is conserved. Over years these processes remove oil at real sites.</li>
 <li><strong>Prescribed water table fluctuation.</strong> The side heads follow a sine with a set amplitude and period, not recharge or a measured hydrograph.</li>
+<li><strong>Heterogeneous permeability uses one mapped field.</strong> The option reads the case study permeability field and is available only for a domain inside it. Other sites have no heterogeneous option yet.</li>
 <li><strong>Uniform fluid properties.</strong> Density, viscosity and interfacial tension are constants, with no weathering of the oil over time.</li>
 <li><strong>Grid resolution.</strong> Capillary fringes and oil lenses a few tenths of a meter thick need cells about 0.1 m tall. Coarser grids smear the peak saturation (Section 3.1).</li>
 </ul>
@@ -376,11 +377,11 @@ const R = [
  ['x_{obs}','x_obs','Observation column',DEF.x_obs,'m','R','Borehole 015, Panel 1'],
  ['k','k','Intrinsic permeability, geometric mean',DEF.k.toExponential(2),'m²','D','Panel 2 color map, mean log10 k = -11.55'],
  ['k_x/k_z','kx_kz','Anisotropy ratio',DEF.kx_kz,'-','A','Isotropic default'],
- ['n','phi','Porosity',DEF.phi,'-','A','Outwash sand, not reported on posters'],
+ ['n','phi','Porosity',DEF.phi,'-','R','North pool core mean[[cite:D97]]'],
  ['\\alpha','alpha_vg','van Genuchten alpha (air-water)',DEF.alpha_vg,'1/m','D','Panel 3 fit'],
  ['n_{vG}','n_vg','van Genuchten n',DEF.n_vg,'-','D','Panel 3 fit'],
  ['S_{wr}','S_wr','Residual water saturation',DEF.S_wr,'-','R','Panel 2: assumed zero'],
- ['\\rho_o','rho_o','Oil density',DEF.rho_o,'kg/m³','A','Light crude'],
+ ['\\rho_o','rho_o','Oil density',DEF.rho_o,'kg/m³','R','854 reported[[cite:E93]], 850 used'],
  ['\\mu_o','mu_o','Oil viscosity',DEF.mu_o,'Pa·s','A','Light crude'],
  ['\\beta_{ow}','beta_ow','Oil-water scaling factor',DEF.beta_ow,'-','D','Panel 3 fit'],
  ['\\beta_{ao}','(derived)','Air-oil scaling factor',(DEF.beta_ow/(DEF.beta_ow-1)).toFixed(3),'-','T','Closure [2.4.8]'],

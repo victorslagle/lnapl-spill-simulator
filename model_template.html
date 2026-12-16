@@ -87,6 +87,11 @@ input.clamped{border-color:var(--obs)}
 .pbtns{display:flex;flex-wrap:wrap;gap:6px}.pbtns button{min-height:34px;padding:3px 9px;font-size:13.5px}
 .pbtns button small{display:block;font-size:11px;color:var(--muted)}
 .pbtns button[aria-pressed=true]{background:#0072B2;border-color:#0072B2;color:#fff}.pbtns button[aria-pressed=true] small{color:#E6F1F8}
+label.tier.off{opacity:.55}
+.batch{margin:0 0 22px}.batch summary{cursor:pointer;list-style:none}.batch summary::-webkit-details-marker{display:none}
+.batch summary h2::before{content:'▸ ';color:var(--muted)}.batch[open] summary h2::before{content:'▾ '}
+.bdesc{font-size:14px;color:var(--muted);margin:6px 0 10px}.brow{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;font-size:14px;margin-bottom:10px}
+.btable{border-collapse:collapse;font-size:14px;width:100%}.btable th,.btable td{border-bottom:1px solid var(--line);padding:4px 8px;text-align:left}
 .pguide{font-size:12.5px;color:var(--muted);margin:6px 0 2px;line-height:1.35}
 #infoPop a{display:block;margin-top:6px;font-size:13px}
 .tier input{margin-top:3px;width:17px;height:17px;flex:none}
@@ -164,6 +169,7 @@ details.intro summary{cursor:pointer;font-size:18px;font-weight:600;list-style-p
   
       <ol>
         <li>The parameters start at the Bemidji case study values. To model your own problem, set the soil, fluid, spill and water table parameters for your site. <strong>Restore all defaults</strong> reloads the case study. Turn off <strong>Show case study data</strong> to hide the observations, or use <strong>Hide</strong> on each one.</li>
+        <li>Batch runs (below the run bar) runs a list of cases one after another and saves one summary file.</li>
         <li>Hover over a blue <span class="ibtn" style="cursor:default">i</span> to see what a parameter does. Click it to pin the note, which links to the documentation.</li>
         <li>Quick runs start on their own. Longer runs wait for <strong>Run simulation</strong>, with an estimated run time. Use the <strong>Grid</strong> presets for a fast preview or a finer check, and set any simulated time from 0.5 to 50 years.</li>
         <li>Switch on added physical processes to see what each one changes. <strong>Keep for comparison</strong> overlays earlier runs on the profile.</li>
@@ -227,6 +233,19 @@ button:disabled{opacity:.5;cursor:default}
   <button id="resetBtn" title="Restore every parameter and mechanism to its default">Restore all defaults</button>
 </div>
 
+
+<details class="card batch" id="batchCard">
+  <summary><h2 style="display:inline">Batch runs</h2></summary>
+  <p class="bdesc">Runs a list of cases one after another in this browser and saves one summary file (profiles, metrics, mass balance, final fields). The page stays usable while it runs.</p>
+  <div class="brow">
+    <label>Case list <select id="batchList"></select></label>
+    <label class="bfile">or load a list file (.json) <input type="file" id="batchFile" accept=".json,application/json"></label>
+    <button class="primary" id="batchStart">Start batch</button>
+    <button id="batchStop" disabled>Stop</button>
+    <button id="batchSave" disabled>Download summary</button>
+  </div>
+  <div class="scroll"><table class="btable"><thead><tr><th>Case</th><th>Grid</th><th>Processes</th><th>Estimate</th><th>Status</th><th>Oil column at x<sub>obs</sub> (m)</th><th>Mass error</th></tr></thead><tbody id="batchRows"></tbody></table></div>
+</details>
 <style>
 .pair{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:18px;margin-bottom:22px;align-items:start}
 .pair.solo{grid-template-columns:minmax(0,1fr)}
@@ -342,11 +361,11 @@ const css = n => { probe.style.color = `var(${n})`; return getComputedStyle(prob
 const P = [
  {g:'Soil properties', a:'parameters', id:'k', sl:'lin', d:"Intrinsic permeability of the soil, the ease with which any fluid flows through the pores. Higher k makes oil drain and spread faster.", l:'Permeability k', u:'10<sup>-12</sup> m²', s:'D', min:0.5, max:15, st:0.1, f:v=>v*1e-12, b:v=>v/1e-12},
  {g:'Soil properties', id:'kx_kz', sl:'lin', d:"Ratio of horizontal to vertical permeability. Layered sediments drain vertically more slowly than they conduct sideways. Above 1, oil is held longer above the water table.", l:'Anisotropy k<sub>x</sub>/k<sub>z</sub>', u:'', s:'A', min:1, max:10, st:0.5},
- {g:'Soil properties', id:'phi', sl:'lin', d:"Fraction of the sediment volume that is pore space. The same oil volume in more pore space gives lower oil saturations.", l:'Porosity n', u:'', s:'A', min:0.25, max:0.45, st:0.01},
+ {g:'Soil properties', id:'phi', sl:'lin', d:"Fraction of the sediment volume that is pore space. The same oil volume in more pore space gives lower oil saturations. Case study: 0.38, the north pool core mean (Dillard et al., 1997).", l:'Porosity n', u:'', s:'R', min:0.25, max:0.45, st:0.01},
  {g:'Soil properties', id:'alpha_vg', sl:'lin', d:"van Genuchten \u03b1, roughly the inverse of the air entry height. Larger \u03b1 means larger pores and a thinner capillary fringe above the water table.", l:'van Genuchten α', u:'1/m', s:'D', min:2, max:20, st:0.1},
  {g:'Soil properties', id:'n_vg', sl:'lin', d:"van Genuchten n, the steepness of the retention curve. Larger n drains pores more completely, so less oil stays above the water table.", l:'van Genuchten n<sub>vG</sub>', u:'', s:'D', min:1.5, max:5, st:0.05},
  {g:'Soil properties', id:'S_wr', d:"Water that never drains from the pores, as a fraction of pore space.", l:'Residual water S<sub>wr</sub>', u:'', s:'R', min:0, max:0.15, st:0.01},
- {g:'Fluid properties', a:'parameters', id:'rho_o', sl:'lin', d:"Oil density. Denser oil pushes the water table down further beneath the oil body.", l:'Oil density ρ<sub>o</sub>', u:'kg/m³', s:'A', min:780, max:950, st:5},
+ {g:'Fluid properties', a:'parameters', id:'rho_o', sl:'lin', d:"Oil density. Denser oil pushes the water table down further beneath the oil body. Case study: 854 kg/m³ reported (Essaid et al., 1993), 850 used.", l:'Oil density ρ<sub>o</sub>', u:'kg/m³', s:'R', min:780, max:950, st:5},
  {g:'Fluid properties', id:'mu_o', sl:'lin', d:"Oil viscosity. Oil conductivity scales with 1/\u03bc_o, so more viscous oil drains and spreads more slowly. Acts as the mirror image of permeability.", l:'Oil viscosity μ<sub>o</sub>', u:'mPa·s', s:'A', min:1, max:20, st:0.5, f:v=>v*1e-3, b:v=>v/1e-3},
  {g:'Fluid properties', id:'beta_ow', sl:'lin', d:"Ratio of air-water to oil-water interfacial tension. Scales the air-water capillary curve to the oil-water pair. The air-oil factor follows from 1/\u03b2_ao + 1/\u03b2_ow = 1.", l:'Scaling β<sub>ow</sub> = σ<sub>aw</sub>/σ<sub>ow</sub>', u:'', s:'D', min:1.5, max:4, st:0.05},
  {g:'Domain', a:'parameters', id:'Lx', d:"Length of the cross-section. Both side boundaries hold the water table head.", l:'Section length L<sub>x</sub>', u:'m', s:'R', min:20, max:500, st:5},
@@ -368,7 +387,7 @@ const TIERS = [
  {t:1, l:'Residual oil', info:'Adds a residual oil saturation that cannot flow, held as films and blobs after oil drains through a pore.', d:'oil below S<sub>or</sub> cannot drain', p:{a:'tiers', id:'S_or', sl:'lin', d:"Residual oil. Oil saturation that stays trapped as films and blobs and cannot drain. Holds oil in the unsaturated zone.", l:'S<sub>or</sub>', s:'A', min:0, max:0.3, st:0.01}},
  {t:2, l:'Oil entrapment (hysteresis)', info:'When water re-enters a pore that held oil, part of the oil is trapped and can no longer flow (Land model). Capillary scanning curves are not modeled.', d:'oil trapped as water re-imbibes', p:{a:'tiers', id:'S_trmax', sl:'lin', d:"Oil entrapment. Largest oil saturation that can be trapped when water re-enters the pores (Land model).", l:'S<sub>tr,max</sub>', s:'D', min:0.05, max:0.4, st:0.01}},
  {t:3, l:'Water table fluctuation', info:'Moves the water table up and down through the side boundaries. With oil entrapment this traps oil below the water table (smear zone). Slow: use the Preview grid preset.', d:'smear zone, turns on oil entrapment', p:{a:'tiers', id:'wt_amp', sl:'lin', d:"Water table fluctuation. Half the seasonal rise and fall of the water table. A moving water table traps oil above and below its mean level (the smear zone).", l:'Amplitude (m)', s:'A', min:0, max:1.5, st:0.05}, p2:{a:'tiers', id:'wt_period_d', sl:'lin', d:"Water table fluctuation. Length of one water table cycle. 365 d is one seasonal cycle per year.", l:'Period (d)', s:'A', min:90, max:730, st:5}},
- {t:4, l:'Heterogeneous permeability', info:'Replaces uniform permeability with a mapped permeability field (the case study field, digitized from the site cross-section), re-centered on the k value above. α varies with k by Miller-Miller similar media scaling. The field covers the case study section (100 m by 10 m from 420 m), so on another domain it is stretched to the nearest edge values.', d:'mapped k field, Miller-Miller α', p:null},
+ {t:4, l:'Heterogeneous permeability', info:'Available only for a domain inside the case study field (x 0 to 120 m, 420 to 430 m elevation). Replaces uniform permeability with a mapped permeability field (the case study field, digitized from the site cross-section), re-centered on the k value above. α varies with k by Miller-Miller similar media scaling. The field covers the case study section (100 m by 10 m from 420 m), so on another domain it is stretched to the nearest edge values.', d:'mapped k field, Miller-Miller α', p:null},
 ];
 
 // ---------- build controls ----------
@@ -380,8 +399,8 @@ const PRESETS_HTML = `<div class="presets"><div class="plabel">Grid ${IBP("Previ
   <div class="plabel">Time ${IBP("Pick a preset or enter any simulated time from 0.5 to 50 yr. Each run saves the state at the end of the release and at 5, 10, 20, 50 and 100% of the simulated time.")}</div><div class="pbtns" id="timeBtns">${TIMES.map(t=>`<button type="button" data-t="${t[0]}">${t[1]}</button>`).join('')}</div></div>`;
 const ctl = $('controls');
 // confidence in each default: H fitted or read from site data, M plausible range known, L calibration or assumption (most worth varying)
-const CONF = {alpha_vg:'H', n_vg:'H', beta_ow:'H', S_wr:'H', spill_x0:'H', spill_x1:'H', wt_z0:'H', wt_grad:'H',
-  k:'M', phi:'M', rho_o:'M', S_or:'M', S_trmax:'M',
+const CONF = {alpha_vg:'H', n_vg:'H', beta_ow:'H', S_wr:'H', spill_x0:'H', phi:'H', rho_o:'H', spill_x1:'H', wt_z0:'H', wt_grad:'H',
+  k:'M', S_or:'M', S_trmax:'M',
   V_spill:'L', mu_o:'L', kx_kz:'L', t_spill_d:'L', wt_amp:'L', wt_period_d:'L'};
 const CONFT = {H:'High confidence: fitted to or read from the case study data', M:'Medium confidence: a plausible range is known, the site value is not', L:'Low confidence: calibration value or assumption, the most worth varying'};
 const CONFW = {H:'High', M:'Med', L:'Low'};
@@ -427,6 +446,13 @@ function readParams(){
   }
   p.nx = Math.round(p.nx); p.nz = Math.round(p.nz); fixGeometry(p);
   if (p.spill_x1 <= p.spill_x0 + p.Lx/p.nx) p.spill_x1 = Math.min(p.Lx, p.spill_x0 + p.Lx/p.nx + 1);
+  // heterogeneous permeability uses the case study field: available only when the domain lies inside it
+  const kfOK = p.Lx <= KF.x_m[1] + 1e-9 && p.z_bot >= KF.z_m[0] - 1e-9 && p.z_top <= KF.z_m[1] + 1e-9;
+  const t4 = $('tier4');
+  if (t4) { if (!kfOK) t4.checked = false; t4.disabled = !kfOK;
+    const lab = t4.closest('label'); lab.classList.toggle('off', !kfOK);
+    lab.title = kfOK ? '' : `Uses the case study permeability field (x 0 to ${KF.x_m[1]} m, ${KF.z_m[0]} to ${KF.z_m[1]} m). Set a domain inside it to enable.`;
+    const sm = lab.querySelector('small'); if (sm) { sm.dataset.d = sm.dataset.d || sm.innerHTML; sm.innerHTML = kfOK ? sm.dataset.d : 'case study field only, domain outside it'; } }
   const tiers = TIERS.map(T=>T.t).filter(t=>$('tier'+t).checked);
   if (tiers.includes(3) && !tiers.includes(2)) { $('tier2').checked = true; tiers.push(2); tiers.sort(); }
   return {p, tiers};
@@ -613,8 +639,9 @@ const CALC = {
 // solver functions on the main thread too, so the test cases call the same code as the worker
 { const sc = document.createElement('script'); sc.textContent = $('solverSrc').textContent; document.head.appendChild(sc); }
 
-const APP_VERSION = 'v1.35, 2026-12-15';
+const APP_VERSION = 'v1.36, 2026-12-15';
 const REVISIONS = [
+  ['v1.36','2026-12-15','Added: batch runs (case lists run in the browser, one summary file), input check against published site values, six cored wells comparison. Changed: porosity and oil density sourced from published values. Fixed: heterogeneous permeability disabled when the domain lies outside the case study field.', 'Batch runs, input check, six wells'],
   ['v1.35','2026-12-15','Changed: grid and time guidance moved to i notes, base model listed with the processes, parameter columns balanced (Fluid properties with Spill, Domain with Water table). Fixed: Figures 6 and 7 on identical frame times (base model rerun at the fluctuation run frame times).', 'Balanced parameter columns, synced animations'],
   ['v1.34','2026-12-15','Added: full screen for the cross-section and profile plots. Changed: page titles, back to top on every page, memo outline, page descriptions removed.', 'Full screen plots, consistent titles'],
   ['v1.33','2026-12-15','Added: contents column at the left edge of the Documentation, Case study, Memo and Improvements pages, highlighting the section in view. Full screen button on every figure (Escape closes). Back to top button, link icons on section headings, skip to content link, site icon and link preview text. Documentation 4.4 explains Picard iteration [4.4.1] to [4.4.3]. Changed: Water table group under Fluid properties. Memo tab reduced to the outline of its sections.', 'Contents column, full screen figures, Picard explanation'],
@@ -1480,6 +1507,56 @@ setTimeout(applyCase, 0);
 // zoom and color scheme: handled by the shared accessibility menu (nav.py), which calls window.__redraw after a change
 window.__redraw = () => { if (cur) drawAll(); };
 // file saves: downloads capability on the published page, plain link for a local copy
+
+// ---------- batch runs: a list of cases run in a separate worker, results saved as one summary file ----------
+const BATCH_LISTS = {
+  validation1: {name: 'Validation set 1: heterogeneity and grid check', cases: [
+    {id: 'base_fine', label: 'Base model, Fine 50×100', set: {nx: 50, nz: 100}, tiers: []},
+    {id: 'het_fine', label: 'Heterogeneous permeability, Fine 50×100', set: {nx: 50, nz: 100}, tiers: [4]},
+    {id: 'base_50x200', label: 'Base model, 50×200 (grid convergence)', set: {nx: 50, nz: 200}, tiers: []}]},
+  quick: {name: 'Quick test (Preview grid)', cases: [
+    {id: 'base_prev', label: 'Base model, Preview 25×25', set: {nx: 25, nz: 25}, tiers: []},
+    {id: 'het_prev', label: 'Heterogeneous permeability, Preview 25×25', set: {nx: 25, nz: 25}, tiers: [4]}]}
+};
+(function(){
+  let list = BATCH_LISTS.validation1, bw = null, out = null, stop = false;
+  const sel = $('batchList');
+  sel.innerHTML = Object.entries(BATCH_LISTS).map(([k, v]) => `<option value="${k}">${esc(v.name)}</option>`).join('');
+  const q8 = a => { let b = ''; for (const v of a) b += String.fromCharCode(Math.max(0, Math.min(255, Math.round(v*255)))); return btoa(b); };
+  const caseP = c => { const p = Object.assign({}, DEF, c.set || {}); fixGeometry(p); return p; };
+  const draw = () => { $('batchRows').innerHTML = list.cases.map((c, i) => { const p = caseP(c), e = estimate(p, c.tiers || []), r = out && out.cases[i];
+    return `<tr><td>${esc(c.label || c.id)}</td><td>${p.nx}×${p.nz}</td><td>${(c.tiers||[]).length ? c.tiers.join(', ') : '0'}</td><td>${e ? fmtT(e) : ''}</td>`
+      + `<td id="bst${i}">${r ? (r.error ? 'failed' : 'done, ' + fmtT(r.wall_s)) : 'waiting'}</td><td>${r && r.metrics ? r.metrics.oil_column_m.toFixed(3) : ''}</td><td>${r && r.mass_balance ? r.mass_balance.oil_error_frac.toExponential(1) : ''}</td></tr>`; }).join(''); };
+  sel.onchange = () => { list = BATCH_LISTS[sel.value]; out = null; draw(); };
+  $('batchFile').onchange = async e => { const f = e.target.files[0]; if (!f) return;
+    try { const j = JSON.parse(await f.text()); if (!Array.isArray(j.cases)) throw new Error('no cases array');
+      list = {name: j.name || f.name, cases: j.cases.map((c, i) => ({id: c.id || 'case' + (i+1), label: c.label || c.id, set: c.set || {}, tiers: c.tiers || []}))}; out = null; draw();
+    } catch(err) { $('status').className = 'warn'; $('status').textContent = 'Case list not read: ' + err.message; } };
+  const runOne = (p, tiers, i) => new Promise(ok => { const t0 = performance.now();
+    bw.onmessage = e => { const m = e.data;
+      if (m.type === 'prog') { $('bst' + i).textContent = `running ${(100*m.f).toFixed(0)}%`; return; }
+      if (m.type === 'err') { ok({error: m.msg, wall_s: (performance.now()-t0)/1000}); return; }
+      if (m.type === 'done') { const r = m.r, po = r.profile_obs, dz = r.grid.dz, last = r.snapshots[r.snapshots.length-1];
+        let col = 0, pk = 0, pz = null; po.So.forEach((v, j) => { col += v*dz; if (v > pk) { pk = v; pz = po.z[j]; } });
+        ok({wall_s: (performance.now()-t0)/1000, grid: {nx: r.grid.nx, nz: r.grid.nz, dx: r.grid.dx, dz: r.grid.dz}, stats: r.stats, mass_balance: r.mass_balance,
+          profile_obs: po, metrics: {oil_column_m: col, peak_So: pk, peak_z_m: pz},
+          final: {t_yr: last.t_yr, So: q8(last.So), S_tr: q8(last.S_tr), wt: last.wt}}); } };
+    bw.postMessage({cmd: 'run', p, tiers, kField: tiers.includes(4) ? KF : null, outT: null}); });
+  $('batchStart').onclick = async () => {
+    if (bw) bw.terminate(); bw = new Worker(workerURL); stop = false;
+    out = {format: 'lnapl-batch-1', app: APP_VERSION, list: list.name, started: new Date().toISOString(), user_agent: navigator.userAgent, cases: []};
+    $('batchStart').disabled = true; $('batchStop').disabled = false; $('batchSave').disabled = true; draw();
+    for (let i = 0; i < list.cases.length && !stop; i++) { const c = list.cases[i], p = caseP(c), tiers = (c.tiers || []).slice().sort();
+      if (tiers.includes(4) && !(p.Lx <= KF.x_m[1] && p.z_bot >= KF.z_m[0] && p.z_top <= KF.z_m[1])) { out.cases.push({id: c.id, label: c.label, tiers, params: p, error: 'domain outside the case study permeability field'}); draw(); continue; }
+      const r = await runOne(p, tiers, i); if (stop) break;
+      out.cases.push(Object.assign({id: c.id, label: c.label, tiers, params: p}, r)); draw(); $('batchSave').disabled = false; }
+    out.finished = new Date().toISOString(); bw.terminate(); bw = null;
+    $('batchStart').disabled = false; $('batchStop').disabled = true; $('batchSave').disabled = !out.cases.length; };
+  $('batchStop').onclick = () => { stop = true; if (bw) { bw.terminate(); bw = null; } $('batchStart').disabled = false; $('batchStop').disabled = true; $('batchSave').disabled = !(out && out.cases.length); draw(); };
+  $('batchSave').onclick = () => { if (!out) return; const stamp = new Date().toISOString().slice(0,16).replace(/[:T]/g,'');
+    saveFile(`lnapl_batch_${stamp}.json`, new Blob([JSON.stringify(out)], {type: 'application/json'})); };
+  $('batchCard').addEventListener('toggle', draw); setTimeout(draw, 1500);
+})();
 async function saveFile(name, data){
   const dl = await DLCAP;
   if (dl) { try { await dl.save({filename: name, data}); $('status').textContent = name + ' saved.'; } catch(err){ $('status').className='warn'; $('status').textContent = err && err.code==='declined' ? 'Not saved.' : 'This view cannot save files. Open the page in a browser on a computer.'; } }

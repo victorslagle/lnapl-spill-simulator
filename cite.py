@@ -35,6 +35,13 @@ REFS = [
     ("E11", "Essaid, H.I., Bekins, B.A., Herkelrath, W.N., and Delin, G.N. (2011). Crude oil at the Bemidji site: "
             "25 years of monitoring, modeling, and understanding. Ground Water, 49(5), 706-726.",
      [r"Essaid et al\.,? \(?2011\)?"]),
+    ("NG15", "Ng, G.-H.C., Bekins, B.A., Cozzarelli, I.M., Baedecker, M.J., Bennett, P.C., Amos, R.T., and Herkelrath, W.N. (2015). "
+             "Reactive transport modeling of geochemical controls on secondary water quality impacts at a crude oil spill site near "
+             "Bemidji, MN. Water Resources Research, 51, 4156-4183. https://doi.org/10.1002/2015WR016964",
+     [r"Ng et al\.,? \(?2015\)?"]),
+    ("H94", "Huyakorn, P.S., Wu, Y.S., and Park, N.S. (1994). An improved sharp-interface model for assessing NAPL contamination "
+            "and remediation of groundwater systems. Journal of Contaminant Hydrology, 16(3), 203-234. Table 6, Bemidji parameters.",
+     [r"Huyakorn et al\.,? \(?1994\)?"]),
     ("P87", "Parker, J.C., Lenhard, R.J., and Kuppusamy, T. (1987). A parametric model for constitutive properties "
             "governing multiphase flow in porous media. Water Resources Research, 23(4), 618-624.",
      [r"Parker et al\.,? \(?1987\)?", r"Parker"]),

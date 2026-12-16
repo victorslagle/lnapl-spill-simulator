@@ -81,7 +81,7 @@ figcaption em{color:var(--ink)}
 <h3>Properties</h3>
 <ul>
 <li>Uniform permeability, porosity and retention parameters, isotropic by default (k<sub>x</sub>/k<sub>z</sub> = 1). Heterogeneous permeability replaces uniform k with the Panel 2 field [5.1.4].</li>
-<li>Oil density 850 kg/m³ and viscosity 5 mPa·s are assumed values, not site measurements.</li>
+<li>Oil viscosity 5 mPa·s is an assumed value. Porosity and oil density match published site values (Input check).</li>
 </ul>
 <h3>Spill, boundaries and start</h3>
 <ul>
@@ -119,6 +119,16 @@ figcaption em{color:var(--ink)}
 <li>With the default spill volume, one residual oil saturation of 0.15 holds all the oil in the unsaturated zone: the retention capacity (6.6 m)(0.38)(0.15) = 0.38 m exceeds the spilled oil depth (8 m³/m)/(22 m) = 0.36 m.</li>
 </ul>
 <h2 id="parameters">Case study parameters</h2>
+<h3 id="inputcheck">Input check</h3>
+<div class="scroll"><table class="stack symhead"><thead><tr><th>Input</th><th>Used</th><th>Published</th><th>Source</th></tr></thead><tbody>
+<tr><td>Porosity n</td><td>0.38</td><td>0.38, north pool core mean</td><td>Dillard et al. (1997)[[cite:D97]], as used by Ng et al.[[cite:NG15]]</td></tr>
+<tr><td>Oil density ρ<sub>o</sub></td><td>850 kg/m³</td><td>854 kg/m³</td><td>Essaid et al. (1993)[[cite:E93]]</td></tr>
+<tr><td>Oil viscosity μ<sub>o</sub></td><td>5 mPa·s</td><td>Not found in an accessible source</td><td>Huyakorn et al. (1994)[[cite:H94]] list a value whose exponent is illegible in the available copy</td></tr>
+<tr><td>Scaling β<sub>ow</sub></td><td>2.65</td><td>2.74 from σ<sub>aw</sub> = 0.0728 and σ<sub>ow</sub> = 0.0266 N/m</td><td>Huyakorn et al. (1994)[[cite:H94]]</td></tr>
+<tr><td>Scaling β<sub>ao</sub></td><td>1.61 (closure [2.4.8])</td><td>2.77 from σ<sub>aw</sub> = 0.0728 and σ<sub>ao</sub> = 0.0263 N/m</td><td>Huyakorn et al. (1994)[[cite:H94]]</td></tr>
+</tbody></table></div>
+<p>Porosity and oil density agree with published values. β<sub>ow</sub> agrees within 4%. The air-oil scaling differs: the published tensions give σ<sub>ao</sub> + σ<sub>ow</sub> = 0.0529 N/m, less than σ<sub>aw</sub>, so the spreading coefficient is positive (0.020 N/m) and the zero-spreading closure does not hold. By [2.4.5], a larger β<sub>ao</sub> gives lower total liquid saturation at a given air-oil capillary head, so weaker air-oil capillary retention. With the published tensions the unsaturated zone would hold less oil, not more, so this input does not explain the low modeled oil above the water table. Oil viscosity remains the main unverified input and ranks among the three most influential parameters.</p>
+
 <p>Code names are identical in <code>bemidji_lnapl.py</code>, <code>solver_core.js</code>, <code>defaults.json</code> and the model page. Labels: <span class="tag">D</span> derived from the posters, <span class="tag">R</span> reported on the posters, <span class="tag">L</span> literature, <span class="tag">A</span> assumption, <span class="tag">T</span> theory.</p>
 <div class="scroll"><table class="stack" id="ptable"><thead><tr><th>Symbol</th><th>Code name</th><th>Meaning</th><th>Default</th><th>Units</th><th>Label</th><th>Basis</th></tr></thead><tbody></tbody></table></div>
 
@@ -135,6 +145,17 @@ figcaption em{color:var(--ink)}
 <figure><img src="figures/fig_profile_015.png" alt="Oil saturation profile at borehole 015: observed, USGS uniform simulation and this model"><figcaption><em>Figure 4: Simulated Oil Saturation Profile, Borehole 015.</em> Base model (Python reference, 50 × 50) against the digitized Panel 4 profiles.</figcaption></figure>
 <figure><img src="assets/usgs_panel4_profiles.jpg" alt="USGS Panel 4 simulated and observed oil saturation profiles at borehole 015"><figcaption><em>Figure 5: Published Oil Saturation Profiles, Borehole 015 (USGS Panel 4).</em> USGS simulations (left three) and the observed profile (right). <a href="https://mn.water.usgs.gov/projects/bemidji/results/panel4.html" target="_blank" rel="noopener">Panel 4 of 4</a>.</figcaption></figure>
 </div>
+
+<h2 id="wells">Six cored wells</h2>
+<p>Panel 1 contours the oil saturation measured in cores from six wells. Each well's column was classified into the contour bands (below 0.1, 0.1 to 0.2, 0.2 to 0.3, 0.3 to 0.5, above 0.5) over its cored length and integrated at the band midpoints. At borehole 015 this gives 1.22 m against 0.92 m from the core data (Figure 5), so band estimates run about 30% high and are best read as the lateral distribution of oil.</p>
+<figure><img src="figures/fig_wells.png" alt="Observed oil saturation bands and modeled profiles at wells 018, 017, 016, 015, 014 and 013"><figcaption><em>Figure 9: Oil Saturation at the Six Cored Wells.</em> Gray: observed contour band. Lines: model profiles at 10 years.</figcaption></figure>
+<div class="scroll"><table class="stack symhead"><thead><tr><th>Oil column (m)</th><th>018</th><th>017</th><th>016</th><th>015</th><th>014</th><th>013</th></tr></thead><tbody>
+<tr><td>Observed (band estimate)</td><td>0.08</td><td>0.03</td><td>0.41</td><td>1.22</td><td>0.25</td><td>0.10</td></tr>
+<tr><td>Base model, 50 × 100</td><td>0.00</td><td>0.14</td><td>0.57</td><td>0.64</td><td>0.17</td><td>0.03</td></tr>
+<tr><td>Entrapment and fluctuation, 50 × 50</td><td>0.00</td><td>0.00</td><td>0.78</td><td>0.84</td><td>0.00</td><td>0.00</td></tr>
+<tr><td>Heterogeneous permeability, 50 × 50</td><td>0.00</td><td>0.02</td><td>0.73</td><td>0.60</td><td>0.09</td><td>0.00</td></tr>
+</tbody></table></div>
+<p>Observed oil reaches all six wells, from 018 at x = 11 m to 013 at x = 74 m. The base model holds the oil between 017 and 014, with none at 018 and little at 013, and more than observed at 017. Oil entrapment with a fluctuating water table shortens the lens further, to 016 and 015. The observed body is wider than the modeled one on both sides of the 30 to 52 m spill footprint, which points to the release geometry (footprint, rate, cleanup) and lateral flow along coarse layers rather than to the retention mechanisms that control the unsaturated-zone oil.</p>
 
 <h2 id="evolution">Spill over time</h2>
 <p>Oil reaches the water table within weeks and spends the remaining years spreading sideways as a thin lens. A seasonal water table (Figure 7) spreads the lens over the 1 m band the water table moves through and traps oil below it, the pattern observed near wells 015 and 016 (Figure 8).</p>
@@ -286,11 +307,11 @@ const R = [
  ['x_{obs}','x_obs','Observation column',DEF.x_obs,'m','R','Borehole 015, Panel 1'],
  ['k','k','Intrinsic permeability, geometric mean',DEF.k.toExponential(2),'m²','D','Panel 2 color map, mean log10 k = -11.55'],
  ['k_x/k_z','kx_kz','Anisotropy ratio',DEF.kx_kz,'-','A','Isotropic default'],
- ['n','phi','Porosity',DEF.phi,'-','A','Outwash sand, not reported on posters'],
+ ['n','phi','Porosity',DEF.phi,'-','R','North pool core mean[[cite:D97]]'],
  ['\\alpha','alpha_vg','van Genuchten alpha (air-water)',DEF.alpha_vg,'1/m','D','Panel 3 fit'],
  ['n_{vG}','n_vg','van Genuchten n',DEF.n_vg,'-','D','Panel 3 fit'],
  ['S_{wr}','S_wr','Residual water saturation',DEF.S_wr,'-','R','Panel 2: assumed zero'],
- ['\\rho_o','rho_o','Oil density',DEF.rho_o,'kg/m³','A','Light crude'],
+ ['\\rho_o','rho_o','Oil density',DEF.rho_o,'kg/m³','R','854 reported[[cite:E93]], 850 used'],
  ['\\mu_o','mu_o','Oil viscosity',DEF.mu_o,'Pa·s','A','Light crude'],
  ['\\beta_{ow}','beta_ow','Oil-water scaling factor',DEF.beta_ow,'-','D','Panel 3 fit'],
  ['\\beta_{ao}','(derived)','Air-oil scaling factor',(DEF.beta_ow/(DEF.beta_ow-1)).toFixed(3),'-','T','Closure [2.4.8]'],
