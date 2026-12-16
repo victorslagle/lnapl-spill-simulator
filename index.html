@@ -96,7 +96,7 @@ figure:has(> .fsbtn) > h2,[data-livefs] > h2{padding-right:40px}
 <header style="display:flex;flex-wrap:wrap;gap:8px 20px;align-items:baseline;justify-content:space-between">
   <div>
     <h1>LNAPL Spill Simulator</h1>
-<p class="revdate"><em>Last revised 15 December 2026, v1.34</em></p>
+<p class="revdate"><em>Last revised 15 December 2026, v1.35</em></p>
     <p class="sub">Light nonaqueous phase liquid (LNAPL) infiltration and spreading in a 2D vertical cross-section, oil and water flowing with air at atmospheric pressure, solved in your browser. Shading = oil saturation. Defaults are the Bemidji, Minnesota case study.</p>
   </div>
 
@@ -1055,9 +1055,9 @@ const TIERS = [
 const groups = [...new Set(P.map(q=>q.g))];
 const GRIDS = [['Preview', 25, 25, 'exploring'], ['Standard', 50, 50, 'exploring'], ['Fine', 50, 100, 'reported results']];
 const TIMES = [[1,'1 yr'], [5,'5 yr'], [10,'10 yr'], [25,'25 yr'], [50,'50 yr']];
-const PRESETS_HTML = `<div class="presets"><div class="plabel">Grid</div><div class="pbtns" id="gridBtns">${GRIDS.map(g=>`<button type="button" data-nx="${g[1]}" data-nz="${g[2]}">${g[0]} ${g[1]}×${g[2]}<small id="gest_${g[0]}"> </small></button>`).join('')}</div>
-  <div class="plabel">Time</div><div class="pbtns" id="timeBtns">${TIMES.map(t=>`<button type="button" data-t="${t[0]}">${t[1]}</button>`).join('')}</div>
-  <p class="pguide">Use Preview for quick looks and Standard (the default, 2 m × 0.2 m cells) to explore. Use Fine (2 m × 0.1 m cells) for results you report: it halves only the cell height, which controls accuracy where the oil and water fronts are thin (in the case study Standard is about 11% off in peak oil saturation, Fine about 3%). Run time grows fastest with cells deep, and a fluctuating water table at Fine takes about an hour, so run it locally. Pick a time preset or type any simulated time from 0.5 to 50 yr below. Every run saves the state at the end of the release and at 5, 10, 20, 50 and 100% of the simulated time.</p></div>`;
+const IBP = t => `<button type="button" class="ibtn" data-info="${t}" aria-label="More information">i</button>`;
+const PRESETS_HTML = `<div class="presets"><div class="plabel">Grid ${IBP("Preview: quick looks. Standard (2 m × 0.2 m cells): exploring. Fine (2 m × 0.1 m cells): reported results. Fine halves the cell height, which controls accuracy at thin oil and water fronts (case study peak oil saturation: Standard about 11% off, Fine about 3%). Run time grows fastest with cells deep. A fluctuating water table at Fine takes about an hour, run it locally.")}</div><div class="pbtns" id="gridBtns">${GRIDS.map(g=>`<button type="button" data-nx="${g[1]}" data-nz="${g[2]}">${g[0]} ${g[1]}×${g[2]}<small id="gest_${g[0]}"> </small></button>`).join('')}</div>
+  <div class="plabel">Time ${IBP("Pick a preset or enter any simulated time from 0.5 to 50 yr. Each run saves the state at the end of the release and at 5, 10, 20, 50 and 100% of the simulated time.")}</div><div class="pbtns" id="timeBtns">${TIMES.map(t=>`<button type="button" data-t="${t[0]}">${t[1]}</button>`).join('')}</div></div>`;
 const ctl = $('controls');
 // confidence in each default: H fitted or read from site data, M plausible range known, L calibration or assumption (most worth varying)
 const CONF = {alpha_vg:'H', n_vg:'H', beta_ow:'H', S_wr:'H', spill_x0:'H', spill_x1:'H', wt_z0:'H', wt_grad:'H',
@@ -1084,8 +1084,8 @@ const inp = (q,val) => {
 const grpHTML = gname => { const qs = P.filter(q=>q.g===gname);
   return `<div class="grp"><h3>${gname}</h3>${gname==='Time and grid'?PRESETS_HTML:''}${qs.map(q=>inp(q, ui(q,DEF[q.id]))).join('')}</div>`; };
 // one row of columns: soil, fluids, the three short groups stacked, time and grid, added processes
-const COLS = [['Soil properties'], ['Fluid properties', 'Water table'], ['Domain', 'Spill'], ['Time and grid']];
-ctl.innerHTML = COLS.map(c=>`<div class="pcol">${c.map(grpHTML).join('')}</div>`).join('') + `<div class="pcol"><div class="grp"><h3>Added physical processes</h3><p class="pguide" style="margin:0 0 6px"><strong>0 ${BASE_NAME}</strong> (base, always on): water and oil move by Darcy flow driven by gravity and capillary pressure, with uniform soil, no hysteresis and a steady water table. No oil dissolves, so there is no dissolved-phase transport or molecular diffusion.</p>${TIERS.map(T=>`<label class="tier"><input type="checkbox" id="tier${T.t}"><span>${T.t} ${T.l}${ib(T.info,'docs.html#tiers')}<br><small>${T.d}</small></span></label>${T.p?inp(T.p,DEF[T.p.id]):''}${T.p2?inp(T.p2,DEF[T.p2.id]):''}`).join('')}</div></div>`;
+const COLS = [['Soil properties'], ['Fluid properties', 'Spill'], ['Domain', 'Water table'], ['Time and grid']];
+ctl.innerHTML = COLS.map(c=>`<div class="pcol">${c.map(grpHTML).join('')}</div>`).join('') + `<div class="pcol"><div class="grp"><h3>Added physical processes</h3><label class="tier"><input type="checkbox" checked disabled><span>0 ${BASE_NAME}${ib("Base model, always on. Water and oil move by Darcy flow driven by gravity and capillary pressure, with uniform soil, no hysteresis and a steady water table. No oil dissolves, so there is no dissolved-phase transport or molecular diffusion.","docs.html#tiers")}<br><small>base model, always on</small></span></label>${TIERS.map(T=>`<label class="tier"><input type="checkbox" id="tier${T.t}"><span>${T.t} ${T.l}${ib(T.info,'docs.html#tiers')}<br><small>${T.d}</small></span></label>${T.p?inp(T.p,DEF[T.p.id]):''}${T.p2?inp(T.p2,DEF[T.p2.id]):''}`).join('')}</div></div>`;
 function ui(q,v){ const x = q.b?q.b(v):v; return +x.toPrecision(6); }
 const allQ = [...P, ...TIERS.flatMap(T=>[T.p,T.p2].filter(Boolean))];
 
@@ -1293,8 +1293,9 @@ const CALC = {
 // solver functions on the main thread too, so the test cases call the same code as the worker
 { const sc = document.createElement('script'); sc.textContent = $('solverSrc').textContent; document.head.appendChild(sc); }
 
-const APP_VERSION = 'v1.34, 2026-12-15';
+const APP_VERSION = 'v1.35, 2026-12-15';
 const REVISIONS = [
+  ['v1.35','2026-12-15','Changed: grid and time guidance moved to i notes, base model listed with the processes, parameter columns balanced (Fluid properties with Spill, Domain with Water table). Fixed: Figures 6 and 7 on identical frame times (base model rerun at the fluctuation run frame times).', 'Balanced parameter columns, synced animations'],
   ['v1.34','2026-12-15','Added: full screen for the cross-section and profile plots. Changed: page titles, back to top on every page, memo outline, page descriptions removed.', 'Full screen plots, consistent titles'],
   ['v1.33','2026-12-15','Added: contents column at the left edge of the Documentation, Case study, Memo and Improvements pages, highlighting the section in view. Full screen button on every figure (Escape closes). Back to top button, link icons on section headings, skip to content link, site icon and link preview text. Documentation 4.4 explains Picard iteration [4.4.1] to [4.4.3]. Changed: Water table group under Fluid properties. Memo tab reduced to the outline of its sections.', 'Contents column, full screen figures, Picard explanation'],
   ['v1.32','2026-12-15','Added: Memo tab with the technical memorandum, a View menu (accessibility icon) with page zoom that scales text and figures together and the color scheme, and a last revised date under each page title. Changed: intro order is What the model does, Background, How to use it, with smaller photo and maps. Documentation has a vertical contents list, flowchart colors restored, and limitations that apply to any site. Case study: Figures 6 to 8 in one row at the same vertical scale, a section on why the model departs from the observations, and rewritten conclusions. Fixed: long profile legend labels wrap instead of being cut off.', 'Memo tab, View menu with zoom, case study discussion'],
