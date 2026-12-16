@@ -45,7 +45,11 @@ h2{font-size:18px;font-weight:600;margin:0 0 6px}
 <div class="ainote" role="note"><strong>AI-assisted code, validation in progress.</strong> This simulator and its documentation were written with AI assistance (Claude, Anthropic) and reviewed by the author, Victor Slagle. The verification checks pass, but the model has not been independently validated. Check results against independent calculations or field data before relying on them. <a href="results.html#verification">Verification status</a>.</div>
 
 <style>
-.controls{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:14px 18px;margin-bottom:14px;display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:14px 22px}
+.controls{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:14px 18px;margin-bottom:14px;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:14px 16px;align-items:start}
+.pcol{display:flex;flex-direction:column;gap:14px;min-width:0}
+@media(max-width:1250px){.controls{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:820px){.controls{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){.controls{grid-template-columns:minmax(0,1fr)}}
 .grp h3{font-size:13px;font-weight:bold;text-transform:uppercase;letter-spacing:.03em;color:var(--muted);margin:0 0 6px;display:flex;justify-content:space-between;border-bottom:1px solid var(--line);padding-bottom:3px}
 .ibtn{display:inline-flex;align-items:center;justify-content:center;width:17px;height:17px;padding:0;margin-left:4px;border:1px solid #0072B2;border-radius:50%;background:#0072B2;color:#F4F9FC;font:italic bold 11.5px Georgia,serif;line-height:1;text-decoration:none;text-transform:none;letter-spacing:0;flex:none;cursor:pointer;vertical-align:middle;min-height:0}
 .ibtn:hover,.ibtn:focus-visible{background:#005A8C;border-color:#005A8C;color:#fff;outline:2px solid #9CC9E6;outline-offset:1px}
@@ -335,15 +339,15 @@ const css = n => { probe.style.color = `var(${n})`; return getComputedStyle(prob
 // ---------- parameter registry (project_log.md Section 6) ----------
 // ui value -> model value via f, model -> ui via g
 const P = [
- {g:'Porous medium', a:'parameters', id:'k', sl:'lin', d:"Intrinsic permeability of the soil, the ease with which any fluid flows through the pores. Higher k makes oil drain and spread faster.", l:'Permeability k', u:'10<sup>-12</sup> m²', s:'D', min:0.5, max:15, st:0.1, f:v=>v*1e-12, b:v=>v/1e-12},
- {g:'Porous medium', id:'kx_kz', sl:'lin', d:"Ratio of horizontal to vertical permeability. Layered sediments drain vertically more slowly than they conduct sideways. Above 1, oil is held longer above the water table.", l:'Anisotropy k<sub>x</sub>/k<sub>z</sub>', u:'', s:'A', min:1, max:10, st:0.5},
- {g:'Porous medium', id:'phi', sl:'lin', d:"Fraction of the sediment volume that is pore space. The same oil volume in more pore space gives lower oil saturations.", l:'Porosity n', u:'', s:'A', min:0.25, max:0.45, st:0.01},
- {g:'Porous medium', id:'alpha_vg', sl:'lin', d:"van Genuchten \u03b1, roughly the inverse of the air entry height. Larger \u03b1 means larger pores and a thinner capillary fringe above the water table.", l:'van Genuchten α', u:'1/m', s:'D', min:2, max:20, st:0.1},
- {g:'Porous medium', id:'n_vg', sl:'lin', d:"van Genuchten n, the steepness of the retention curve. Larger n drains pores more completely, so less oil stays above the water table.", l:'van Genuchten n<sub>vG</sub>', u:'', s:'D', min:1.5, max:5, st:0.05},
- {g:'Porous medium', id:'S_wr', d:"Water that never drains from the pores, as a fraction of pore space.", l:'Residual water S<sub>wr</sub>', u:'', s:'R', min:0, max:0.15, st:0.01},
- {g:'Fluids', a:'parameters', id:'rho_o', sl:'lin', d:"Oil density. Denser oil pushes the water table down further beneath the oil body.", l:'Oil density ρ<sub>o</sub>', u:'kg/m³', s:'A', min:780, max:950, st:5},
- {g:'Fluids', id:'mu_o', sl:'lin', d:"Oil viscosity. Oil conductivity scales with 1/\u03bc_o, so more viscous oil drains and spreads more slowly. Acts as the mirror image of permeability.", l:'Oil viscosity μ<sub>o</sub>', u:'mPa·s', s:'A', min:1, max:20, st:0.5, f:v=>v*1e-3, b:v=>v/1e-3},
- {g:'Fluids', id:'beta_ow', sl:'lin', d:"Ratio of air-water to oil-water interfacial tension. Scales the air-water capillary curve to the oil-water pair. The air-oil factor follows from 1/\u03b2_ao + 1/\u03b2_ow = 1.", l:'Scaling β<sub>ow</sub> = σ<sub>aw</sub>/σ<sub>ow</sub>', u:'', s:'D', min:1.5, max:4, st:0.05},
+ {g:'Soil properties', a:'parameters', id:'k', sl:'lin', d:"Intrinsic permeability of the soil, the ease with which any fluid flows through the pores. Higher k makes oil drain and spread faster.", l:'Permeability k', u:'10<sup>-12</sup> m²', s:'D', min:0.5, max:15, st:0.1, f:v=>v*1e-12, b:v=>v/1e-12},
+ {g:'Soil properties', id:'kx_kz', sl:'lin', d:"Ratio of horizontal to vertical permeability. Layered sediments drain vertically more slowly than they conduct sideways. Above 1, oil is held longer above the water table.", l:'Anisotropy k<sub>x</sub>/k<sub>z</sub>', u:'', s:'A', min:1, max:10, st:0.5},
+ {g:'Soil properties', id:'phi', sl:'lin', d:"Fraction of the sediment volume that is pore space. The same oil volume in more pore space gives lower oil saturations.", l:'Porosity n', u:'', s:'A', min:0.25, max:0.45, st:0.01},
+ {g:'Soil properties', id:'alpha_vg', sl:'lin', d:"van Genuchten \u03b1, roughly the inverse of the air entry height. Larger \u03b1 means larger pores and a thinner capillary fringe above the water table.", l:'van Genuchten α', u:'1/m', s:'D', min:2, max:20, st:0.1},
+ {g:'Soil properties', id:'n_vg', sl:'lin', d:"van Genuchten n, the steepness of the retention curve. Larger n drains pores more completely, so less oil stays above the water table.", l:'van Genuchten n<sub>vG</sub>', u:'', s:'D', min:1.5, max:5, st:0.05},
+ {g:'Soil properties', id:'S_wr', d:"Water that never drains from the pores, as a fraction of pore space.", l:'Residual water S<sub>wr</sub>', u:'', s:'R', min:0, max:0.15, st:0.01},
+ {g:'Fluid properties', a:'parameters', id:'rho_o', sl:'lin', d:"Oil density. Denser oil pushes the water table down further beneath the oil body.", l:'Oil density ρ<sub>o</sub>', u:'kg/m³', s:'A', min:780, max:950, st:5},
+ {g:'Fluid properties', id:'mu_o', sl:'lin', d:"Oil viscosity. Oil conductivity scales with 1/\u03bc_o, so more viscous oil drains and spreads more slowly. Acts as the mirror image of permeability.", l:'Oil viscosity μ<sub>o</sub>', u:'mPa·s', s:'A', min:1, max:20, st:0.5, f:v=>v*1e-3, b:v=>v/1e-3},
+ {g:'Fluid properties', id:'beta_ow', sl:'lin', d:"Ratio of air-water to oil-water interfacial tension. Scales the air-water capillary curve to the oil-water pair. The air-oil factor follows from 1/\u03b2_ao + 1/\u03b2_ow = 1.", l:'Scaling β<sub>ow</sub> = σ<sub>aw</sub>/σ<sub>ow</sub>', u:'', s:'D', min:1.5, max:4, st:0.05},
  {g:'Domain', a:'parameters', id:'Lx', d:"Length of the cross-section. Both side boundaries hold the water table head.", l:'Section length L<sub>x</sub>', u:'m', s:'R', min:20, max:500, st:5},
  {g:'Domain', id:'z_top', d:"Elevation of the flat ground surface, where the spill enters.", l:'Ground elevation z<sub>top</sub>', u:'m', s:'R', min:-100, max:4000, st:0.5},
  {g:'Domain', id:'z_bot', d:"Elevation of the no-flow base of the section. Keep it below the deepest expected oil.", l:'Base elevation z<sub>bot</sub>', u:'m', s:'R', min:-200, max:3990, st:0.5},
@@ -383,7 +387,7 @@ const CONFW = {H:'High', M:'Med', L:'Low'};
 const SRC = {D:'Derived from the case study data (digitized and fitted)', R:'Reported for the case study', L:'Literature value', A:'Assumption', T:'Theory'};
 const esc = t => String(t).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const ib = (d, doc) => d ? `<button type="button" class="ibtn" data-info="${esc(d)}"${doc?` data-doc="${doc}"`:''} aria-label="More information">i</button>` : '';
-const fmtR = v => (Math.abs(v) >= 1000 || (Math.abs(v) < 0.01 && v !== 0)) ? (+v).toPrecision(2) : +(+v).toPrecision(4);
+const fmtR = v => (Math.abs(v) < 0.01 && v !== 0) ? (+v).toPrecision(2) : Math.abs(v) >= 1000 ? Math.round(v).toLocaleString('en-US') : +(+v).toPrecision(4);
 const inp = (q,val) => {
   const doc = {parameters:'results.html#parameters', numerics:'docs.html#numerics', tiers:'docs.html#tiers'}[q.a || 'parameters'] || 'docs.html';
   const cf = CONF[q.id];
@@ -396,10 +400,11 @@ const inp = (q,val) => {
   <div class="ctlz">${slider}<input type="number" id="in_${q.id}" min="${q.min}" max="${q.max}" step="${q.st}" value="${val}"><button class="rst" type="button" data-id="${q.id}" title="Restore default (${val})" aria-label="Restore default">&#8634;</button></div>
   ${q.sl?'':`<div class="rng">Range ${fmtR(q.min)} to ${fmtR(q.max)}</div>`}</div>`;
 };
-ctl.innerHTML = groups.map(gname=>{
-  const qs = P.filter(q=>q.g===gname), anchor = qs[0].a||'parameters';
-  return `<div class="grp"><h3>${gname}</h3>${gname==='Time and grid'?PRESETS_HTML:''}${qs.map(q=>inp(q, ui(q,DEF[q.id]))).join('')}</div>`;
-}).join('') + `<div class="grp"><h3>Added physical processes</h3><p class="pguide" style="margin:0 0 6px"><strong>0 ${BASE_NAME}</strong> (base, always on): water and oil move by Darcy flow driven by gravity and capillary pressure, with uniform soil, no hysteresis and a steady water table. No oil dissolves, so there is no dissolved-phase transport or molecular diffusion. Each switch below adds one process.</p>${TIERS.map(T=>`<label class="tier"><input type="checkbox" id="tier${T.t}"><span>${T.t} ${T.l}${ib(T.info,'docs.html#tiers')}<br><small>${T.d}</small></span></label>${T.p?inp(T.p,DEF[T.p.id]):''}${T.p2?inp(T.p2,DEF[T.p2.id]):''}`).join('')}</div>`;
+const grpHTML = gname => { const qs = P.filter(q=>q.g===gname);
+  return `<div class="grp"><h3>${gname}</h3>${gname==='Time and grid'?PRESETS_HTML:''}${qs.map(q=>inp(q, ui(q,DEF[q.id]))).join('')}</div>`; };
+// one row of columns: soil, fluids, the three short groups stacked, time and grid, added processes
+const COLS = [['Soil properties'], ['Fluid properties'], ['Domain', 'Spill', 'Water table'], ['Time and grid']];
+ctl.innerHTML = COLS.map(c=>`<div class="pcol">${c.map(grpHTML).join('')}</div>`).join('') + `<div class="pcol"><div class="grp"><h3>Added physical processes</h3><p class="pguide" style="margin:0 0 6px"><strong>0 ${BASE_NAME}</strong> (base, always on): water and oil move by Darcy flow driven by gravity and capillary pressure, with uniform soil, no hysteresis and a steady water table. No oil dissolves, so there is no dissolved-phase transport or molecular diffusion. Each switch below adds one process.</p>${TIERS.map(T=>`<label class="tier"><input type="checkbox" id="tier${T.t}"><span>${T.t} ${T.l}${ib(T.info,'docs.html#tiers')}<br><small>${T.d}</small></span></label>${T.p?inp(T.p,DEF[T.p.id]):''}${T.p2?inp(T.p2,DEF[T.p2.id]):''}`).join('')}</div></div>`;
 function ui(q,v){ const x = q.b?q.b(v):v; return +x.toPrecision(6); }
 const allQ = [...P, ...TIERS.flatMap(T=>[T.p,T.p2].filter(Boolean))];
 
@@ -607,8 +612,9 @@ const CALC = {
 // solver functions on the main thread too, so the test cases call the same code as the worker
 { const sc = document.createElement('script'); sc.textContent = $('solverSrc').textContent; document.head.appendChild(sc); }
 
-const APP_VERSION = 'v1.30, 2026-12-15';
+const APP_VERSION = 'v1.31, 2026-12-15';
 const REVISIONS = [
+  ['v1.31','2026-12-15','Changed: parameter groups renamed Soil properties and Fluid properties and laid out in one row (Domain, Spill and Water table stacked in one column). Info icons: a click always shows and pins that note. Ranges above 1000 shown as whole numbers.'],
   ['v1.30','2026-12-15','Changed: fixed tab bar on every page (Simulator, Documentation, Case study, Improvements) holding the text size (up to 200%) and color buttons. Background, What the model does and How to use it are separate boxes, photo beside the text, larger map text. USGS panels drawn at the same meters per pixel as the plots. Cross-section conditions list the physical processes in order, 0 Capillary-gravity flow (base) to 4. Settings export as CSV, TSV, TXT or JSON and import from those files, share link. Plot downloads as PNG, JPEG or SVG and data as CSV, TSV or JSON. Checks moved to the parameters header. Documentation keeps theory and numerics (with the algorithm flowcharts), case study data, parameters, calibration, sensitivity, verification and validation moved to the Case study page.'],
   ['v1.29','2026-12-15','Added: AI-assisted code notice at the top of the model, docs and results pages. Repository: MIT license, NOTICE.md with content and third-party licenses.'],
   ['v1.28','2026-12-15','Added: Domain group (section length, ground and base elevation, observation column), so any site geometry can be entered. Footprint, observation column and water table are kept inside the section before a run. The cross-section and profile axes follow the domain. Without case study data the unsaturated-zone mean uses the band from 0.8 m above the model water table to the ground.'],
