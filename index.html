@@ -59,17 +59,41 @@ ol.refs li:target{background:rgba(0,114,178,.12);border-radius:3px}
 .tabbar #zoomVal{min-width:52px;text-align:center;font-variant-numeric:tabular-nums}
 .tabbar #a11yMenu .seg button[aria-pressed="true"]{background:#0072B2;color:#fff;border-color:#0072B2}
 @media(max-width:760px){.tabbar{overflow-x:auto}.tabbar .brand{display:none}}
-@media print{.tabbar{display:none}}
+@media print{.tabbar,.toc,.fsbtn,#toTop,.hlink{display:none!important}.docgrid{display:block!important}}
+.skip{position:absolute;left:-999px;top:4px;z-index:80;background:#0072B2;color:#fff;padding:6px 12px;border-radius:4px}.skip:focus{left:8px}
+/* contents column on the left */
+.toc{font-size:14.5px;border:1px solid var(--line,#D8D5C9);border-radius:6px;padding:10px 14px;background:var(--panel,#F0EEE6);margin:8px 0 16px}
+.toc .toch{font-weight:700;font-size:15px;cursor:pointer;margin-bottom:6px}.toc ul{list-style:none;margin:0;padding:0}.toc ul ul{margin:2px 0 6px 12px;font-size:13.5px}
+.toc li{margin:2px 0}.toc a{text-decoration:none;color:var(--ink,#2C2C2A);display:block;padding:1px 6px;border-left:3px solid transparent;border-radius:2px}
+.toc a:hover{text-decoration:underline}.toc a.cur{border-left-color:#0072B2;background:var(--bg,#FAF9F6);font-weight:600}
+@media(min-width:1100px){main:has(> .docgrid){max-width:none!important;margin:0!important;padding-left:14px!important}
+ .docgrid{display:grid;grid-template-columns:240px minmax(0,1040px);gap:36px;align-items:start}
+ .toc{position:sticky;top:60px;max-height:calc(100vh - 76px);overflow:auto;margin-top:0}}
+/* full screen figures */
+figure{position:relative}
+.fsbtn{position:absolute;top:6px;right:6px;z-index:3;width:30px;height:30px;padding:0;border:1px solid var(--line,#D8D5C9);border-radius:5px;background:var(--bg,#FAF9F6);color:var(--ink,#2C2C2A);opacity:.75;cursor:zoom-in;display:flex;align-items:center;justify-content:center}
+.fsbtn:hover,.fsbtn:focus-visible{opacity:1}.fsbtn svg{width:16px;height:16px}
+#fsView{position:fixed;inset:0;z-index:200;background:rgba(20,20,18,.92);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:44px 20px 16px}
+#fsView[hidden]{display:none}#fsView .fsbody{max-width:100%;max-height:calc(100vh - 110px);overflow:auto;background:var(--bg,#FAF9F6);border-radius:6px;padding:8px}
+#fsView .fsbody img{display:block;height:calc(100vh - 130px);width:auto;max-width:calc(100vw - 60px);object-fit:contain;border:0;margin:0}
+#fsView .fsbody svg{display:block;width:min(calc(100vw - 60px),1500px);height:auto;max-height:calc(100vh - 130px)}
+#fsView .fscap{color:#eee;font-size:14px;max-width:900px;margin-top:8px;text-align:center}
+#fsView .fsclose{position:absolute;top:10px;right:14px;font-size:15px;padding:5px 12px;border-radius:5px;border:1px solid #888;background:#2C2C2A;color:#fff;cursor:pointer}
+/* back to top, heading links */
+#toTop{position:fixed;right:18px;bottom:18px;z-index:55;width:40px;height:40px;border-radius:50%;border:1px solid var(--line,#D8D5C9);background:var(--bg,#FAF9F6);color:var(--ink,#2C2C2A);font-size:18px;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.15)}
+#toTop[hidden]{display:none}
+.hlink{margin-left:8px;font-size:.8em;text-decoration:none;color:var(--muted,#5F5E5A);opacity:0}h2:hover .hlink,h3:hover .hlink,.hlink:focus{opacity:1}
 .revdate{margin:-4px 0 10px;font-size:14px;color:var(--muted,#5F5E5A)}
 </style>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Crect width=%2232%22 height=%2232%22 rx=%226%22 fill=%22%23FAF9F6%22/%3E%3Crect y=%2218%22 width=%2232%22 height=%2214%22 fill=%22%2356B4E9%22/%3E%3Cellipse cx=%2216%22 cy=%2218%22 rx=%2211%22 ry=%223.5%22 fill=%22%23D55E00%22/%3E%3C/svg%3E"><meta property="og:title" content="LNAPL Spill Simulator"><meta property="og:type" content="website"><meta property="og:description" content="2D oil-water flow model of an LNAPL spill that runs in the browser, with documentation and the 1979 Bemidji, Minnesota crude oil spill as a case study."><meta name="author" content="Victor Slagle">
 </head>
 <body>
-<nav class="tabbar" aria-label="Pages"><span class="brand">LNAPL Spill Simulator</span><a class="tab on" href="index.html" aria-current="page">Simulator</a><a class="tab" href="docs.html">Documentation</a><a class="tab" href="results.html">Case study</a><a class="tab" href="memo.html">Memo</a><a class="tab" href="improvements.html">Improvements</a><span class="tctl"><button type="button" id="a11yBtn" aria-haspopup="true" aria-expanded="false" aria-controls="a11yMenu" title="Accessibility: zoom and color scheme"><svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><circle cx="12" cy="12" r="11" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="12" cy="6.2" r="1.8"/><path d="M6.2 9.1c-.5-.1-.8.4-.7.8.1.4.4.6.7.7l3.6.9v2.9l-1.5 4.9c-.1.5.2 1 .7 1.1.4.1.9-.2 1-.6L11.5 15h1l1.5 4.8c.1.4.6.7 1 .6.5-.1.8-.6.7-1.1l-1.5-4.9v-2.9l3.6-.9c.3-.1.6-.3.7-.7.1-.4-.2-.9-.7-.8-1.8.4-3.7.7-5.8.7s-4-.3-5.8-.7z"/></svg><span>View</span></button><div id="a11yMenu" role="group" aria-label="Accessibility" hidden><p class="alab">Zoom</p><div class="arow"><button type="button" id="zoomOut" aria-label="Zoom out">−</button><span id="zoomVal" aria-live="polite">100%</span><button type="button" id="zoomIn" aria-label="Zoom in">+</button><button type="button" id="zoomReset">Reset</button></div><p class="alab">Color scheme</p><div class="arow seg"><button type="button" data-theme="auto">Auto</button><button type="button" data-theme="light">Light</button><button type="button" data-theme="dark">Dark</button></div></div></span></nav>
+<a class="skip" href="#page">Skip to content</a><nav class="tabbar" aria-label="Pages"><span class="brand">LNAPL Spill Simulator</span><a class="tab on" href="index.html" aria-current="page">Simulator</a><a class="tab" href="docs.html">Documentation</a><a class="tab" href="results.html">Case study</a><a class="tab" href="memo.html">Memo</a><a class="tab" href="improvements.html">Improvements</a><span class="tctl"><button type="button" id="a11yBtn" aria-haspopup="true" aria-expanded="false" aria-controls="a11yMenu" title="Accessibility: zoom and color scheme"><svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><circle cx="12" cy="12" r="11" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="12" cy="6.2" r="1.8"/><path d="M6.2 9.1c-.5-.1-.8.4-.7.8.1.4.4.6.7.7l3.6.9v2.9l-1.5 4.9c-.1.5.2 1 .7 1.1.4.1.9-.2 1-.6L11.5 15h1l1.5 4.8c.1.4.6.7 1 .6.5-.1.8-.6.7-1.1l-1.5-4.9v-2.9l3.6-.9c.3-.1.6-.3.7-.7.1-.4-.2-.9-.7-.8-1.8.4-3.7.7-5.8.7s-4-.3-5.8-.7z"/></svg><span>View</span></button><div id="a11yMenu" role="group" aria-label="Accessibility" hidden><p class="alab">Zoom</p><div class="arow"><button type="button" id="zoomOut" aria-label="Zoom out">−</button><span id="zoomVal" aria-live="polite">100%</span><button type="button" id="zoomIn" aria-label="Zoom in">+</button><button type="button" id="zoomReset">Reset</button></div><p class="alab">Color scheme</p><div class="arow seg"><button type="button" data-theme="auto">Auto</button><button type="button" data-theme="light">Light</button><button type="button" data-theme="dark">Dark</button></div></div></span></nav>
 <div id="page">
 <header style="display:flex;flex-wrap:wrap;gap:8px 20px;align-items:baseline;justify-content:space-between">
   <div>
     <h1>LNAPL Spill Simulator</h1>
-<p class="revdate"><em>Last revised 15 December 2026, v1.32</em></p>
+<p class="revdate"><em>Last revised 15 December 2026, v1.33</em></p>
     <p class="sub">Light nonaqueous phase liquid (LNAPL) infiltration and spreading in a 2D vertical cross-section, oil and water flowing with air at atmospheric pressure, solved in your browser. Shading = oil saturation. Defaults are the Bemidji, Minnesota case study.</p>
   </div>
 
@@ -1006,7 +1030,7 @@ const P = [
  {g:'Domain', id:'z_top', d:"Elevation of the flat ground surface, where the spill enters.", l:'Ground elevation z<sub>top</sub>', u:'m', s:'R', min:-100, max:4000, st:0.5},
  {g:'Domain', id:'z_bot', d:"Elevation of the no-flow base of the section. Keep it below the deepest expected oil.", l:'Base elevation z<sub>bot</sub>', u:'m', s:'R', min:-200, max:3990, st:0.5},
  {g:'Domain', id:'x_obs', d:"Position of the observation column used for the profile plot and its table.", l:'Observation column x<sub>obs</sub>', u:'m', s:'R', min:0, max:500, st:0.1},
- {g:'Spill', a:'parameters', id:'V_spill', sl:'lin', d:"Oil that actually infiltrated, per meter of cross-section width, after the surface cleanup. For a real spill this is rarely known per meter of section, so it is often fitted to observations.", l:'Infiltrated oil V<sub>s</sub>', u:'m³/m', s:'A', min:0.5, max:30, st:0.5},
+ {g:'Spill', a:'parameters', id:'V_spill', sl:'lin', d:"Oil that infiltrated, per meter of cross-section width, after the surface cleanup. For a real spill this is rarely known per meter of section, so it is often fitted to observations.", l:'Infiltrated oil V<sub>s</sub>', u:'m³/m', s:'A', min:0.5, max:30, st:0.5},
  {g:'Spill', id:'spill_x0', d:"Upstream edge of the ground surface area where oil enters, measured from the left edge of the section.", l:'Footprint start', u:'m', s:'D', min:0, max:495, st:1},
  {g:'Spill', id:'spill_x1', d:"Downstream edge of the ground surface area where oil enters.", l:'Footprint end', u:'m', s:'D', min:5, max:500, st:1},
  {g:'Spill', id:'t_spill_d', sl:'lin', d:"Time over which the infiltrated oil enters the ground at a constant rate.", l:'Release duration', u:'d', s:'A', min:1, max:60, st:1},
@@ -1057,7 +1081,7 @@ const inp = (q,val) => {
 const grpHTML = gname => { const qs = P.filter(q=>q.g===gname);
   return `<div class="grp"><h3>${gname}</h3>${gname==='Time and grid'?PRESETS_HTML:''}${qs.map(q=>inp(q, ui(q,DEF[q.id]))).join('')}</div>`; };
 // one row of columns: soil, fluids, the three short groups stacked, time and grid, added processes
-const COLS = [['Soil properties'], ['Fluid properties'], ['Domain', 'Spill', 'Water table'], ['Time and grid']];
+const COLS = [['Soil properties'], ['Fluid properties', 'Water table'], ['Domain', 'Spill'], ['Time and grid']];
 ctl.innerHTML = COLS.map(c=>`<div class="pcol">${c.map(grpHTML).join('')}</div>`).join('') + `<div class="pcol"><div class="grp"><h3>Added physical processes</h3><p class="pguide" style="margin:0 0 6px"><strong>0 ${BASE_NAME}</strong> (base, always on): water and oil move by Darcy flow driven by gravity and capillary pressure, with uniform soil, no hysteresis and a steady water table. No oil dissolves, so there is no dissolved-phase transport or molecular diffusion. Each switch below adds one process.</p>${TIERS.map(T=>`<label class="tier"><input type="checkbox" id="tier${T.t}"><span>${T.t} ${T.l}${ib(T.info,'docs.html#tiers')}<br><small>${T.d}</small></span></label>${T.p?inp(T.p,DEF[T.p.id]):''}${T.p2?inp(T.p2,DEF[T.p2.id]):''}`).join('')}</div></div>`;
 function ui(q,v){ const x = q.b?q.b(v):v; return +x.toPrecision(6); }
 const allQ = [...P, ...TIERS.flatMap(T=>[T.p,T.p2].filter(Boolean))];
@@ -1266,8 +1290,9 @@ const CALC = {
 // solver functions on the main thread too, so the test cases call the same code as the worker
 { const sc = document.createElement('script'); sc.textContent = $('solverSrc').textContent; document.head.appendChild(sc); }
 
-const APP_VERSION = 'v1.32, 2026-12-15';
+const APP_VERSION = 'v1.33, 2026-12-15';
 const REVISIONS = [
+  ['v1.33','2026-12-15','Added: contents column at the left edge of the Documentation, Case study, Memo and Improvements pages, highlighting the section in view. Full screen button on every figure (Escape closes). Back to top button, link icons on section headings, skip to content link, site icon and link preview text. Documentation 4.4 explains Picard iteration [4.4.1] to [4.4.3]. Changed: Water table group under Fluid properties. Memo tab reduced to the outline of its sections.', 'Contents column, full screen figures, Picard explanation'],
   ['v1.32','2026-12-15','Added: Memo tab with the technical memorandum, a View menu (accessibility icon) with page zoom that scales text and figures together and the color scheme, and a last revised date under each page title. Changed: intro order is What the model does, Background, How to use it, with smaller photo and maps. Documentation has a vertical contents list, flowchart colors restored, and limitations that apply to any site. Case study: Figures 6 to 8 in one row at the same vertical scale, a section on why the model departs from the observations, and rewritten conclusions. Fixed: long profile legend labels wrap instead of being cut off.', 'Memo tab, View menu with zoom, case study discussion'],
   ['v1.31','2026-12-15','Changed: parameter groups renamed Soil properties and Fluid properties and laid out in one row (Domain, Spill and Water table stacked in one column). Info icons: a click always shows and pins that note. Ranges above 1000 shown as whole numbers.'],
   ['v1.30','2026-12-15','Changed: fixed tab bar on every page (Simulator, Documentation, Case study, Improvements) holding the text size (up to 200%) and color buttons. Background, What the model does and How to use it are separate boxes, photo beside the text, larger map text. USGS panels drawn at the same meters per pixel as the plots. Cross-section conditions list the physical processes in order, 0 Capillary-gravity flow (base) to 4. Settings export as CSV, TSV, TXT or JSON and import from those files, share link. Plot downloads as PNG, JPEG or SVG and data as CSV, TSV or JSON. Checks moved to the parameters header. Documentation keeps theory and numerics (with the algorithm flowcharts), case study data, parameters, calibration, sensitivity, verification and validation moved to the Case study page.'],
@@ -2239,6 +2264,45 @@ show(REF, 'Python reference, base model');
   document.addEventListener('click', () => show(false));
   document.addEventListener('keydown', e => { if (e.key === 'Escape' && !menu.hidden) { show(false); btn.focus(); } });
   setZ(z); setT(mode);
+})();
+// full screen view for every figure image or chart, opened outside the zoomed page
+(function(){
+  const ICON = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M1.5 6V1.5H6M10 1.5h4.5V6M14.5 10v4.5H10M6 14.5H1.5V10"/></svg>';
+  const v = document.createElement('div'); v.id = 'fsView'; v.hidden = true; v.setAttribute('role','dialog'); v.setAttribute('aria-modal','true'); v.setAttribute('aria-label','Full screen figure');
+  v.innerHTML = '<button type="button" class="fsclose">Close ✕</button><div class="fsbody"></div><div class="fscap"></div>'; document.body.appendChild(v);
+  let back = null;
+  const close = () => { v.hidden = true; v.querySelector('.fsbody').innerHTML = ''; document.body.style.overflow = ''; if (back) back.focus(); };
+  v.querySelector('.fsclose').onclick = close; v.onclick = e => { if (e.target === v) close(); };
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && !v.hidden) close(); });
+  const open = (fig, btn) => {
+    const media = fig.querySelector('img, svg:not(.fsbtn svg)'); if (!media) return;
+    const c = media.cloneNode(true); c.removeAttribute('style'); c.removeAttribute('width'); c.removeAttribute('height');
+    if (c.tagName.toLowerCase() === 'svg' && !c.getAttribute('viewBox')) { const r = media.getBoundingClientRect(); c.setAttribute('viewBox', `0 0 ${media.getAttribute('width')||r.width} ${media.getAttribute('height')||r.height}`); }
+    v.querySelector('.fsbody').replaceChildren(c);
+    const cap = fig.querySelector('figcaption'); v.querySelector('.fscap').textContent = cap ? cap.innerText.split(String.fromCharCode(10))[0] : '';
+    back = btn; v.hidden = false; document.body.style.overflow = 'hidden'; v.querySelector('.fsclose').focus(); };
+  const add = () => document.querySelectorAll('figure').forEach(fig => {
+    if (fig.querySelector(':scope > .fsbtn') || !fig.querySelector('img, svg')) return;
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'fsbtn'; b.title = 'View full screen'; b.setAttribute('aria-label','View figure full screen'); b.innerHTML = ICON;
+    b.onclick = e => { e.stopPropagation(); open(fig, b); }; fig.prepend(b); });
+  add(); new MutationObserver(add).observe(document.getElementById('page'), {childList:true, subtree:true});
+})();
+// contents: highlight the section in view. Back to top button. Link icons on headings
+(function(){
+  const links = [...document.querySelectorAll('.toc a[href^="#"]')], map = new Map();
+  links.forEach(a => { const el = document.getElementById(a.getAttribute('href').slice(1)); if (el) map.set(el, a); });
+  if (map.size && 'IntersectionObserver' in window) {
+    const seen = new Set();
+    const io = new IntersectionObserver(es => { es.forEach(e => e.isIntersecting ? seen.add(e.target) : seen.delete(e.target));
+      const top = [...map.keys()].filter(k => seen.has(k)).sort((a,b)=>a.getBoundingClientRect().top-b.getBoundingClientRect().top)[0];
+      if (top) { links.forEach(l => l.classList.remove('cur')); map.get(top).classList.add('cur'); } }, {rootMargin:'-60px 0px -60% 0px'});
+    map.forEach((a, el) => io.observe(el)); }
+  if (window.matchMedia('(max-width:1099px)').matches) document.querySelectorAll('.toc details').forEach(d => d.open = false);
+  const t = document.createElement('button'); t.id = 'toTop'; t.type = 'button'; t.hidden = true; t.title = 'Back to top'; t.setAttribute('aria-label','Back to top'); t.textContent = '↑';
+  t.onclick = () => window.scrollTo({top:0, behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth'}); document.body.appendChild(t);
+  addEventListener('scroll', () => { t.hidden = scrollY < 600; }, {passive:true});
+  document.querySelectorAll('#page h2[id], #page h3[id]').forEach(h => { if (h.closest('details,.toc') || h.querySelector('.hlink')) return;
+    const a = document.createElement('a'); a.className = 'hlink'; a.href = '#' + h.id; a.textContent = '#'; a.setAttribute('aria-label','Link to this section'); h.appendChild(a); });
 })();
 </script>
 </body>

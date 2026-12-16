@@ -13,10 +13,6 @@
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 'Times New Roman',Georgia,serif;overflow-x:clip}
 main{max-width:980px;margin:0 auto;padding:22px clamp(14px,3vw,30px) 60px}
-@media(min-width:1180px){main{max-width:1300px}.docgrid{display:grid;grid-template-columns:250px minmax(0,1fr);gap:34px;align-items:start}.toc{position:sticky;top:64px;max-height:calc(100vh - 80px);overflow:auto}}
-.toc{font-size:14.5px;border:1px solid var(--line);border-radius:6px;padding:10px 14px;background:var(--panel);margin:8px 0 16px}
-.toc .toch{font-weight:700;margin:0 0 6px;font-size:15px}.toc ul{list-style:none;margin:0;padding:0}.toc ul ul{margin:2px 0 6px 12px;font-size:13.5px}
-.toc li{margin:2px 0}.toc a{text-decoration:none;color:var(--ink)}.toc a:hover{text-decoration:underline;color:#0072B2}
 a{color:var(--mod)}
 h1{font-size:26px;font-weight:600;margin:0 0 4px;line-height:1.2}
 h2{font-size:21px;font-weight:600;margin:34px 0 8px;border-bottom:1px solid var(--line);padding-bottom:4px}
@@ -73,21 +69,45 @@ ol.refs li:target{background:rgba(0,114,178,.12);border-radius:3px}
 .tabbar #zoomVal{min-width:52px;text-align:center;font-variant-numeric:tabular-nums}
 .tabbar #a11yMenu .seg button[aria-pressed="true"]{background:#0072B2;color:#fff;border-color:#0072B2}
 @media(max-width:760px){.tabbar{overflow-x:auto}.tabbar .brand{display:none}}
-@media print{.tabbar{display:none}}
+@media print{.tabbar,.toc,.fsbtn,#toTop,.hlink{display:none!important}.docgrid{display:block!important}}
+.skip{position:absolute;left:-999px;top:4px;z-index:80;background:#0072B2;color:#fff;padding:6px 12px;border-radius:4px}.skip:focus{left:8px}
+/* contents column on the left */
+.toc{font-size:14.5px;border:1px solid var(--line,#D8D5C9);border-radius:6px;padding:10px 14px;background:var(--panel,#F0EEE6);margin:8px 0 16px}
+.toc .toch{font-weight:700;font-size:15px;cursor:pointer;margin-bottom:6px}.toc ul{list-style:none;margin:0;padding:0}.toc ul ul{margin:2px 0 6px 12px;font-size:13.5px}
+.toc li{margin:2px 0}.toc a{text-decoration:none;color:var(--ink,#2C2C2A);display:block;padding:1px 6px;border-left:3px solid transparent;border-radius:2px}
+.toc a:hover{text-decoration:underline}.toc a.cur{border-left-color:#0072B2;background:var(--bg,#FAF9F6);font-weight:600}
+@media(min-width:1100px){main:has(> .docgrid){max-width:none!important;margin:0!important;padding-left:14px!important}
+ .docgrid{display:grid;grid-template-columns:240px minmax(0,1040px);gap:36px;align-items:start}
+ .toc{position:sticky;top:60px;max-height:calc(100vh - 76px);overflow:auto;margin-top:0}}
+/* full screen figures */
+figure{position:relative}
+.fsbtn{position:absolute;top:6px;right:6px;z-index:3;width:30px;height:30px;padding:0;border:1px solid var(--line,#D8D5C9);border-radius:5px;background:var(--bg,#FAF9F6);color:var(--ink,#2C2C2A);opacity:.75;cursor:zoom-in;display:flex;align-items:center;justify-content:center}
+.fsbtn:hover,.fsbtn:focus-visible{opacity:1}.fsbtn svg{width:16px;height:16px}
+#fsView{position:fixed;inset:0;z-index:200;background:rgba(20,20,18,.92);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:44px 20px 16px}
+#fsView[hidden]{display:none}#fsView .fsbody{max-width:100%;max-height:calc(100vh - 110px);overflow:auto;background:var(--bg,#FAF9F6);border-radius:6px;padding:8px}
+#fsView .fsbody img{display:block;height:calc(100vh - 130px);width:auto;max-width:calc(100vw - 60px);object-fit:contain;border:0;margin:0}
+#fsView .fsbody svg{display:block;width:min(calc(100vw - 60px),1500px);height:auto;max-height:calc(100vh - 130px)}
+#fsView .fscap{color:#eee;font-size:14px;max-width:900px;margin-top:8px;text-align:center}
+#fsView .fsclose{position:absolute;top:10px;right:14px;font-size:15px;padding:5px 12px;border-radius:5px;border:1px solid #888;background:#2C2C2A;color:#fff;cursor:pointer}
+/* back to top, heading links */
+#toTop{position:fixed;right:18px;bottom:18px;z-index:55;width:40px;height:40px;border-radius:50%;border:1px solid var(--line,#D8D5C9);background:var(--bg,#FAF9F6);color:var(--ink,#2C2C2A);font-size:18px;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.15)}
+#toTop[hidden]{display:none}
+.hlink{margin-left:8px;font-size:.8em;text-decoration:none;color:var(--muted,#5F5E5A);opacity:0}h2:hover .hlink,h3:hover .hlink,.hlink:focus{opacity:1}
 .revdate{margin:-4px 0 10px;font-size:14px;color:var(--muted,#5F5E5A)}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Crect width=%2232%22 height=%2232%22 rx=%226%22 fill=%22%23FAF9F6%22/%3E%3Crect y=%2218%22 width=%2232%22 height=%2214%22 fill=%22%2356B4E9%22/%3E%3Cellipse cx=%2216%22 cy=%2218%22 rx=%2211%22 ry=%223.5%22 fill=%22%23D55E00%22/%3E%3C/svg%3E"><meta property="og:title" content="LNAPL Spill Simulator"><meta property="og:type" content="website"><meta property="og:description" content="2D oil-water flow model of an LNAPL spill that runs in the browser, with documentation and the 1979 Bemidji, Minnesota crude oil spill as a case study."><meta name="author" content="Victor Slagle">
 </head>
 <body>
-<nav class="tabbar" aria-label="Pages"><span class="brand">LNAPL Spill Simulator</span><a class="tab" href="index.html">Simulator</a><a class="tab on" href="docs.html" aria-current="page">Documentation</a><a class="tab" href="results.html">Case study</a><a class="tab" href="memo.html">Memo</a><a class="tab" href="improvements.html">Improvements</a><span class="tctl"><button type="button" id="a11yBtn" aria-haspopup="true" aria-expanded="false" aria-controls="a11yMenu" title="Accessibility: zoom and color scheme"><svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><circle cx="12" cy="12" r="11" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="12" cy="6.2" r="1.8"/><path d="M6.2 9.1c-.5-.1-.8.4-.7.8.1.4.4.6.7.7l3.6.9v2.9l-1.5 4.9c-.1.5.2 1 .7 1.1.4.1.9-.2 1-.6L11.5 15h1l1.5 4.8c.1.4.6.7 1 .6.5-.1.8-.6.7-1.1l-1.5-4.9v-2.9l3.6-.9c.3-.1.6-.3.7-.7.1-.4-.2-.9-.7-.8-1.8.4-3.7.7-5.8.7s-4-.3-5.8-.7z"/></svg><span>View</span></button><div id="a11yMenu" role="group" aria-label="Accessibility" hidden><p class="alab">Zoom</p><div class="arow"><button type="button" id="zoomOut" aria-label="Zoom out">−</button><span id="zoomVal" aria-live="polite">100%</span><button type="button" id="zoomIn" aria-label="Zoom in">+</button><button type="button" id="zoomReset">Reset</button></div><p class="alab">Color scheme</p><div class="arow seg"><button type="button" data-theme="auto">Auto</button><button type="button" data-theme="light">Light</button><button type="button" data-theme="dark">Dark</button></div></div></span></nav>
+<a class="skip" href="#page">Skip to content</a><nav class="tabbar" aria-label="Pages"><span class="brand">LNAPL Spill Simulator</span><a class="tab" href="index.html">Simulator</a><a class="tab on" href="docs.html" aria-current="page">Documentation</a><a class="tab" href="results.html">Case study</a><a class="tab" href="memo.html">Memo</a><a class="tab" href="improvements.html">Improvements</a><span class="tctl"><button type="button" id="a11yBtn" aria-haspopup="true" aria-expanded="false" aria-controls="a11yMenu" title="Accessibility: zoom and color scheme"><svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><circle cx="12" cy="12" r="11" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="12" cy="6.2" r="1.8"/><path d="M6.2 9.1c-.5-.1-.8.4-.7.8.1.4.4.6.7.7l3.6.9v2.9l-1.5 4.9c-.1.5.2 1 .7 1.1.4.1.9-.2 1-.6L11.5 15h1l1.5 4.8c.1.4.6.7 1 .6.5-.1.8-.6.7-1.1l-1.5-4.9v-2.9l3.6-.9c.3-.1.6-.3.7-.7.1-.4-.2-.9-.7-.8-1.8.4-3.7.7-5.8.7s-4-.3-5.8-.7z"/></svg><span>View</span></button><div id="a11yMenu" role="group" aria-label="Accessibility" hidden><p class="alab">Zoom</p><div class="arow"><button type="button" id="zoomOut" aria-label="Zoom out">−</button><span id="zoomVal" aria-live="polite">100%</span><button type="button" id="zoomIn" aria-label="Zoom in">+</button><button type="button" id="zoomReset">Reset</button></div><p class="alab">Color scheme</p><div class="arow seg"><button type="button" data-theme="auto">Auto</button><button type="button" data-theme="light">Light</button><button type="button" data-theme="dark">Dark</button></div></div></span></nav>
 <div id="page">
-<main>
+<main><div class="docgrid"><aside class="toc" aria-label="Contents"><details open><summary class="toch">Contents</summary><ul><li><a href="#purpose">1 Purpose and scope</a></li><li><a href="#equations">2 Governing equations</a><ul><li><a href="#2-1-multiphase-flow-equations">2.1 Multiphase flow equations</a></li><li><a href="#2-2-reduction-to-the-model-equations">2.2 Reduction to the model equations</a></li><li><a href="#2-3-boundary-and-initial-conditions">2.3 Boundary and initial conditions</a></li><li><a href="#2-4-capillary-relations-with-passive-air">2.4 Capillary relations with passive air</a></li><li><a href="#2-5-relative-permeability">2.5 Relative permeability</a></li><li><a href="#course">2.6 Notation</a></li></ul></li><li><a href="#numerics">3 Numerical method</a><ul><li><a href="#3-1-grid-and-resolution">3.1 Grid and resolution</a></li><li><a href="#3-2-coupled-solve">3.2 Coupled solve</a></li><li><a href="#3-3-time-stepping-and-robustness">3.3 Time stepping and robustness</a></li><li><a href="#3-4-linear-solver-speed-and-cache">3.4 Linear solver, speed and cache</a></li></ul></li><li><a href="#code">4 Numerical solution</a><ul><li><a href="#algorithm">4.0 Algorithm</a></li><li><a href="#4-1-equation-being-solved">4.1 Equation being solved</a></li><li><a href="#4-2-space-five-point-stencil-as-a-cell-balance">4.2 Space: five-point stencil as a cell balance</a></li><li><a href="#4-3-time-implicit-stepping">4.3 Time: implicit stepping</a></li><li><a href="#4-4-nonlinearity-picard-iteration">4.4 Nonlinearity: Picard iteration</a></li><li><a href="#4-5-components-math-function-and-step">4.5 Components: math, function and step</a></li><li><a href="#4-6-function-map">4.6 Function map</a></li><li><a href="#4-7-shortcuts-that-save-run-time">4.7 Shortcuts that save run time</a></li><li><a href="#4-8-animations">4.8 Animations</a></li></ul></li><li><a href="#tiers">5 Added physical processes</a><ul><li><a href="#5-1-processes-and-their-equations">5.1 Processes and their equations</a></li></ul></li><li><a href="#limitations">6 Limitations</a></li><li><a href="#reference">7 Function reference</a></li><li><a href="#files">8 Files</a></li><li><a href="#references">9 References</a></li></ul></details></aside><div class="doccontent">
 <div style="display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:8px"><h1>LNAPL Spill Simulator: how it works</h1>
-<p class="revdate"><em>Last revised 15 December 2026, v1.32</em></p></div>
+<p class="revdate"><em>Last revised 15 December 2026, v1.33</em></p></div>
 <div class="ainote" role="note"><strong>AI-assisted code, validation in progress.</strong> This simulator and its documentation were written with AI assistance (Claude, Anthropic) and reviewed by the author, Victor Slagle. The verification checks pass, but the model has not been independently validated. Check results against independent calculations or field data before relying on them. <a href="results.html#verification">Verification status</a>.</div>
 <p class="sub">Theory, numerical method and code structure of the simulator. Case study results are on the Case study tab, the technical memorandum on the Memo tab.</p>
 <div class="callout"><strong>Summary.</strong> The LNAPL Spill Simulator solves water and oil flow in a 2D vertical cross-section with air held at atmospheric pressure, using three-phase capillary scaling. It is checked against a case study, the 1979 Bemidji, Minnesota crude oil spill, whose hydraulic properties come from digitizing the USGS posters<sup class="cite"><a href="#ref-4" data-ref="[4] Herkelrath, W.N., Essaid, H.I., and Dillard, L.A. (1998). Estimating Multiphase Hydraulic Properties at a Crude-Oil Spill Site. USGS poster, Panels 1 to 4, web version." aria-label="Reference 4: Herkelrath, W.N., Essaid, H.I., and Dillard, L.A. (1998). Estimating Multiphase Hydraulic Properties at a Crude-Oil Spill Site. USGS poster, Panels 1 to 4, web version.">4</a></sup>. With uniform properties and no hysteresis it closely reproduces the published uniform-property simulation at borehole 015. Optional mechanisms add residual oil, entrapment, a fluctuating water table and the measured permeability field, to test which of them explain the oil the uniform model leaves out.</div>
-<div class="docgrid"><aside class="toc" aria-label="Contents"><p class="toch">Contents</p><ul><li><a href="#purpose">1 Purpose and scope</a></li><li><a href="#equations">2 Governing equations</a><ul><li><a href="#2-1-multiphase-flow-equations">2.1 Multiphase flow equations</a></li><li><a href="#2-2-reduction-to-the-model-equations">2.2 Reduction to the model equations</a></li><li><a href="#2-3-boundary-and-initial-conditions">2.3 Boundary and initial conditions</a></li><li><a href="#2-4-capillary-relations-with-passive-air">2.4 Capillary relations with passive air</a></li><li><a href="#2-5-relative-permeability">2.5 Relative permeability</a></li><li><a href="#course">2.6 Notation</a></li></ul></li><li><a href="#numerics">3 Numerical method</a><ul><li><a href="#3-1-grid-and-resolution">3.1 Grid and resolution</a></li><li><a href="#3-2-coupled-solve">3.2 Coupled solve</a></li><li><a href="#3-3-time-stepping-and-robustness">3.3 Time stepping and robustness</a></li><li><a href="#3-4-linear-solver-speed-and-cache">3.4 Linear solver, speed and cache</a></li></ul></li><li><a href="#code">4 Numerical solution</a><ul><li><a href="#algorithm">4.0 Algorithm</a></li><li><a href="#4-1-equation-being-solved">4.1 Equation being solved</a></li><li><a href="#4-2-space-five-point-stencil-as-a-cell-balance">4.2 Space: five-point stencil as a cell balance</a></li><li><a href="#4-3-time-implicit-stepping">4.3 Time: implicit stepping</a></li><li><a href="#4-4-nonlinearity-picard-iteration">4.4 Nonlinearity: Picard iteration</a></li><li><a href="#4-5-components-math-function-and-step">4.5 Components: math, function and step</a></li><li><a href="#4-6-function-map">4.6 Function map</a></li><li><a href="#4-7-shortcuts-that-save-run-time">4.7 Shortcuts that save run time</a></li><li><a href="#4-8-animations">4.8 Animations</a></li></ul></li><li><a href="#tiers">5 Added physical processes</a><ul><li><a href="#5-1-processes-and-their-equations">5.1 Processes and their equations</a></li></ul></li><li><a href="#limitations">6 Limitations</a></li><li><a href="#reference">7 Function reference</a></li><li><a href="#files">8 Files</a></li><li><a href="#references">9 References</a></li></ul></aside><div class="doccontent">
+
 
 <h2 id="purpose">1 Purpose and scope</h2>
 <p>The simulator models an LNAPL release at the ground surface for any site whose soil, fluid, spill and water table parameters are entered. The default parameters are the case study used to check it against observations. In 1979 a crude oil pipeline ruptured near Bemidji, Minnesota. Oil infiltrated through about 6 m of glacial outwash sand and spread laterally at the water table. About 10 years later the USGS cored a transect through the north oil pool and measured oil saturation (Panel 1). Essaid et al. (1993)<sup class="cite"><a href="#ref-5" data-ref="[5] Essaid, H.I., Herkelrath, W.N., and Hess, K.M. (1993). Simulation of fluid distributions observed at a crude oil spill site incorporating hysteresis, oil entrapment, and spatial variability of hydraulic properties. Water Resources Research, 29(6), 1753-1770. https://doi.org/10.1029/93WR00370" aria-label="Reference 5: Essaid, H.I., Herkelrath, W.N., and Hess, K.M. (1993). Simulation of fluid distributions observed at a crude oil spill site incorporating hysteresis, oil entrapment, and spatial variability of hydraulic properties. Water Resources Research, 29(6), 1753-1770. https://doi.org/10.1029/93WR00370">5</a></sup> simulated the oil distribution with a 2D multiphase model and found that uniform properties under-predict the oil retained above the water table.</p>
@@ -450,7 +470,14 @@ ol.refs li:target{background:rgba(0,114,178,.12);border-radius:3px}
 
 <h3 id="4-4-nonlinearity-picard-iteration">4.4 Nonlinearity: Picard iteration</h3>
 <p><em>Chart B in Section 4.0: steps (5) to (9) are this Picard loop, and coupled_iteration() is one pass, steps (6) to (8).</em></p>
-<p>Because <span class="m">k_r</span> and <span class="m">C</span> depend on the unknown heads, the matrix depends on the answer. Each time step loops:</p>
+<p>Picard iteration, also called fixed-point iteration or successive substitution, solves a nonlinear equation by repeatedly solving a linear one. After discretization, each time step of [2.2.5] is a system of the form</p>
+<div class="eq md">\mathbf{A}(\boldsymbol{\psi})\,\boldsymbol{\psi} = \mathbf{b}(\boldsymbol{\psi}) \tag*{[4.4.1]}</div>
+<p>where the matrix <span class="m">\mathbf{A}</span> holds the conductances <span class="m">K\,k_r</span> and the storage terms, and the right-hand side <span class="m">\mathbf{b}</span> holds the old-time storage, gravity and source terms. Both depend on the unknown heads <span class="m">\boldsymbol{\psi}</span>. Picard evaluates them at the latest estimate <span class="m">\boldsymbol{\psi}^{m}</span>, which makes the system linear in the new estimate:</p>
+<div class="eq md">\mathbf{A}(\boldsymbol{\psi}^{m})\,\boldsymbol{\psi}^{m+1} = \mathbf{b}(\boldsymbol{\psi}^{m}), \qquad m = 0, 1, 2, \ldots \tag*{[4.4.2]}</div>
+<p>Each pass is one ordinary linear solve. The passes stop when the heads stop changing,</p>
+<div class="eq md">\max_j \left|\psi_j^{m+1} - \psi_j^{m}\right| &lt; \epsilon_\psi = 10^{-4}\ \text{m} \tag*{[4.4.3]}</div>
+<p>at which point <span class="m">\boldsymbol{\psi}^{m+1} \approx \boldsymbol{\psi}^{m}</span> and [4.4.2] satisfies the nonlinear system [4.4.1]. Newton's method is the usual alternative. It also differentiates <span class="m">\mathbf{A}</span> and <span class="m">\mathbf{b}</span> with respect to the heads and converges in fewer passes near the answer, but each pass costs more and it is less robust from a poor first guess. Picard needs only the coefficients themselves, which is why it is the common choice for unsaturated flow. It converges linearly, so a step that needs many passes is a sign that the time step is too large, and the step control (Section 4.7) shortens it.</p>
+<p>In this model, because <span class="m">k_r</span> and <span class="m">C</span> depend on the unknown heads, the matrix depends on the answer. Each time step loops:</p>
 <ol>
 <li>Guess the new heads.</li>
 <li>Build the matrix with <span class="m">k_r</span> and <span class="m">C</span> evaluated at the guess.</li>
@@ -458,7 +485,7 @@ ol.refs li:target{background:rgba(0,114,178,.12);border-radius:3px}
 <li>If the heads changed by less than the tolerance, the step is done. Otherwise repeat from step 2 with the new heads as the guess.</li>
 </ol>
 <p><strong>Modified Picard</strong><sup class="cite"><a href="#ref-11" data-ref="[11] Celia, M.A., Bouloutas, E.T., and Zarba, R.L. (1990). A general mass-conservative numerical solution for the unsaturated flow equation. Water Resources Research, 26(7), 1483-1496." aria-label="Reference 11: Celia, M.A., Bouloutas, E.T., and Zarba, R.L. (1990). A general mass-conservative numerical solution for the unsaturated flow equation. Water Resources Research, 26(7), 1483-1496.">11</a></sup>. Writing storage as <span class="m">C\,\Delta\psi</span> leaks mass because C changes during the step. The modified form keeps the saturation difference and corrects it:</p>
-<div class="eq md">S^{n+1,\,m+1} \approx S^{n+1,\,m} + C^{\,m}\left(\psi^{\,m+1} - \psi^{\,m}\right) \tag*{[4.4.1]}</div>
+<div class="eq md">S^{n+1,\,m+1} \approx S^{n+1,\,m} + C^{\,m}\left(\psi^{\,m+1} - \psi^{\,m}\right) \tag*{[4.4.4]}</div>
 <p>At convergence the correction vanishes and storage is exact, which is why V3 shows a mass balance error near <span class="m">10^{-6}</span>.</p>
 <p><strong>Coupled solve.</strong> Water and oil saturations each depend on both heads, so C is a 2 by 2 block per cell (<code>sat_jacobian</code>). Both liquids are solved in one system with 2N unknowns. Solving them one after the other failed to converge in the saturated two-phase zone.</p>
 <table class="stack"><thead><tr><th>Linear system</th><th>Value</th></tr></thead><tbody>
@@ -664,6 +691,45 @@ ren();
   document.addEventListener('click', () => show(false));
   document.addEventListener('keydown', e => { if (e.key === 'Escape' && !menu.hidden) { show(false); btn.focus(); } });
   setZ(z); setT(mode);
+})();
+// full screen view for every figure image or chart, opened outside the zoomed page
+(function(){
+  const ICON = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M1.5 6V1.5H6M10 1.5h4.5V6M14.5 10v4.5H10M6 14.5H1.5V10"/></svg>';
+  const v = document.createElement('div'); v.id = 'fsView'; v.hidden = true; v.setAttribute('role','dialog'); v.setAttribute('aria-modal','true'); v.setAttribute('aria-label','Full screen figure');
+  v.innerHTML = '<button type="button" class="fsclose">Close ✕</button><div class="fsbody"></div><div class="fscap"></div>'; document.body.appendChild(v);
+  let back = null;
+  const close = () => { v.hidden = true; v.querySelector('.fsbody').innerHTML = ''; document.body.style.overflow = ''; if (back) back.focus(); };
+  v.querySelector('.fsclose').onclick = close; v.onclick = e => { if (e.target === v) close(); };
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && !v.hidden) close(); });
+  const open = (fig, btn) => {
+    const media = fig.querySelector('img, svg:not(.fsbtn svg)'); if (!media) return;
+    const c = media.cloneNode(true); c.removeAttribute('style'); c.removeAttribute('width'); c.removeAttribute('height');
+    if (c.tagName.toLowerCase() === 'svg' && !c.getAttribute('viewBox')) { const r = media.getBoundingClientRect(); c.setAttribute('viewBox', `0 0 ${media.getAttribute('width')||r.width} ${media.getAttribute('height')||r.height}`); }
+    v.querySelector('.fsbody').replaceChildren(c);
+    const cap = fig.querySelector('figcaption'); v.querySelector('.fscap').textContent = cap ? cap.innerText.split(String.fromCharCode(10))[0] : '';
+    back = btn; v.hidden = false; document.body.style.overflow = 'hidden'; v.querySelector('.fsclose').focus(); };
+  const add = () => document.querySelectorAll('figure').forEach(fig => {
+    if (fig.querySelector(':scope > .fsbtn') || !fig.querySelector('img, svg')) return;
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'fsbtn'; b.title = 'View full screen'; b.setAttribute('aria-label','View figure full screen'); b.innerHTML = ICON;
+    b.onclick = e => { e.stopPropagation(); open(fig, b); }; fig.prepend(b); });
+  add(); new MutationObserver(add).observe(document.getElementById('page'), {childList:true, subtree:true});
+})();
+// contents: highlight the section in view. Back to top button. Link icons on headings
+(function(){
+  const links = [...document.querySelectorAll('.toc a[href^="#"]')], map = new Map();
+  links.forEach(a => { const el = document.getElementById(a.getAttribute('href').slice(1)); if (el) map.set(el, a); });
+  if (map.size && 'IntersectionObserver' in window) {
+    const seen = new Set();
+    const io = new IntersectionObserver(es => { es.forEach(e => e.isIntersecting ? seen.add(e.target) : seen.delete(e.target));
+      const top = [...map.keys()].filter(k => seen.has(k)).sort((a,b)=>a.getBoundingClientRect().top-b.getBoundingClientRect().top)[0];
+      if (top) { links.forEach(l => l.classList.remove('cur')); map.get(top).classList.add('cur'); } }, {rootMargin:'-60px 0px -60% 0px'});
+    map.forEach((a, el) => io.observe(el)); }
+  if (window.matchMedia('(max-width:1099px)').matches) document.querySelectorAll('.toc details').forEach(d => d.open = false);
+  const t = document.createElement('button'); t.id = 'toTop'; t.type = 'button'; t.hidden = true; t.title = 'Back to top'; t.setAttribute('aria-label','Back to top'); t.textContent = '↑';
+  t.onclick = () => window.scrollTo({top:0, behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth'}); document.body.appendChild(t);
+  addEventListener('scroll', () => { t.hidden = scrollY < 600; }, {passive:true});
+  document.querySelectorAll('#page h2[id], #page h3[id]').forEach(h => { if (h.closest('details,.toc') || h.querySelector('.hlink')) return;
+    const a = document.createElement('a'); a.className = 'hlink'; a.href = '#' + h.id; a.textContent = '#'; a.setAttribute('aria-label','Link to this section'); h.appendChild(a); });
 })();
 </script>
 </body>

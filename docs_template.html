@@ -13,10 +13,6 @@
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 'Times New Roman',Georgia,serif;overflow-x:clip}
 main{max-width:980px;margin:0 auto;padding:22px clamp(14px,3vw,30px) 60px}
-@media(min-width:1180px){main{max-width:1300px}.docgrid{display:grid;grid-template-columns:250px minmax(0,1fr);gap:34px;align-items:start}.toc{position:sticky;top:64px;max-height:calc(100vh - 80px);overflow:auto}}
-.toc{font-size:14.5px;border:1px solid var(--line);border-radius:6px;padding:10px 14px;background:var(--panel);margin:8px 0 16px}
-.toc .toch{font-weight:700;margin:0 0 6px;font-size:15px}.toc ul{list-style:none;margin:0;padding:0}.toc ul ul{margin:2px 0 6px 12px;font-size:13.5px}
-.toc li{margin:2px 0}.toc a{text-decoration:none;color:var(--ink)}.toc a:hover{text-decoration:underline;color:#0072B2}
 a{color:var(--mod)}
 h1{font-size:26px;font-weight:600;margin:0 0 4px;line-height:1.2}
 h2{font-size:21px;font-weight:600;margin:34px 0 8px;border-bottom:1px solid var(--line);padding-bottom:4px}
@@ -238,7 +234,14 @@ figcaption em{color:var(--ink)}
 
 <h3>4.4 Nonlinearity: Picard iteration</h3>
 <p><em>Chart B in Section 4.0: steps (5) to (9) are this Picard loop, and coupled_iteration() is one pass, steps (6) to (8).</em></p>
-<p>Because <span class="m">k_r</span> and <span class="m">C</span> depend on the unknown heads, the matrix depends on the answer. Each time step loops:</p>
+<p>Picard iteration, also called fixed-point iteration or successive substitution, solves a nonlinear equation by repeatedly solving a linear one. After discretization, each time step of [2.2.5] is a system of the form</p>
+<div class="eq md">\mathbf{A}(\boldsymbol{\psi})\,\boldsymbol{\psi} = \mathbf{b}(\boldsymbol{\psi}) \tag*{[4.4.1]}</div>
+<p>where the matrix <span class="m">\mathbf{A}</span> holds the conductances <span class="m">K\,k_r</span> and the storage terms, and the right-hand side <span class="m">\mathbf{b}</span> holds the old-time storage, gravity and source terms. Both depend on the unknown heads <span class="m">\boldsymbol{\psi}</span>. Picard evaluates them at the latest estimate <span class="m">\boldsymbol{\psi}^{m}</span>, which makes the system linear in the new estimate:</p>
+<div class="eq md">\mathbf{A}(\boldsymbol{\psi}^{m})\,\boldsymbol{\psi}^{m+1} = \mathbf{b}(\boldsymbol{\psi}^{m}), \qquad m = 0, 1, 2, \ldots \tag*{[4.4.2]}</div>
+<p>Each pass is one ordinary linear solve. The passes stop when the heads stop changing,</p>
+<div class="eq md">\max_j \left|\psi_j^{m+1} - \psi_j^{m}\right| &lt; \epsilon_\psi = 10^{-4}\ \text{m} \tag*{[4.4.3]}</div>
+<p>at which point <span class="m">\boldsymbol{\psi}^{m+1} \approx \boldsymbol{\psi}^{m}</span> and [4.4.2] satisfies the nonlinear system [4.4.1]. Newton's method is the usual alternative. It also differentiates <span class="m">\mathbf{A}</span> and <span class="m">\mathbf{b}</span> with respect to the heads and converges in fewer passes near the answer, but each pass costs more and it is less robust from a poor first guess. Picard needs only the coefficients themselves, which is why it is the common choice for unsaturated flow. It converges linearly, so a step that needs many passes is a sign that the time step is too large, and the step control (Section 4.7) shortens it.</p>
+<p>In this model, because <span class="m">k_r</span> and <span class="m">C</span> depend on the unknown heads, the matrix depends on the answer. Each time step loops:</p>
 <ol>
 <li>Guess the new heads.</li>
 <li>Build the matrix with <span class="m">k_r</span> and <span class="m">C</span> evaluated at the guess.</li>
@@ -246,7 +249,7 @@ figcaption em{color:var(--ink)}
 <li>If the heads changed by less than the tolerance, the step is done. Otherwise repeat from step 2 with the new heads as the guess.</li>
 </ol>
 <p><strong>Modified Picard</strong>[[cite:C90]]. Writing storage as <span class="m">C\,\Delta\psi</span> leaks mass because C changes during the step. The modified form keeps the saturation difference and corrects it:</p>
-<div class="eq md">S^{n+1,\,m+1} \approx S^{n+1,\,m} + C^{\,m}\left(\psi^{\,m+1} - \psi^{\,m}\right) \tag*{[4.4.1]}</div>
+<div class="eq md">S^{n+1,\,m+1} \approx S^{n+1,\,m} + C^{\,m}\left(\psi^{\,m+1} - \psi^{\,m}\right) \tag*{[4.4.4]}</div>
 <p>At convergence the correction vanishes and storage is exact, which is why V3 shows a mass balance error near <span class="m">10^{-6}</span>.</p>
 <p><strong>Coupled solve.</strong> Water and oil saturations each depend on both heads, so C is a 2 by 2 block per cell (<code>sat_jacobian</code>). Both liquids are solved in one system with 2N unknowns. Solving them one after the other failed to converge in the saturated two-phase zone.</p>
 <table class="stack"><thead><tr><th>Linear system</th><th>Value</th></tr></thead><tbody>

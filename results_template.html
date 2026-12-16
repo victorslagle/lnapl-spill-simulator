@@ -39,11 +39,11 @@ code{font-size:14px;overflow-wrap:anywhere}
 .themebtn{font-size:13.5px;min-height:30px;padding:3px 10px;margin-left:10px}
 nav.scroll a{flex:none}
 .symhead th{text-transform:none;font-size:14px}
-.evorow{display:flex;gap:14px;align-items:flex-start;width:min(1480px,calc(100vw - 40px));position:relative;left:50%;transform:translateX(-50%);margin:12px 0}
+.evorow{display:flex;gap:10px;align-items:flex-start;margin:12px 0}
 .evorow figure{margin:0;min-width:0}.evorow img{width:100%;max-width:none;height:auto}
 .evorow .evg{flex:579 1 0}.evorow .evp{flex:447.1 1 0}
 .evorow .evg img{margin-top:14.42%}
-@media(max-width:900px){.evorow{display:block;width:auto;left:0;transform:none}.evorow figure{margin-bottom:14px}.evorow .evg img{margin-top:0}}
+@media(max-width:700px){.evorow{display:block}.evorow figure{margin-bottom:14px}.evorow .evg img{margin-top:0}}
 .alignrow{display:flex;flex-wrap:wrap;gap:16px;align-items:flex-start}
 .alignrow figure{margin:0;flex:0 0 auto;width:min-content}.alignrow img{height:300px;width:auto;max-width:none}
 @media(max-width:700px){.alignrow img{height:auto}}
@@ -72,7 +72,7 @@ figcaption em{color:var(--ink)}
 </ul>
 <h3>Physics</h3>
 <ul>
-<li>The governing equations are the multiphase flow equations[[cite:L25]] [2.1.1], one per fluid, reduced to water and oil with air held at atmospheric pressure (passive air) [2.2.5]. With no oil the water equation is the Lecture 26 unsaturated flow equation [2.2.8]. Notation follows the course: porosity <i>n</i>, pressure head ψ, total head <i>h</i> = <i>z</i> + ψ, capillary pressure <i>P</i><sub>C</sub> (<a href="docs.html#course">docs 2.6</a>).</li>
+<li>The governing equations are the multiphase flow equations[[cite:L25]] [2.1.1], one per fluid, reduced to water and oil with air held at atmospheric pressure (passive air) [2.2.5]. With no oil the water equation reduces to the unsaturated flow equation[[cite:L26]] [2.2.8]. Notation (<a href="docs.html#course">docs 2.6</a>): porosity <i>n</i>, pressure head ψ, total head <i>h</i> = <i>z</i> + ψ, capillary pressure <i>P</i><sub>C</sub>.</li>
 <li>Water and oil flow by Darcy's law [2.2.1], [2.2.2].</li>
 <li>Fluids and soil are incompressible [2.2.4], the system is isothermal, and no oil dissolves, volatilizes or biodegrades.</li>
 <li>Capillary pressure and relative permeability follow the Parker et al. (1987) scaled van Genuchten–Mualem model [2.4.4], [2.4.5] [2.5.1] [2.5.2]. One curve fitted to Panel 3 is scaled by β for each fluid pair [2.4.8].</li>
@@ -237,7 +237,7 @@ figcaption em{color:var(--ink)}
 <tr><td>0.08</td><td>7.8 × 10<sup>−5</sup></td><td>3.1 × 10<sup>−5</sup></td><td>12</td></tr>
 <tr><td>0.04</td><td>7.1 × 10<sup>−6</sup></td><td>2.9 × 10<sup>−6</sup></td><td>65</td></tr>
 </tbody></table></div>
-<p>Drainage slows sharply as S<sub>o</sub> falls, and after 10 years the unsaturated zone sits near the saturation whose drainage time equals the elapsed time, a few percent. The observed 0.12, with values of 0.1 to 0.3 persisting a decade after the spill, requires oil whose relative permeability is effectively zero. The equations provide three ways to hold it:</p>
+<p>Drainage slows sharply as S<sub>o</sub> falls, and after 10 years the unsaturated zone sits near the saturation whose drainage time equals the elapsed time, a few percent. The observed 0.12, with values of 0.1 to 0.3 persisting a decade after the spill, requires oil whose relative permeability is zero. The equations provide three ways to hold it:</p>
 <ul>
 <li><strong>Residual oil.</strong> Oil left as disconnected ganglia behind a draining front cannot flow [5.1.1]. This is a property of drainage, so a residual that applies only after a cell has drained, with a lower value against air than against water, is the physically consistent form. The single S<sub>or</sub> used here applies from first invasion and stops the infiltrating oil instead (Limitations of the case study inputs).</li>
 <li><strong>Capillary barriers.</strong> Finer layers have a higher entry pressure. By Miller-Miller scaling [5.1.4], a layer ten times less permeable has α lower by <span class="m">\sqrt{10} \approx 3.2</span>, so its entry head <span class="m">1/\alpha</span> rises from about 0.16 m to about 0.5 m. Oil perches above such a layer until its capillary head exceeds the entry head. The separate lenses at 426 and 428 to 429 m in Figure 8 have the form of perched oil. The heterogeneous permeability run raises the unsaturated mean only to 0.05 because the digitized field resolves layers about a meter thick, while beds a few centimeters thick are averaged out at 0.2 m cells.</li>

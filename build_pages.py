@@ -1,5 +1,5 @@
 """Assemble self-contained HTML pages from templates, solver_core.js, data and images."""
-import json, base64, os
+import json, base64, os, re
 H = os.path.dirname(os.path.abspath(__file__))
 def b64(name):
     with open(os.path.join(H, 'assets', name), 'rb') as f:
@@ -75,40 +75,37 @@ def build_docs():
     open(os.path.join(H, 'docs.html'), 'w').write(t)
     print('docs.html', len(t) // 1024, 'KB')
 
-def make_toc(t):
-    # vertical table of contents from the h2 and h3 headings, in a sticky side column
-    import re
-    a = t.find('<nav class="scroll"'); b = t.find('</nav>', a) + 6
-    if a < 0: return t
-    t = t[:a] + '__TOC__' + t[b:]
-    used = set()
+def make_toc(t, sub=True):
+    # vertical table of contents in a sticky left column, built from the h2 (and numbered h3) headings
+    a = t.find('<nav class="scroll"')
+    if a >= 0: t = t[:a] + t[t.find('</nav>', a) + 6:]
+    m0 = t.index('<main'); m0 = t.index('>', m0) + 1; m1 = t.rindex('</main>')
+    used = set(re.findall(r'id="([^"]+)"', t)); items = []
     def slug(x):
-        s = re.sub(r'[^a-z0-9]+', '-', re.sub(r'<[^>]+>', '', x).lower()).strip('-') or 'sec'
-        while s in used: s += '-x'
-        used.add(s); return s
-    items = []
+        s0 = re.sub(r'[^a-z0-9]+', '-', re.sub(r'<[^>]+>', '', x).lower()).strip('-') or 'sec'
+        s1 = s0
+        while s1 in used: s1 += '-x'
+        used.add(s1); return s1
     def h(m):
         tag, attrs, inner = m.group(1), m.group(2), m.group(3)
         idm = re.search(r'id="([^"]+)"', attrs)
         hid = idm.group(1) if idm else slug(inner)
-        if not idm: attrs = attrs + f' id="{hid}"'
+        if not idm: attrs += f' id="{hid}"'
         txt = re.sub(r'<[^>]+>', '', inner).strip()
-        if tag == 'h2' or re.match(r'\d+\.\d+', txt): items.append((tag, hid, txt))
+        if tag == 'h2' or (sub and re.match(r'\d+\.\d+', txt)): items.append((tag, hid, txt))
         return f'<{tag}{attrs}>{inner}</{tag}>'
-    i = t.index('__TOC__')
-    body = re.sub(r'<(h2|h3)([^>]*)>(.*?)</\1>', h, t[i:], flags=re.S)
+    body = re.sub(r'<(h2|h3)([^>]*)>(.*?)</\1>', h, t[m0:m1], flags=re.S)
     lis, open3 = [], False
     for tag, hid, txt in items:
         if tag == 'h2':
-            if open3: lis.append('</ul></li>'); open3 = False
+            if open3: lis.append('</ul></li>')
             lis.append(f'<li><a href="#{hid}">{txt}</a><ul>'); open3 = True
         else:
             lis.append(f'<li><a href="#{hid}">{txt}</a></li>')
     if open3: lis.append('</ul></li>')
-    toc = '<aside class="toc" aria-label="Contents"><p class="toch">Contents</p><ul>' + ''.join(lis).replace('<ul></ul>', '') + '</ul></aside>'
-    body = body.replace('__TOC__', '<div class="docgrid">' + toc + '<div class="doccontent">', 1)
-    body = body.replace('</main>', '</div></div></main>', 1)
-    return t[:i] + body
+    toc = ('<aside class="toc" aria-label="Contents"><details open><summary class="toch">Contents</summary><ul>'
+           + ''.join(lis).replace('<ul></ul>', '') + '</ul></details></aside>')
+    return t[:m0] + '<div class="docgrid">' + toc + '<div class="doccontent">' + body + '</div></div>' + t[m1:]
 
 
 def number_figures(t):
@@ -136,7 +133,7 @@ def build_results():
         rep['__FIG_TORNADO__'] = b64png('figures/fig_sensitivity_tornado.png')
     for k, v in rep.items(): t = t.replace(k, v)
     t = number_figures(t)
-    import nav; t = nav.add_nav(cite.apply(t, 'docs.html'), 'results.html')
+    import nav; t = nav.add_nav(cite.apply(make_toc(t, sub=False), 'docs.html'), 'results.html')
     open(os.path.join(H, 'results.html'), 'w').write(t)
     print('results.html', len(t) // 1024, 'KB')
 
@@ -145,7 +142,7 @@ def build_results():
 def build_improvements():
     import nav
     t = open(os.path.join(H, 'improvements_template.html')).read()
-    t = nav.add_nav(t, 'improvements.html')
+    t = nav.add_nav(make_toc(t, sub=False), 'improvements.html')
     open(os.path.join(H, 'improvements.html'), 'w').write(t)
     print('improvements.html', len(t) // 1024, 'KB')
 
@@ -153,7 +150,7 @@ def build_improvements():
 def build_memo():
     import nav, cite
     t = open(os.path.join(H, 'memo_template.html')).read()
-    t = nav.add_nav(cite.apply(t, ''), 'memo.html')
+    t = nav.add_nav(cite.apply(make_toc(t, sub=False), ''), 'memo.html')
     open(os.path.join(H, 'memo.html'), 'w').write(t)
     print('memo.html', len(t) // 1024, 'KB')
 

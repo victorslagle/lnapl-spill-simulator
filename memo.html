@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>LNAPL Spill Simulator: technical memorandum</title>
+<title>LNAPL Spill Simulator: Technical Memorandum</title>
 <meta name="claude:search" content="Technical documentation for a two-dimensional oil-water groundwater model of a crude oil spill: purpose, data sources and digitization, governing equations, material relations, numerical method, mechanisms, parameters with source labels, sensitivity analysis, verification checks and limitations. Serif engineering report styling with equations and source figures.">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
 <script>try{var t=localStorage.getItem('lnapl_theme');if(t==='light'||t==='dark')document.documentElement.setAttribute('data-theme',t);}catch(e){}</script>
@@ -44,6 +44,7 @@ figcaption em{color:var(--ink)}
 .memohead dt{font-weight:700}.memohead dd{margin:0}
 ol.refs{font-size:15px}
 @media print{.ainote{break-inside:avoid}main{max-width:none}}
+.plan{color:var(--muted);font-style:italic}
 
 sup.cite{font-size:0.72em;line-height:0;vertical-align:super;margin-left:1px}
 sup.cite a{text-decoration:none;color:#0072B2;font-weight:600;position:relative}
@@ -71,85 +72,77 @@ ol.refs li:target{background:rgba(0,114,178,.12);border-radius:3px}
 .tabbar #zoomVal{min-width:52px;text-align:center;font-variant-numeric:tabular-nums}
 .tabbar #a11yMenu .seg button[aria-pressed="true"]{background:#0072B2;color:#fff;border-color:#0072B2}
 @media(max-width:760px){.tabbar{overflow-x:auto}.tabbar .brand{display:none}}
-@media print{.tabbar{display:none}}
+@media print{.tabbar,.toc,.fsbtn,#toTop,.hlink{display:none!important}.docgrid{display:block!important}}
+.skip{position:absolute;left:-999px;top:4px;z-index:80;background:#0072B2;color:#fff;padding:6px 12px;border-radius:4px}.skip:focus{left:8px}
+/* contents column on the left */
+.toc{font-size:14.5px;border:1px solid var(--line,#D8D5C9);border-radius:6px;padding:10px 14px;background:var(--panel,#F0EEE6);margin:8px 0 16px}
+.toc .toch{font-weight:700;font-size:15px;cursor:pointer;margin-bottom:6px}.toc ul{list-style:none;margin:0;padding:0}.toc ul ul{margin:2px 0 6px 12px;font-size:13.5px}
+.toc li{margin:2px 0}.toc a{text-decoration:none;color:var(--ink,#2C2C2A);display:block;padding:1px 6px;border-left:3px solid transparent;border-radius:2px}
+.toc a:hover{text-decoration:underline}.toc a.cur{border-left-color:#0072B2;background:var(--bg,#FAF9F6);font-weight:600}
+@media(min-width:1100px){main:has(> .docgrid){max-width:none!important;margin:0!important;padding-left:14px!important}
+ .docgrid{display:grid;grid-template-columns:240px minmax(0,1040px);gap:36px;align-items:start}
+ .toc{position:sticky;top:60px;max-height:calc(100vh - 76px);overflow:auto;margin-top:0}}
+/* full screen figures */
+figure,[data-livefs]{position:relative}
+figure:has(> .fsbtn) > h2,[data-livefs] > h2{padding-right:40px}
+[data-livefs]:fullscreen,[data-livefs].fsfake{background:var(--bg,#FAF9F6);overflow:auto;padding:24px 28px;margin:0}
+[data-livefs].fsfake{position:fixed;inset:0;z-index:150}
+.fsbtn{position:absolute;top:6px;right:6px;z-index:3;width:30px;height:30px;padding:0;border:1px solid var(--line,#D8D5C9);border-radius:5px;background:var(--bg,#FAF9F6);color:var(--ink,#2C2C2A);opacity:.75;cursor:zoom-in;display:flex;align-items:center;justify-content:center}
+.fsbtn:hover,.fsbtn:focus-visible{opacity:1}.fsbtn svg{width:16px;height:16px}
+#fsView{position:fixed;inset:0;z-index:200;background:rgba(20,20,18,.92);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:44px 20px 16px}
+#fsView[hidden]{display:none}#fsView .fsbody{max-width:100%;max-height:calc(100vh - 110px);overflow:auto;background:var(--bg,#FAF9F6);border-radius:6px;padding:8px}
+#fsView .fsbody img{display:block;height:calc(100vh - 130px);width:auto;max-width:calc(100vw - 60px);object-fit:contain;border:0;margin:0}
+#fsView .fsbody svg{display:block;width:min(calc(100vw - 60px),1500px);height:auto;max-height:calc(100vh - 130px)}
+#fsView .fscap{color:#eee;font-size:14px;max-width:900px;margin-top:8px;text-align:center}
+#fsView .fsclose{position:absolute;top:10px;right:14px;font-size:15px;padding:5px 12px;border-radius:5px;border:1px solid #888;background:#2C2C2A;color:#fff;cursor:pointer}
+/* back to top, heading links */
+#toTop{position:fixed;right:18px;bottom:18px;z-index:55;width:40px;height:40px;border-radius:50%;border:1px solid var(--line,#D8D5C9);background:var(--bg,#FAF9F6);color:var(--ink,#2C2C2A);font-size:18px;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.15)}
+#toTop[hidden]{display:none}
+.hlink{margin-left:8px;font-size:.8em;text-decoration:none;color:var(--muted,#5F5E5A);opacity:0}h2:hover .hlink,h3:hover .hlink,.hlink:focus{opacity:1}
 .revdate{margin:-4px 0 10px;font-size:14px;color:var(--muted,#5F5E5A)}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Crect width=%2232%22 height=%2232%22 rx=%226%22 fill=%22%23FAF9F6%22/%3E%3Crect y=%2218%22 width=%2232%22 height=%2214%22 fill=%22%2356B4E9%22/%3E%3Cellipse cx=%2216%22 cy=%2218%22 rx=%2211%22 ry=%223.5%22 fill=%22%23D55E00%22/%3E%3C/svg%3E"><meta property="og:title" content="LNAPL Spill Simulator"><meta property="og:type" content="website"><meta property="og:description" content="2D oil-water flow model of an LNAPL spill that runs in the browser, with documentation and the 1979 Bemidji, Minnesota crude oil spill as a case study."><meta name="author" content="Victor Slagle">
 </head>
 <body>
-<nav class="tabbar" aria-label="Pages"><span class="brand">LNAPL Spill Simulator</span><a class="tab" href="index.html">Simulator</a><a class="tab" href="docs.html">Documentation</a><a class="tab" href="results.html">Case study</a><a class="tab on" href="memo.html" aria-current="page">Memo</a><a class="tab" href="improvements.html">Improvements</a><span class="tctl"><button type="button" id="a11yBtn" aria-haspopup="true" aria-expanded="false" aria-controls="a11yMenu" title="Accessibility: zoom and color scheme"><svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><circle cx="12" cy="12" r="11" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="12" cy="6.2" r="1.8"/><path d="M6.2 9.1c-.5-.1-.8.4-.7.8.1.4.4.6.7.7l3.6.9v2.9l-1.5 4.9c-.1.5.2 1 .7 1.1.4.1.9-.2 1-.6L11.5 15h1l1.5 4.8c.1.4.6.7 1 .6.5-.1.8-.6.7-1.1l-1.5-4.9v-2.9l3.6-.9c.3-.1.6-.3.7-.7.1-.4-.2-.9-.7-.8-1.8.4-3.7.7-5.8.7s-4-.3-5.8-.7z"/></svg><span>View</span></button><div id="a11yMenu" role="group" aria-label="Accessibility" hidden><p class="alab">Zoom</p><div class="arow"><button type="button" id="zoomOut" aria-label="Zoom out">−</button><span id="zoomVal" aria-live="polite">100%</span><button type="button" id="zoomIn" aria-label="Zoom in">+</button><button type="button" id="zoomReset">Reset</button></div><p class="alab">Color scheme</p><div class="arow seg"><button type="button" data-theme="auto">Auto</button><button type="button" data-theme="light">Light</button><button type="button" data-theme="dark">Dark</button></div></div></span></nav>
+<a class="skip" href="#page">Skip to content</a><nav class="tabbar" aria-label="Pages"><span class="brand">LNAPL Spill Simulator</span><a class="tab" href="index.html">Simulator</a><a class="tab" href="docs.html">Documentation</a><a class="tab" href="results.html">Case study</a><a class="tab on" href="memo.html" aria-current="page">Memo</a><a class="tab" href="improvements.html">Improvements</a><span class="tctl"><button type="button" id="a11yBtn" aria-haspopup="true" aria-expanded="false" aria-controls="a11yMenu" title="Accessibility: zoom and color scheme"><svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><circle cx="12" cy="12" r="11" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="12" cy="6.2" r="1.8"/><path d="M6.2 9.1c-.5-.1-.8.4-.7.8.1.4.4.6.7.7l3.6.9v2.9l-1.5 4.9c-.1.5.2 1 .7 1.1.4.1.9-.2 1-.6L11.5 15h1l1.5 4.8c.1.4.6.7 1 .6.5-.1.8-.6.7-1.1l-1.5-4.9v-2.9l3.6-.9c.3-.1.6-.3.7-.7.1-.4-.2-.9-.7-.8-1.8.4-3.7.7-5.8.7s-4-.3-5.8-.7z"/></svg><span>View</span></button><div id="a11yMenu" role="group" aria-label="Accessibility" hidden><p class="alab">Zoom</p><div class="arow"><button type="button" id="zoomOut" aria-label="Zoom out">−</button><span id="zoomVal" aria-live="polite">100%</span><button type="button" id="zoomIn" aria-label="Zoom in">+</button><button type="button" id="zoomReset">Reset</button></div><p class="alab">Color scheme</p><div class="arow seg"><button type="button" data-theme="auto">Auto</button><button type="button" data-theme="light">Light</button><button type="button" data-theme="dark">Dark</button></div></div></span></nav>
 <div id="page">
-<main>
-<h1>Technical memorandum: LNAPL Spill Simulator and the Bemidji case study</h1>
-<p class="revdate"><em>Last revised 15 December 2026, v1.32</em></p>
+<main><div class="docgrid"><aside class="toc" aria-label="Contents"><details open><summary class="toch">Contents</summary><ul><li><a href="#letter">Cover letter</a></li><li><a href="#attachments">Attachments</a></li><li><a href="#introduction">Introduction</a></li><li><a href="#method">Method</a></li><li><a href="#results">Results</a></li><li><a href="#discussion">Discussion and conclusions</a></li><li><a href="#references">References</a></li></ul></details></aside><div class="doccontent">
+<h1>LNAPL Spill Simulator: Technical Memorandum</h1>
+<p class="revdate"><em>Last revised 15 December 2026, v1.33</em></p>
 <div class="ainote" role="note"><strong>AI-assisted code, validation in progress.</strong> This simulator and its documentation were written with AI assistance (Claude, Anthropic) and reviewed by the author, Victor Slagle. The verification checks pass, but the model has not been independently validated. Check results against independent calculations or field data before relying on them. <a href="results.html#verification">Verification status</a>.</div>
+<p class="sub">Outline of the technical memorandum. Each section lists what it will contain. The full text is in preparation.</p>
 <dl class="memohead">
-<dt>To</dt><dd>Project reviewers</dd>
+<dt>To</dt><dd>Reviewer</dd>
 <dt>From</dt><dd>Victor Slagle</dd>
-<dt>Date</dt><dd>15 December 2026</dd>
-<dt>Subject</dt><dd>Development and case study evaluation of a 2D oil-water flow model for LNAPL spills</dd>
+<dt>Date</dt><dd>December 2026</dd>
+<dt>Subject</dt><dd>LNAPL Spill Simulator: development and Bemidji case study</dd>
 </dl>
 
-<h2 id="purpose">1 Purpose</h2>
-<p>This memorandum describes a numerical model of light nonaqueous phase liquid (LNAPL) infiltration and spreading in a vertical cross-section, summarizes its verification, and evaluates it against field observations from the 1979 crude oil spill near Bemidji, Minnesota. It identifies which physical processes explain the observed oil distribution and recommends the next steps for calibration and model development.</p>
+<h2 id="letter">Cover letter</h2>
+<p class="plan">A short letter submitting the project: the simulator, what it was used to test, the main finding, and where the pages and code can be found.</p>
 
-<h2 id="background">2 Background</h2>
-<p>In 1979 a crude oil pipeline ruptured near Bemidji, Minnesota. Oil that was not recovered at the surface infiltrated about 6 m of glacial outwash sand and spread laterally at the water table. About 10 years later the USGS cored a transect through the north oil pool and measured oil saturation in more than 500 core sections<sup class="cite"><a href="#ref-4" data-ref="[4] Herkelrath, W.N., Essaid, H.I., and Dillard, L.A. (1998). Estimating Multiphase Hydraulic Properties at a Crude-Oil Spill Site. USGS poster, Panels 1 to 4, web version." aria-label="Reference 4: Herkelrath, W.N., Essaid, H.I., and Dillard, L.A. (1998). Estimating Multiphase Hydraulic Properties at a Crude-Oil Spill Site. USGS poster, Panels 1 to 4, web version.">4</a></sup>. A published 2D multiphase simulation found that uniform hydraulic properties reproduce the oil lens at the water table but under-predict the oil retained in the unsaturated zone<sup class="cite"><a href="#ref-5" data-ref="[5] Essaid, H.I., Herkelrath, W.N., and Hess, K.M. (1993). Simulation of fluid distributions observed at a crude oil spill site incorporating hysteresis, oil entrapment, and spatial variability of hydraulic properties. Water Resources Research, 29(6), 1753-1770. https://doi.org/10.1029/93WR00370" aria-label="Reference 5: Essaid, H.I., Herkelrath, W.N., and Hess, K.M. (1993). Simulation of fluid distributions observed at a crude oil spill site incorporating hysteresis, oil entrapment, and spatial variability of hydraulic properties. Water Resources Research, 29(6), 1753-1770. https://doi.org/10.1029/93WR00370">5</a></sup>. The present model was built from public material, the USGS poster panels, to test that result independently and to quantify the contribution of each retention mechanism.</p>
-
-<h2 id="methods">3 Methods</h2>
-<h3>3.1 Governing equations</h3>
-<p>The model solves the multiphase flow equations<sup class="cite"><a href="#ref-1" data-ref="[1] CE173 Groundwater and Seepage, UC Berkeley, Fall 2026. Lecture 25, Movement of Separate Phase (multiphase flow equations, capillary pressure, spreading coefficient, residual saturation)." aria-label="Reference 1: CE173 Groundwater and Seepage, UC Berkeley, Fall 2026. Lecture 25, Movement of Separate Phase (multiphase flow equations, capillary pressure, spreading coefficient, residual saturation).">1</a></sup> for water and oil with air held at atmospheric pressure (passive air). Each liquid obeys Darcy's law and a mass balance, giving two coupled nonlinear equations in the water and oil pressure heads. Capillary pressure and relative permeability follow the scaled van Genuchten<sup class="cite"><a href="#ref-13" data-ref="[13] van Genuchten, M.Th. (1980). A closed-form equation for predicting the hydraulic conductivity of unsaturated soils. Soil Science Society of America Journal, 44, 892-898." aria-label="Reference 13: van Genuchten, M.Th. (1980). A closed-form equation for predicting the hydraulic conductivity of unsaturated soils. Soil Science Society of America Journal, 44, 892-898.">13</a></sup>–Mualem<sup class="cite"><a href="#ref-12" data-ref="[12] Mualem, Y. (1976). A new model for predicting the hydraulic conductivity of unsaturated porous media. Water Resources Research, 12(3), 513-522." aria-label="Reference 12: Mualem, Y. (1976). A new model for predicting the hydraulic conductivity of unsaturated porous media. Water Resources Research, 12(3), 513-522.">12</a></sup> model of Parker<sup class="cite"><a href="#ref-8" data-ref="[8] Parker, J.C., Lenhard, R.J., and Kuppusamy, T. (1987). A parametric model for constitutive properties governing multiphase flow in porous media. Water Resources Research, 23(4), 618-624." aria-label="Reference 8: Parker, J.C., Lenhard, R.J., and Kuppusamy, T. (1987). A parametric model for constitutive properties governing multiphase flow in porous media. Water Resources Research, 23(4), 618-624.">8</a></sup> et al.<sup class="cite"><a href="#ref-8" data-ref="[8] Parker, J.C., Lenhard, R.J., and Kuppusamy, T. (1987). A parametric model for constitutive properties governing multiphase flow in porous media. Water Resources Research, 23(4), 618-624." aria-label="Reference 8: Parker, J.C., Lenhard, R.J., and Kuppusamy, T. (1987). A parametric model for constitutive properties governing multiphase flow in porous media. Water Resources Research, 23(4), 618-624.">8</a></sup>, with one retention curve fitted to the site data and scaled for each fluid pair. With no oil present the equations reduce to the unsaturated flow (Richards) equation<sup class="cite"><a href="#ref-2" data-ref="[2] CE173 Groundwater and Seepage, UC Berkeley, Fall 2026. Lecture 26, Saturated-Unsaturated Groundwater Flow Modeling (unsaturated flow equation, characteristic curves, van Genuchten)." aria-label="Reference 2: CE173 Groundwater and Seepage, UC Berkeley, Fall 2026. Lecture 26, Saturated-Unsaturated Groundwater Flow Modeling (unsaturated flow equation, characteristic curves, van Genuchten).">2</a></sup>.</p>
-<h3>3.2 Numerical solution</h3>
-<p>The equations are discretized with cell-centered finite differences, harmonic interblock conductivity and upstream relative permeability, and integrated with fully implicit (backward Euler) time steps. The nonlinear system of each step is solved by modified Picard iteration<sup class="cite"><a href="#ref-11" data-ref="[11] Celia, M.A., Bouloutas, E.T., and Zarba, R.L. (1990). A general mass-conservative numerical solution for the unsaturated flow equation. Water Resources Research, 26(7), 1483-1496." aria-label="Reference 11: Celia, M.A., Bouloutas, E.T., and Zarba, R.L. (1990). A general mass-conservative numerical solution for the unsaturated flow equation. Water Resources Research, 26(7), 1483-1496.">11</a></sup>, which conserves mass at convergence, with both liquids solved together. The model runs in the browser and as a Python reference script, which agree to solver tolerance.</p>
-<h3>3.3 Case study setup</h3>
-<p>The section is 100 m long and 10 m deep (420 to 430 m elevation), discretized into 50 × 100 cells (2 m × 0.1 m) for reported results. Permeability, the retention curve and the water table were digitized from the USGS posters<sup class="cite"><a href="#ref-4" data-ref="[4] Herkelrath, W.N., Essaid, H.I., and Dillard, L.A. (1998). Estimating Multiphase Hydraulic Properties at a Crude-Oil Spill Site. USGS poster, Panels 1 to 4, web version." aria-label="Reference 4: Herkelrath, W.N., Essaid, H.I., and Dillard, L.A. (1998). Estimating Multiphase Hydraulic Properties at a Crude-Oil Spill Site. USGS poster, Panels 1 to 4, web version.">4</a></sup>. Oil density (850 kg/m³), viscosity (5 mPa·s) and the spill volume (8 m³ per meter of section, released over 10 days) are assumed values. Four optional processes are tested one at a time against the base model: residual oil, oil entrapment (Land model<sup class="cite"><a href="#ref-10" data-ref="[10] Land, C.S. (1968). Calculation of imbibition relative permeability for two- and three-phase flow from rock properties. SPE Journal, 8(2), 149-156." aria-label="Reference 10: Land, C.S. (1968). Calculation of imbibition relative permeability for two- and three-phase flow from rock properties. SPE Journal, 8(2), 149-156.">10</a></sup><sup class="cite"><a href="#ref-10" data-ref="[10] Land, C.S. (1968). Calculation of imbibition relative permeability for two- and three-phase flow from rock properties. SPE Journal, 8(2), 149-156." aria-label="Reference 10: Land, C.S. (1968). Calculation of imbibition relative permeability for two- and three-phase flow from rock properties. SPE Journal, 8(2), 149-156.">10</a></sup>), water table fluctuation and the mapped heterogeneous permeability field.</p>
-<h3>3.4 Verification</h3>
-<p>Nine hand calculations check the code against the stated assumptions: hydrostatic initial heads, the saturated Darcy flux, the capillary fringe, infiltration capacity, oil and water mass balance, a Buckley-Leverett<sup class="cite"><a href="#ref-15" data-ref="[15] Buckley, S.E., and Leverett, M.C. (1942). Mechanism of fluid displacement in sands. Transactions of the AIME, 146, 107-116." aria-label="Reference 15: Buckley, S.E., and Leverett, M.C. (1942). Mechanism of fluid displacement in sands. Transactions of the AIME, 146, 107-116.">15</a></sup> displacement front<sup class="cite"><a href="#ref-15" data-ref="[15] Buckley, S.E., and Leverett, M.C. (1942). Mechanism of fluid displacement in sands. Transactions of the AIME, 146, 107-116." aria-label="Reference 15: Buckley, S.E., and Leverett, M.C. (1942). Mechanism of fluid displacement in sands. Transactions of the AIME, 146, 107-116.">15</a></sup> and lens size consistency. All agree, with oil mass conserved to 1.4 × 10<sup>−6</sup> and the displacement front within 2.5%. Halving the vertical cell size from 0.1 m changes the oil column by about 1%.</p>
-
-<h2 id="results">4 Results</h2>
-<p>Results are compared at borehole 015, 10 years after the spill. The oil column is the integral of oil saturation over elevation.</p>
-<div class="scroll"><table class="stack"><thead><tr><th>Run</th><th>Oil column (m)</th><th>Peak S<sub>o</sub></th><th>Peak elevation (m)</th><th>Mean S<sub>o</sub> above 424.2 m</th></tr></thead><tbody>
-<tr><td>Observed</td><td>0.92</td><td>0.59</td><td>423.4</td><td>0.12</td></tr>
-<tr><td>USGS uniform-property simulation</td><td>0.61</td><td>0.83</td><td>423.8</td><td>0.00</td></tr>
-<tr><td>Base model, 50 × 100 cells</td><td>0.64</td><td>0.71</td><td>423.5</td><td>0.04</td></tr>
-<tr><td>Oil entrapment and water table fluctuation, 25 × 25 cells</td><td>0.81</td><td>0.62</td><td>423.0</td><td>0.04</td></tr>
-<tr><td>Heterogeneous permeability, 50 × 50 cells</td><td>0.60</td><td>0.70</td><td>423.5</td><td>0.05</td></tr>
-</tbody></table></div>
-<p>The base model places the lens within 0.1 m of the observed peak and carries 70% of the observed oil column, close to the published uniform-property simulation. It holds about one third of the observed oil above the water table. A fluctuating water table with oil entrapment thickens the column and lowers the peak, both toward the observations, but does not raise the unsaturated-zone oil. The mapped permeability field changes the result little. A sensitivity analysis ranks permeability, spill volume and oil viscosity first, each changing at least one result by 80 to 120%, followed by the retention curve shape.</p>
-
-<h2 id="discussion">5 Discussion</h2>
-<p>The differences follow from the assumptions of the governing equations. In uniform sand, oil above the water table keeps a nonzero relative permeability and drains for as long as the simulation runs. The drainage time scale, the oil held in the column divided by the gravity-driven oil flux, is about 4 years at S<sub>o</sub> = 0.12 and about 65 years at S<sub>o</sub> = 0.04, so after 10 years the model approaches a few percent. The observed 0.1 to 0.3 persisting for a decade requires oil that is effectively immobile: residual oil formed as a draining front leaves disconnected ganglia, or oil perched on fine-grained layers whose entry pressure it cannot exceed. The separate lenses in the observed cross-section have the form of perched oil. The digitized permeability field resolves layers about a meter thick and cannot represent beds a few centimeters thick.</p>
-<p>The concentrated lens of the base model reflects its fixed water table. A moving water table spreads and traps oil, as the entrapment runs show. The remaining column deficit is within the uncertainty of the spill volume per meter of section, an effective value for a release that spread in three dimensions. Dissolution, volatilization and biodegradation, active at the site<sup class="cite"><a href="#ref-7" data-ref="[7] Essaid, H.I., Bekins, B.A., Herkelrath, W.N., and Delin, G.N. (2011). Crude oil at the Bemidji site: 25 years of monitoring, modeling, and understanding. Ground Water, 49(5), 706-726." aria-label="Reference 7: Essaid, H.I., Bekins, B.A., Herkelrath, W.N., and Delin, G.N. (2011). Crude oil at the Bemidji site: 25 years of monitoring, modeling, and understanding. Ground Water, 49(5), 706-726.">7</a></sup>, remove oil and would widen rather than close the unsaturated-zone gap.</p>
-
-<h2 id="conclusions">6 Conclusions and recommendations</h2>
-<ul>
-<li>Capillary-gravity flow with uniform properties reproduces the location and order of size of the oil lens and matches the published uniform simulation, which supports the implementation.</li>
-<li>The unsaturated-zone oil cannot be explained by uniform two-phase flow. A retention mechanism that immobilizes oil above zero saturation is required.</li>
-<li>Implement a residual oil saturation that forms on drainage, with separate values against air and against water, and test it against borehole 015.</li>
-<li>Represent thin fine-grained layers explicitly, at a vertical resolution of a few centimeters where they occur, to test capillary perching.</li>
-<li>Calibrate spill volume, permeability and oil viscosity to borehole 015, then validate against the other cored wells in the transect.</li>
-<li>Have the code and results reviewed independently before use beyond this study, as the model was developed with AI assistance.</li>
+<h2 id="attachments">Attachments</h2>
+<ul class="plan">
+<li>A. Figures and tables referenced in the memorandum: cross-sections over time, the borehole 015 profile comparison, sensitivity ranking.</li>
+<li>B. Software: the browser simulator, the Python reference solver and the build scripts, with a list of what each file contains.</li>
 </ul>
 
+<h2 id="introduction">Introduction</h2>
+<p class="plan">The 1979 Bemidji crude oil spill and the problem of interest: why oil remains in the unsaturated zone a decade after the spill. Data available (USGS poster<sup class="cite"><a href="#ref-4" data-ref="[4] Herkelrath, W.N., Essaid, H.I., and Dillard, L.A. (1998). Estimating Multiphase Hydraulic Properties at a Crude-Oil Spill Site. USGS poster, Panels 1 to 4, web version." aria-label="Reference 4: Herkelrath, W.N., Essaid, H.I., and Dillard, L.A. (1998). Estimating Multiphase Hydraulic Properties at a Crude-Oil Spill Site. USGS poster, Panels 1 to 4, web version.">4</a></sup> panels: permeability map, retention curves, observed oil saturation section and borehole profiles) and the scope of the analysis.</p>
+
+<h2 id="method">Method</h2>
+<p class="plan">Modeling approach: water and oil flow with passive air, scaled van Genuchten<sup class="cite"><a href="#ref-13" data-ref="[13] van Genuchten, M.Th. (1980). A closed-form equation for predicting the hydraulic conductivity of unsaturated soils. Soil Science Society of America Journal, 44, 892-898." aria-label="Reference 13: van Genuchten, M.Th. (1980). A closed-form equation for predicting the hydraulic conductivity of unsaturated soils. Soil Science Society of America Journal, 44, 892-898.">13</a></sup>–Mualem<sup class="cite"><a href="#ref-12" data-ref="[12] Mualem, Y. (1976). A new model for predicting the hydraulic conductivity of unsaturated porous media. Water Resources Research, 12(3), 513-522." aria-label="Reference 12: Mualem, Y. (1976). A new model for predicting the hydraulic conductivity of unsaturated porous media. Water Resources Research, 12(3), 513-522.">12</a></sup> relations, finite differences with fully implicit time steps and modified Picard iteration. Software used (browser solver and Python reference) and challenges faced (convergence at the edge of the oil body, run time). Calibration targets and verification against hand calculations and an analytic displacement front, showing the model works properly.</p>
+
+<h2 id="results">Results</h2>
+<p class="plan">Base model against borehole 015 and the observed cross-section, the effect of each added physical process, sensitivity ranking and grid resolution.</p>
+
+<h2 id="discussion">Discussion and conclusions</h2>
+<p class="plan">Why the model departs from the observations, the main findings, and further work with more time and resources: residual oil formed on drainage, thin fine-grained layers, calibration and comparison with all cored wells.</p>
+
 <h2 id="references">References</h2>
-<ol class="refs" style="font-size:15px">
-<li id="ref-1">CE173 Groundwater and Seepage, UC Berkeley, Fall 2026. Lecture 25, Movement of Separate Phase (multiphase flow equations, capillary pressure, spreading coefficient, residual saturation).</li>
-<li id="ref-2">CE173 Groundwater and Seepage, UC Berkeley, Fall 2026. Lecture 26, Saturated-Unsaturated Groundwater Flow Modeling (unsaturated flow equation, characteristic curves, van Genuchten).</li>
-<li id="ref-3">CE173 Groundwater and Seepage, UC Berkeley, Fall 2026. Lecture 22, Numerical Modeling (finite differences, five-point stencil, harmonic interblock K, MODFLOW).</li>
-<li id="ref-4">Herkelrath, W.N., Essaid, H.I., and Dillard, L.A. (1998). Estimating Multiphase Hydraulic Properties at a Crude-Oil Spill Site. USGS poster, Panels 1 to 4, web version.</li>
-<li id="ref-5">Essaid, H.I., Herkelrath, W.N., and Hess, K.M. (1993). Simulation of fluid distributions observed at a crude oil spill site incorporating hysteresis, oil entrapment, and spatial variability of hydraulic properties. Water Resources Research, 29(6), 1753-1770. https://doi.org/10.1029/93WR00370</li>
-<li id="ref-6">Dillard, L.A., Essaid, H.I., and Herkelrath, W.N. (1997). Multiphase flow modeling of a crude-oil spill site with a bimodal permeability distribution. Water Resources Research, 33(7), 1617-1632.</li>
-<li id="ref-7">Essaid, H.I., Bekins, B.A., Herkelrath, W.N., and Delin, G.N. (2011). Crude oil at the Bemidji site: 25 years of monitoring, modeling, and understanding. Ground Water, 49(5), 706-726.</li>
-<li id="ref-8">Parker, J.C., Lenhard, R.J., and Kuppusamy, T. (1987). A parametric model for constitutive properties governing multiphase flow in porous media. Water Resources Research, 23(4), 618-624.</li>
-<li id="ref-9">Lenhard, R.J., and Parker, J.C. (1988). Experimental validation of the theory of extending two-phase saturation-pressure relations to three-fluid phase systems for monotonic drainage paths. Water Resources Research, 24(3), 373-380.</li>
-<li id="ref-10">Land, C.S. (1968). Calculation of imbibition relative permeability for two- and three-phase flow from rock properties. SPE Journal, 8(2), 149-156.</li>
-<li id="ref-11">Celia, M.A., Bouloutas, E.T., and Zarba, R.L. (1990). A general mass-conservative numerical solution for the unsaturated flow equation. Water Resources Research, 26(7), 1483-1496.</li>
-<li id="ref-12">Mualem, Y. (1976). A new model for predicting the hydraulic conductivity of unsaturated porous media. Water Resources Research, 12(3), 513-522.</li>
-<li id="ref-13">van Genuchten, M.Th. (1980). A closed-form equation for predicting the hydraulic conductivity of unsaturated soils. Soil Science Society of America Journal, 44, 892-898.</li>
-<li id="ref-14">Gunderson, D. (2014, June 4). Bemidji oil spill site research. MPR News. https://www.mprnews.org/story/2014/06/03/bemidji-oil-spill-site-research</li>
-<li id="ref-15">Buckley, S.E., and Leverett, M.C. (1942). Mechanism of fluid displacement in sands. Transactions of the AIME, 146, 107-116.</li>
-</ol>
-</main>
+<p class="plan">Numbered references, the same list and numbers as the <a href="docs.html#references">Documentation</a>.</p>
+</div></div></main>
 </div>
 <script>
 // accessibility menu: page zoom (content and images scale together, the tab bar stays fixed) and color scheme, saved per browser
@@ -173,6 +166,59 @@ ol.refs li:target{background:rgba(0,114,178,.12);border-radius:3px}
   document.addEventListener('click', () => show(false));
   document.addEventListener('keydown', e => { if (e.key === 'Escape' && !menu.hidden) { show(false); btn.focus(); } });
   setZ(z); setT(mode);
+})();
+// full screen view for every figure image or chart, opened outside the zoomed page
+(function(){
+  const ICON = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M1.5 6V1.5H6M10 1.5h4.5V6M14.5 10v4.5H10M6 14.5H1.5V10"/></svg>';
+  const v = document.createElement('div'); v.id = 'fsView'; v.hidden = true; v.setAttribute('role','dialog'); v.setAttribute('aria-modal','true'); v.setAttribute('aria-label','Full screen figure');
+  v.innerHTML = '<button type="button" class="fsclose">Close ✕</button><div class="fsbody"></div><div class="fscap"></div>'; document.body.appendChild(v);
+  let back = null;
+  const close = () => { v.hidden = true; v.querySelector('.fsbody').innerHTML = ''; document.body.style.overflow = ''; if (back) back.focus(); };
+  v.querySelector('.fsclose').onclick = close; v.onclick = e => { if (e.target === v) close(); };
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && !v.hidden) close(); });
+  const open = (fig, btn) => {
+    const media = fig.querySelector('img, svg:not(.fsbtn svg)'); if (!media) return;
+    const c = media.cloneNode(true); c.removeAttribute('style'); c.removeAttribute('width'); c.removeAttribute('height');
+    if (c.tagName.toLowerCase() === 'svg' && !c.getAttribute('viewBox')) { const r = media.getBoundingClientRect(); c.setAttribute('viewBox', `0 0 ${media.getAttribute('width')||r.width} ${media.getAttribute('height')||r.height}`); }
+    v.querySelector('.fsbody').replaceChildren(c);
+    const cap = fig.querySelector('figcaption'); v.querySelector('.fscap').textContent = cap ? cap.innerText.split(String.fromCharCode(10))[0] : '';
+    back = btn; v.hidden = false; document.body.style.overflow = 'hidden'; v.querySelector('.fsclose').focus(); };
+  const add = () => document.querySelectorAll('figure').forEach(fig => {
+    if (fig.querySelector(':scope > .fsbtn') || fig.closest('[data-livefs]') || !fig.querySelector('img, svg')) return;
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'fsbtn'; b.title = 'View full screen'; b.setAttribute('aria-label','View figure full screen'); b.innerHTML = ICON;
+    b.onclick = e => { e.stopPropagation(); open(fig, b); }; fig.prepend(b); });
+  // live plots: the whole card goes full screen and keeps working (animation, hover, downloads)
+  document.querySelectorAll('[data-livefs]').forEach(card => {
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'fsbtn'; b.title = 'View full screen'; b.setAttribute('aria-label','View plot full screen'); b.innerHTML = ICON;
+    const redraw = () => setTimeout(() => { if (typeof window.__redraw === 'function') window.__redraw(); }, 60);
+    const exit = () => { card.classList.remove('fsfake'); document.body.style.overflow = ''; b.title = 'View full screen'; redraw(); };
+    b.onclick = e => { e.stopPropagation();
+      if (document.fullscreenElement === card) { document.exitFullscreen(); return; }
+      if (card.classList.contains('fsfake')) { exit(); return; }
+      if (card.requestFullscreen) card.requestFullscreen().then(redraw).catch(() => { card.classList.add('fsfake'); document.body.style.overflow = 'hidden'; redraw(); });
+      else { card.classList.add('fsfake'); document.body.style.overflow = 'hidden'; redraw(); }
+      b.title = 'Exit full screen'; };
+    document.addEventListener('fullscreenchange', () => { if (!document.fullscreenElement) { b.title = 'View full screen'; redraw(); } });
+    document.addEventListener('keydown', e => { if (e.key === 'Escape' && card.classList.contains('fsfake')) exit(); });
+    card.prepend(b); });
+  add(); new MutationObserver(add).observe(document.getElementById('page'), {childList:true, subtree:true});
+})();
+// contents: highlight the section in view. Back to top button. Link icons on headings
+(function(){
+  const links = [...document.querySelectorAll('.toc a[href^="#"]')], map = new Map();
+  links.forEach(a => { const el = document.getElementById(a.getAttribute('href').slice(1)); if (el) map.set(el, a); });
+  if (map.size && 'IntersectionObserver' in window) {
+    const seen = new Set();
+    const io = new IntersectionObserver(es => { es.forEach(e => e.isIntersecting ? seen.add(e.target) : seen.delete(e.target));
+      const top = [...map.keys()].filter(k => seen.has(k)).sort((a,b)=>a.getBoundingClientRect().top-b.getBoundingClientRect().top)[0];
+      if (top) { links.forEach(l => l.classList.remove('cur')); map.get(top).classList.add('cur'); } }, {rootMargin:'-60px 0px -60% 0px'});
+    map.forEach((a, el) => io.observe(el)); }
+  if (window.matchMedia('(max-width:1099px)').matches) document.querySelectorAll('.toc details').forEach(d => d.open = false);
+  const t = document.createElement('button'); t.id = 'toTop'; t.type = 'button'; t.hidden = true; t.title = 'Back to top'; t.setAttribute('aria-label','Back to top'); t.textContent = '↑';
+  t.onclick = () => window.scrollTo({top:0, behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth'}); document.body.appendChild(t);
+  const tt = () => { t.hidden = scrollY < 250; }; addEventListener('scroll', tt, {passive:true}); tt();
+  document.querySelectorAll('#page h2[id], #page h3[id]').forEach(h => { if (h.closest('details,.toc') || h.querySelector('.hlink')) return;
+    const a = document.createElement('a'); a.className = 'hlink'; a.href = '#' + h.id; a.textContent = '#'; a.setAttribute('aria-label','Link to this section'); h.appendChild(a); });
 })();
 </script>
 </body>
