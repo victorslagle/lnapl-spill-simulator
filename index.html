@@ -96,7 +96,7 @@ figure:has(> .fsbtn) > h2,[data-livefs] > h2{padding-right:40px}
 <header style="display:flex;flex-wrap:wrap;gap:8px 20px;align-items:baseline;justify-content:space-between">
   <div>
     <h1>LNAPL Spill Simulator</h1>
-<p class="revdate"><em>Last revised 15 December 2026, v1.36</em></p>
+<p class="revdate"><em>Last revised 15 December 2026, v1.37</em></p>
     <p class="sub">Light nonaqueous phase liquid (LNAPL) infiltration and spreading in a 2D vertical cross-section, oil and water flowing with air at atmospheric pressure, solved in your browser. Shading = oil saturation. Defaults are the Bemidji, Minnesota case study.</p>
   </div>
 
@@ -151,6 +151,16 @@ label.tier.off{opacity:.55}
 .batch summary h2::before{content:'▸ ';color:var(--muted)}.batch[open] summary h2::before{content:'▾ '}
 .bdesc{font-size:14px;color:var(--muted);margin:6px 0 10px}.brow{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;font-size:14px;margin-bottom:10px}
 .btable{border-collapse:collapse;font-size:14px;width:100%}.btable th,.btable td{border-bottom:1px solid var(--line);padding:4px 8px;text-align:left}
+#runBarBottom{position:fixed;left:0;right:0;bottom:0;z-index:90;display:flex;align-items:center;gap:12px;padding:8px 16px;background:var(--panel);border-top:1px solid var(--line);font-size:14px;box-shadow:0 -2px 8px rgba(0,0,0,.08)}
+#runBarBottom[hidden],#runToast[hidden]{display:none}
+.rbspin{width:14px;height:14px;border:2px solid var(--line);border-top-color:#0072B2;border-radius:50%;animation:rbs 0.9s linear infinite}@keyframes rbs{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){.rbspin{animation:none;border-top-color:#0072B2}}
+.rbtrack{flex:1;max-width:320px;height:6px;background:var(--line);border-radius:3px;overflow:hidden}#rbFill{display:block;height:100%;width:0;background:#0072B2}
+.rbnote{color:var(--muted);font-size:13px;margin-left:auto}
+#runToast{position:fixed;left:50%;transform:translateX(-50%);bottom:56px;z-index:95;display:flex;gap:10px;align-items:flex-start;max-width:min(560px,92vw);padding:10px 14px;border-radius:6px;background:var(--bg);border:1px solid var(--line);box-shadow:0 4px 14px rgba(0,0,0,.18);font-size:14px}
+#runToast .tic{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:50%;color:#fff;font-weight:700;flex:none}
+#runToast.ok .tic{background:#009E73}#runToast.bad .tic{background:#D55E00}#runToast.bad{border-color:#D55E00}
+#runToast button{margin-left:6px;border:0;background:none;color:var(--muted);cursor:pointer;font-size:14px}
 .pguide{font-size:12.5px;color:var(--muted);margin:6px 0 2px;line-height:1.35}
 #infoPop a{display:block;margin-top:6px;font-size:13px}
 .tier input{margin-top:3px;width:17px;height:17px;flex:none}
@@ -462,7 +472,7 @@ button:disabled{opacity:.5;cursor:default}
 
 <details class="card batch" id="batchCard">
   <summary><h2 style="display:inline">Batch runs</h2></summary>
-  <p class="bdesc">Runs a list of cases one after another in this browser and saves one summary file (profiles, metrics, mass balance, final fields). The page stays usable while it runs.</p>
+  <p class="bdesc">Runs a list of cases one after another in this browser and saves one summary file (profiles, metrics, mass balance, final fields). Keep this page open while it runs. Switching browser tabs is fine, opening another page here stops it.</p>
   <div class="brow">
     <label>Case list <select id="batchList"></select></label>
     <label class="bfile">or load a list file (.json) <input type="file" id="batchFile" accept=".json,application/json"></label>
@@ -1226,17 +1236,40 @@ function onChange(){
 function start(){
   const {p,tiers} = readParams();
   runEst = estimate(p,tiers) || 0;
-  running = true; runStart = performance.now();
+  running = true; runStart = performance.now(); RunUI.start('Simulation running');
   $('runBtn').disabled = true; $('cancelBtn').disabled = false;
   $('prog').style.display='block'; $('prog').firstElementChild.style.width='0';
   $('status').className=''; $('status').textContent = `Running${runEst?` (about ${fmtT(runEst)})`:''}...`;
   worker.postMessage({cmd:'run', p, tiers, kField: tiers.includes(4)?KF:null, outT: $('animRun').checked ? animTimes(p, tiers) : null});
 }
 function cancel(){
-  newWorker(); running = false;
+  if (running) RunUI.stop(); newWorker(); running = false;
   $('runBtn').disabled = false; $('cancelBtn').disabled = true; $('prog').style.display='none';
   $('status').className=''; $('status').textContent = 'Run cancelled.';
 }
+// ---------- run status bar, completion and failure notices, warning before leaving during a run ----------
+const RunUI = (function(){
+  const bar = document.createElement('div'); bar.id = 'runBarBottom'; bar.setAttribute('role', 'status'); bar.setAttribute('aria-live', 'polite'); bar.hidden = true;
+  bar.innerHTML = '<span class="rbspin" aria-hidden="true"></span><span id="rbText"></span><span class="rbtrack"><span id="rbFill"></span></span><span class="rbnote">Leaving this page stops the run</span>';
+  const toast = document.createElement('div'); toast.id = 'runToast'; toast.setAttribute('role', 'alert'); toast.hidden = true;
+  document.body.append(bar, toast);
+  let active = 0, shownAt = 0, timer = null, label = '';
+  const leave = e => { if (active) { e.preventDefault(); e.returnValue = ''; } };
+  addEventListener('beforeunload', leave);
+  const notify = (ok, title, detail) => { clearTimeout(timer);
+    toast.className = ok ? 'ok' : 'bad';
+    toast.innerHTML = `<span class="tic" aria-hidden="true">${ok ? '✓' : '✕'}</span><span><strong>${esc(title)}</strong>${detail ? '<br>' + esc(detail) : ''}</span><button type="button" aria-label="Close">✕</button>`;
+    toast.hidden = false; toast.querySelector('button').onclick = () => { toast.hidden = true; };
+    if (ok) timer = setTimeout(() => { toast.hidden = true; }, 8000); };
+  return {
+    start(l){ active++; label = l; shownAt = performance.now(); $('rbText').textContent = l; $('rbFill').style.width = '0%';
+      setTimeout(() => { if (active) bar.hidden = false; }, 1500); },
+    progress(text, f){ if (!active) return; $('rbText').textContent = `${label}: ${text}`; if (f != null) $('rbFill').style.width = (100*f).toFixed(1) + '%'; },
+    end(ok, title, detail){ active = Math.max(0, active - 1); if (active) return; bar.hidden = true;
+      if (!ok || performance.now() - shownAt > 4000) notify(ok, title, detail); },
+    stop(){ active = Math.max(0, active - 1); if (!active) bar.hidden = true; }
+  };
+})();
 function onMsg(e){
   const m = e.data;
   if (m.type==='bench'){ msPerCellIter = m.v; setTimeout(markPresets, 0); onChange.quiet = true; const {p,tiers}=readParams(); const est=estimate(p,tiers); $('status').textContent = `Showing the Python reference run (base model defaults). A browser run of these settings takes about ${fmtT(est)}.`; return; }
@@ -1244,15 +1277,17 @@ function onMsg(e){
     $('prog').firstElementChild.style.width = (100*m.f).toFixed(1)+'%';
     const el = (performance.now()-runStart)/1000, left = m.f>0.02 ? el*(1-m.f)/m.f : null;
     $('status').textContent = `Running: ${(100*m.f).toFixed(0)}% of simulated time, ${m.n} steps${left!==null?`, about ${fmtT(left)} left`:''}.`;
+    RunUI.progress(`${(100*m.f).toFixed(0)}%${left!==null?`, about ${fmtT(left)} left`:''}`, m.f);
     return;
   }
   running = false; $('runBtn').disabled=false; $('cancelBtn').disabled=true; $('prog').style.display='none';
-  if (m.type==='err'){ $('status').className='warn'; $('status').textContent = 'Run stopped: '+m.msg+'. Try a smaller time step setting, a coarser grid or less extreme parameters.'; return; }
+  if (m.type==='err'){ $('status').className='warn'; $('status').textContent = 'Run stopped: '+m.msg+'. Try a smaller time step setting, a coarser grid or less extreme parameters.'; RunUI.end(false, 'Simulation failed', m.msg + '. Try a coarser grid, a shorter time or less extreme parameters.'); return; }
   const wall = (performance.now()-runStart)/1000;
   // learn the browser speed only from base model and residual oil and 4 runs (their cost model is reliable), so one water table fluctuation run cannot skew every later estimate
   if (runEst>2 && !m.r.tiers.includes(3)){ corr = Math.min(3, Math.max(0.33, corr * Math.pow(wall/runEst, 0.7))); try{ localStorage.setItem('lnapl_corr2', corr); }catch(err){} }
-  show(m.r, `Browser run${m.r.tiers.length?`, complexity ${m.r.tiers.join(', ')}`:', base model'}`);
+  show(m.r, `Browser run${m.r.tiers.length?`, processes ${m.r.tiers.join(', ')}`:', base model'}`);
   $('status').textContent = `Finished in ${fmtT(wall)}. ${m.r.stats.steps} time steps, ${m.r.stats.picard_iters} iterations.`;
+  RunUI.end(true, 'Simulation complete', `${fmtT(wall)}, ${m.r.stats.steps} time steps, oil mass error ${m.r.mass_balance.oil_error_frac.toExponential(1)}.`);
 }
 $('runBtn').onclick = start;
 $('cancelBtn').onclick = cancel;
@@ -1319,8 +1354,9 @@ const CALC = {
 // solver functions on the main thread too, so the test cases call the same code as the worker
 { const sc = document.createElement('script'); sc.textContent = $('solverSrc').textContent; document.head.appendChild(sc); }
 
-const APP_VERSION = 'v1.36, 2026-12-15';
+const APP_VERSION = 'v1.37, 2026-12-15';
 const REVISIONS = [
+  ['v1.37','2026-12-15','Added: status bar at the bottom of the page during runs, completion and failure notices, a warning before leaving the page during a run. Case study: 50 × 200 grid check and Fine grid heterogeneous run from a browser batch.', 'Run status bar and notices'],
   ['v1.36','2026-12-15','Added: batch runs (case lists run in the browser, one summary file), input check against published site values, six cored wells comparison. Changed: porosity and oil density sourced from published values. Fixed: heterogeneous permeability disabled when the domain lies outside the case study field.', 'Batch runs, input check, six wells'],
   ['v1.35','2026-12-15','Changed: grid and time guidance moved to i notes, base model listed with the processes, parameter columns balanced (Fluid properties with Spill, Domain with Water table). Fixed: Figures 6 and 7 on identical frame times (base model rerun at the fluctuation run frame times).', 'Balanced parameter columns, synced animations'],
   ['v1.34','2026-12-15','Added: full screen for the cross-section and profile plots. Changed: page titles, back to top on every page, memo outline, page descriptions removed.', 'Full screen plots, consistent titles'],
@@ -2214,7 +2250,7 @@ const BATCH_LISTS = {
     } catch(err) { $('status').className = 'warn'; $('status').textContent = 'Case list not read: ' + err.message; } };
   const runOne = (p, tiers, i) => new Promise(ok => { const t0 = performance.now();
     bw.onmessage = e => { const m = e.data;
-      if (m.type === 'prog') { $('bst' + i).textContent = `running ${(100*m.f).toFixed(0)}%`; return; }
+      if (m.type === 'prog') { $('bst' + i).textContent = `running ${(100*m.f).toFixed(0)}%`; RunUI.progress(`case ${i+1} of ${list.cases.length}, ${(100*m.f).toFixed(0)}%`, (i + m.f)/list.cases.length); return; }
       if (m.type === 'err') { ok({error: m.msg, wall_s: (performance.now()-t0)/1000}); return; }
       if (m.type === 'done') { const r = m.r, po = r.profile_obs, dz = r.grid.dz, last = r.snapshots[r.snapshots.length-1];
         let col = 0, pk = 0, pz = null; po.So.forEach((v, j) => { col += v*dz; if (v > pk) { pk = v; pz = po.z[j]; } });
@@ -2225,14 +2261,17 @@ const BATCH_LISTS = {
   $('batchStart').onclick = async () => {
     if (bw) bw.terminate(); bw = new Worker(workerURL); stop = false;
     out = {format: 'lnapl-batch-1', app: APP_VERSION, list: list.name, started: new Date().toISOString(), user_agent: navigator.userAgent, cases: []};
-    $('batchStart').disabled = true; $('batchStop').disabled = false; $('batchSave').disabled = true; draw();
+    $('batchStart').disabled = true; $('batchStop').disabled = false; $('batchSave').disabled = true; draw(); RunUI.start('Batch running');
     for (let i = 0; i < list.cases.length && !stop; i++) { const c = list.cases[i], p = caseP(c), tiers = (c.tiers || []).slice().sort();
       if (tiers.includes(4) && !(p.Lx <= KF.x_m[1] && p.z_bot >= KF.z_m[0] && p.z_top <= KF.z_m[1])) { out.cases.push({id: c.id, label: c.label, tiers, params: p, error: 'domain outside the case study permeability field'}); draw(); continue; }
       const r = await runOne(p, tiers, i); if (stop) break;
       out.cases.push(Object.assign({id: c.id, label: c.label, tiers, params: p}, r)); draw(); $('batchSave').disabled = false; }
-    out.finished = new Date().toISOString(); bw.terminate(); bw = null;
+    out.finished = new Date().toISOString(); if (bw) bw.terminate(); bw = null;
+    if (!stop) { const bad = out.cases.filter(c => c.error);
+      RunUI.end(!bad.length, bad.length ? `Batch finished with ${bad.length} failed case${bad.length > 1 ? 's' : ''}` : 'Batch complete',
+        bad.length ? bad.map(c => `${c.id}: ${c.error}`).join('. ') : `${out.cases.length} cases. Download the summary file.`); }
     $('batchStart').disabled = false; $('batchStop').disabled = true; $('batchSave').disabled = !out.cases.length; };
-  $('batchStop').onclick = () => { stop = true; if (bw) { bw.terminate(); bw = null; } $('batchStart').disabled = false; $('batchStop').disabled = true; $('batchSave').disabled = !(out && out.cases.length); draw(); };
+  $('batchStop').onclick = () => { if (!stop) RunUI.stop(); stop = true; if (bw) { bw.terminate(); bw = null; } $('batchStart').disabled = false; $('batchStop').disabled = true; $('batchSave').disabled = !(out && out.cases.length); draw(); };
   $('batchSave').onclick = () => { if (!out) return; const stamp = new Date().toISOString().slice(0,16).replace(/[:T]/g,'');
     saveFile(`lnapl_batch_${stamp}.json`, new Blob([JSON.stringify(out)], {type: 'application/json'})); };
   $('batchCard').addEventListener('toggle', draw); setTimeout(draw, 1500);

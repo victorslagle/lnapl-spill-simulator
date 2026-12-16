@@ -195,8 +195,10 @@ figcaption em{color:var(--ink)}
 <div class="scroll"><table class="stack"><thead><tr><th>Grid</th><th>dx (m)</th><th>dz (m)</th><th>Oil column (m)</th><th>Peak S<sub>o</sub></th><th>Lens length (m)</th><th>Browser time</th></tr></thead><tbody>
 <tr><td>50 × 50 (Standard)</td><td>2</td><td>0.2</td><td>0.664</td><td>0.705</td><td>52</td><td>14 s</td></tr>
 <tr><td>100 × 50</td><td>1</td><td>0.2</td><td>0.673 (+1%)</td><td>0.711 (+1%)</td><td>50 (−4%)</td><td>29 s</td></tr>
-<tr><td>50 × 100</td><td>2</td><td>0.1</td><td>0.641 (−3.5%)</td><td>0.772 (+9.5%)</td><td>54 (+4%)</td><td>46 s</td></tr>
+<tr><td>50 × 100 (Fine)</td><td>2</td><td>0.1</td><td>0.641 (−3.5%)</td><td>0.772 (+9.5%)</td><td>54 (+4%)</td><td>27 s</td></tr>
+<tr><td>50 × 200</td><td>2</td><td>0.05</td><td>0.639 (−3.8%)</td><td>0.765 (+8.5%)</td><td></td><td>79 s</td></tr>
 </tbody></table></div>
+<p>From 50 × 100 to 50 × 200 the oil column changes by 0.3% and peak oil saturation by 0.9%, so results reported on the Fine grid are converged in the vertical. The Fine grid run in a browser gives 0.641 m, the same as the reference run. Heterogeneous permeability on the Fine grid gives 0.647 m at borehole 015 (peak 0.765 at 423.55 m), within 1% of the base model. Oil mass error is 2 × 10<sup>−5</sup> or less in all three runs. Browser times are from one desktop browser.</p>
 
 <h2 id="verification">Verification and validation</h2>
 <p><strong>Verification</strong> asks whether the code solves [2.2.5] to [2.3.6] correctly. <strong>Validation</strong> asks whether those equations describe the site.</p>
