@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>LNAPL Spill Simulator: documentation</title>
+<title>LNAPL Spill Simulator: Documentation</title>
 <meta name="claude:search" content="Technical documentation for a two-dimensional oil-water groundwater model of a crude oil spill: purpose, data sources and digitization, governing equations, material relations, numerical method, mechanisms, parameters with source labels, sensitivity analysis, verification checks and limitations. Serif engineering report styling with equations and source figures.">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
 <script>try{var t=localStorage.getItem('lnapl_theme');if(t==='light'||t==='dark')document.documentElement.setAttribute('data-theme',t);}catch(e){}</script>
@@ -47,9 +47,9 @@ figcaption em{color:var(--ink)}
 </head>
 <body>
 <main>
-<div style="display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:8px"><h1>LNAPL Spill Simulator: how it works</h1></div>
+<h1>LNAPL Spill Simulator: Documentation</h1>
 <div class="ainote" role="note"><strong>AI-assisted code, validation in progress.</strong> This simulator and its documentation were written with AI assistance (Claude, Anthropic) and reviewed by the author, Victor Slagle. The verification checks pass, but the model has not been independently validated. Check results against independent calculations or field data before relying on them. <a href="results.html#verification">Verification status</a>.</div>
-<p class="sub">Theory, numerical method and code structure of the simulator. Case study results are on the Case study tab, the technical memorandum on the Memo tab.</p>
+<p class="sub">Theory, numerical method and code structure of the simulator.</p>
 <div class="callout"><strong>Summary.</strong> The LNAPL Spill Simulator solves water and oil flow in a 2D vertical cross-section with air held at atmospheric pressure, using three-phase capillary scaling. It is checked against a case study, the 1979 Bemidji, Minnesota crude oil spill, whose hydraulic properties come from digitizing the USGS posters. With uniform properties and no hysteresis it closely reproduces the published uniform-property simulation at borehole 015. Optional mechanisms add residual oil, entrapment, a fluctuating water table and the measured permeability field, to test which of them explain the oil the uniform model leaves out.</div>
 <nav class="scroll" aria-label="Sections"><a href="#purpose">Purpose</a><a href="#equations">Equations</a><a href="#course">Notation</a><a href="#numerics">Numerics</a><a href="#code">Numerical solution</a><a href="#algorithm">Algorithm</a><a href="#tiers">Added processes</a><a href="#limitations">Limitations</a><a href="#reference">Function reference</a><a href="#files">Files</a><a href="#references">References</a></nav>
 

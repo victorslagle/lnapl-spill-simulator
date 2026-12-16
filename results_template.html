@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>LNAPL Spill Simulator: Bemidji case study</title>
+<title>LNAPL Spill Simulator: Bemidji Case Study</title>
 <meta name="claude:search" content="Results of a two-dimensional oil-water model of the 1979 Bemidji crude oil spill: borehole 015 comparison with USGS data, animations of the spill, added physical processes, sensitivity analysis, grid resolution and verification.">
 <script>try{var t=localStorage.getItem('lnapl_theme');if(t==='light'||t==='dark')document.documentElement.setAttribute('data-theme',t);}catch(e){}</script>
 <style>
@@ -55,7 +55,7 @@ figcaption em{color:var(--ink)}
 </head>
 <body>
 <main>
-<div style="display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:8px"><h1>LNAPL Spill Simulator: Bemidji case study</h1></div>
+<h1>LNAPL Spill Simulator: Bemidji Case Study</h1>
 <div class="ainote" role="note"><strong>AI-assisted code, validation in progress.</strong> This simulator and its documentation were written with AI assistance (Claude, Anthropic) and reviewed by the author, Victor Slagle. The verification checks pass, but the model has not been independently validated. Check results against independent calculations or field data before relying on them. <a href="results.html#verification">Verification status</a>.</div>
 <p class="sub">Uncalibrated defaults, 10 years after the August 1979 spill. Field data: USGS posters by Herkelrath, Essaid and Dillard (Panels 1 to 4).</p>
 <div class="callout"><strong>Summary.</strong> The base model, capillary-gravity flow with uniform properties, places the oil lens at the observed elevation with 70% of the observed oil column at borehole 015 (0.64 m against 0.92 m at 0.1 m cells), close to the USGS uniform-property simulation (0.61 m). It holds too little oil above the water table (mean S<sub>o</sub> 0.04 against 0.12), because in uniform sand that oil keeps draining. A fluctuating water table with oil entrapment raises the column to 0.84 m and lowers the peak but does not restore the unsaturated-zone oil, which requires residual oil formed on drainage or capillary barriers at fine-grained layers. Permeability, oil viscosity, spill volume and the retention curve shape control the result.</div>
@@ -63,7 +63,7 @@ figcaption em{color:var(--ink)}
 
 
 <h2 id="assumptions">Assumptions</h2>
-<p>Every result on this page rests on these assumptions. Bracketed numbers refer to equations in the <a href="docs.html#equations">documentation</a>.</p>
+<p>Bracketed numbers refer to equations in the <a href="docs.html#equations">documentation</a>.</p>
 <div class="assume">
 <h3>Domain</h3>
 <ul>
@@ -178,7 +178,7 @@ figcaption em{color:var(--ink)}
 </tbody></table></div>
 
 <h2 id="verification">Verification and validation</h2>
-<p><strong>Verification</strong> asks whether the code solves [2.2.5] to [2.3.6] correctly. <strong>Validation</strong> asks whether those equations describe the site. The hand calculations below check the code using only the stated assumptions. The validation section compares the model with the field data, and the last table lists the automated checks that run with every page load.</p>
+<p><strong>Verification</strong> asks whether the code solves [2.2.5] to [2.3.6] correctly. <strong>Validation</strong> asks whether those equations describe the site.</p>
 <h3>Hand calculations from first principles</h3>
 <p>Each check names the assumption it rests on, works the number by hand with units, and compares it with the model. Model values are from the 10-year run at 50 × 50 cells, the grid used to build them. Docs Section 3.1 repeats H4 at 50 × 100 cells.</p>
 <p><strong>H1. Hydrostatic start</strong> (no flow, water table on the regional gradient, [2.3.5], [2.3.6]). At the bottom-left cell center, x = 1 m and z = 420.1 m:</p>

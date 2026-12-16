@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Bemidji LNAPL model</title>
+<title>LNAPL Spill Simulator</title>
 <meta name="claude:search" content="Interactive two-dimensional groundwater model of a crude oil spill moving through the unsaturated zone and spreading at the water table. Adjust soil, fluid, spill and water table parameters, run the simulation in the browser, and compare the simulated oil saturation cross-section and borehole profile with published field observations. Engineering course project tool with serif styling and a tan control panel.">
 <script>try{var t=localStorage.getItem('lnapl_theme');if(t==='light'||t==='dark')document.documentElement.setAttribute('data-theme',t);}catch(e){}</script>
 <style>
@@ -70,7 +70,10 @@ ol.refs li:target{background:rgba(0,114,178,.12);border-radius:3px}
  .docgrid{display:grid;grid-template-columns:240px minmax(0,1040px);gap:36px;align-items:start}
  .toc{position:sticky;top:60px;max-height:calc(100vh - 76px);overflow:auto;margin-top:0}}
 /* full screen figures */
-figure{position:relative}
+figure,[data-livefs]{position:relative}
+figure:has(> .fsbtn) > h2,[data-livefs] > h2{padding-right:40px}
+[data-livefs]:fullscreen,[data-livefs].fsfake{background:var(--bg,#FAF9F6);overflow:auto;padding:24px 28px;margin:0}
+[data-livefs].fsfake{position:fixed;inset:0;z-index:150}
 .fsbtn{position:absolute;top:6px;right:6px;z-index:3;width:30px;height:30px;padding:0;border:1px solid var(--line,#D8D5C9);border-radius:5px;background:var(--bg,#FAF9F6);color:var(--ink,#2C2C2A);opacity:.75;cursor:zoom-in;display:flex;align-items:center;justify-content:center}
 .fsbtn:hover,.fsbtn:focus-visible{opacity:1}.fsbtn svg{width:16px;height:16px}
 #fsView{position:fixed;inset:0;z-index:200;background:rgba(20,20,18,.92);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:44px 20px 16px}
@@ -93,7 +96,7 @@ figure{position:relative}
 <header style="display:flex;flex-wrap:wrap;gap:8px 20px;align-items:baseline;justify-content:space-between">
   <div>
     <h1>LNAPL Spill Simulator</h1>
-<p class="revdate"><em>Last revised 15 December 2026, v1.33</em></p>
+<p class="revdate"><em>Last revised 15 December 2026, v1.34</em></p>
     <p class="sub">Light nonaqueous phase liquid (LNAPL) infiltration and spreading in a 2D vertical cross-section, oil and water flowing with air at atmospheric pressure, solved in your browser. Shading = oil saturation. Defaults are the Bemidji, Minnesota case study.</p>
   </div>
 
@@ -482,7 +485,7 @@ svg text{font-family:'Times New Roman',Georgia,serif;fill:var(--ink)}
 .axis text{font-size:12px;fill:var(--ink)}
 </style>
 <section class="pair">
-  <div class="card">
+  <div class="card" data-livefs>
     <h2>Simulated cross-section <span class="exp"><details class="menu"><summary>Download ▾</summary><div class="mlist"><button type="button" data-fig="xsec" data-fmt="png">Image, PNG</button><button type="button" data-fig="xsec" data-fmt="jpg">Image, JPEG</button><button type="button" data-fig="xsec" data-fmt="svg">Vector, SVG</button><button type="button" data-field="csv">Field data, CSV</button><button type="button" data-field="tsv">Field data, TSV</button><button type="button" data-field="json">Field data, JSON</button></div></details></span></h2>
     <div class="snapbar" id="animbar"><span class="muted" style="font-size:13.5px">Precomputed animations (case study, uncalibrated):</span> <button data-a="c23" title="Oil entrapment and water table fluctuation on, 50 by 50 grid, about 80 frames">Entrapment + fluctuating water table</button> <button data-a="core_fine" title="Base model, 50 by 100 grid (0.1 m cells), about 65 frames">Base model, fine vertical grid</button></div>
     <div class="snapbar" id="fieldbar"></div>
@@ -501,7 +504,7 @@ svg text{font-family:'Times New Roman',Georgia,serif;fill:var(--ink)}
 </section>
 
 <section class="pair">
-  <div class="card">
+  <div class="card" data-livefs>
     <h2>Simulated oil saturation profile <span class="exp"><details class="menu"><summary>Download ▾</summary><div class="mlist"><button type="button" data-fig="prof" data-fmt="png">Image, PNG</button><button type="button" data-fig="prof" data-fmt="jpg">Image, JPEG</button><button type="button" data-fig="prof" data-fmt="svg">Vector, SVG</button><button type="button" data-prof="csv">Profiles, CSV</button><button type="button" data-prof="tsv">Profiles, TSV</button><button type="button" data-prof="json">Profiles, JSON</button><button type="button" data-met="csv">Table, CSV</button><button type="button" data-met="tsv">Table, TSV</button></div></details></span></h2>
     <div style="display:flex;flex-wrap:wrap;gap:12px 18px;align-items:flex-start">
     <svg id="prof" width="420" height="380" role="img" aria-label="Oil saturation profile at borehole 015" style="flex:none"></svg>
@@ -1082,7 +1085,7 @@ const grpHTML = gname => { const qs = P.filter(q=>q.g===gname);
   return `<div class="grp"><h3>${gname}</h3>${gname==='Time and grid'?PRESETS_HTML:''}${qs.map(q=>inp(q, ui(q,DEF[q.id]))).join('')}</div>`; };
 // one row of columns: soil, fluids, the three short groups stacked, time and grid, added processes
 const COLS = [['Soil properties'], ['Fluid properties', 'Water table'], ['Domain', 'Spill'], ['Time and grid']];
-ctl.innerHTML = COLS.map(c=>`<div class="pcol">${c.map(grpHTML).join('')}</div>`).join('') + `<div class="pcol"><div class="grp"><h3>Added physical processes</h3><p class="pguide" style="margin:0 0 6px"><strong>0 ${BASE_NAME}</strong> (base, always on): water and oil move by Darcy flow driven by gravity and capillary pressure, with uniform soil, no hysteresis and a steady water table. No oil dissolves, so there is no dissolved-phase transport or molecular diffusion. Each switch below adds one process.</p>${TIERS.map(T=>`<label class="tier"><input type="checkbox" id="tier${T.t}"><span>${T.t} ${T.l}${ib(T.info,'docs.html#tiers')}<br><small>${T.d}</small></span></label>${T.p?inp(T.p,DEF[T.p.id]):''}${T.p2?inp(T.p2,DEF[T.p2.id]):''}`).join('')}</div></div>`;
+ctl.innerHTML = COLS.map(c=>`<div class="pcol">${c.map(grpHTML).join('')}</div>`).join('') + `<div class="pcol"><div class="grp"><h3>Added physical processes</h3><p class="pguide" style="margin:0 0 6px"><strong>0 ${BASE_NAME}</strong> (base, always on): water and oil move by Darcy flow driven by gravity and capillary pressure, with uniform soil, no hysteresis and a steady water table. No oil dissolves, so there is no dissolved-phase transport or molecular diffusion.</p>${TIERS.map(T=>`<label class="tier"><input type="checkbox" id="tier${T.t}"><span>${T.t} ${T.l}${ib(T.info,'docs.html#tiers')}<br><small>${T.d}</small></span></label>${T.p?inp(T.p,DEF[T.p.id]):''}${T.p2?inp(T.p2,DEF[T.p2.id]):''}`).join('')}</div></div>`;
 function ui(q,v){ const x = q.b?q.b(v):v; return +x.toPrecision(6); }
 const allQ = [...P, ...TIERS.flatMap(T=>[T.p,T.p2].filter(Boolean))];
 
@@ -1290,8 +1293,9 @@ const CALC = {
 // solver functions on the main thread too, so the test cases call the same code as the worker
 { const sc = document.createElement('script'); sc.textContent = $('solverSrc').textContent; document.head.appendChild(sc); }
 
-const APP_VERSION = 'v1.33, 2026-12-15';
+const APP_VERSION = 'v1.34, 2026-12-15';
 const REVISIONS = [
+  ['v1.34','2026-12-15','Added: full screen for the cross-section and profile plots. Changed: page titles, back to top on every page, memo outline, page descriptions removed.', 'Full screen plots, consistent titles'],
   ['v1.33','2026-12-15','Added: contents column at the left edge of the Documentation, Case study, Memo and Improvements pages, highlighting the section in view. Full screen button on every figure (Escape closes). Back to top button, link icons on section headings, skip to content link, site icon and link preview text. Documentation 4.4 explains Picard iteration [4.4.1] to [4.4.3]. Changed: Water table group under Fluid properties. Memo tab reduced to the outline of its sections.', 'Contents column, full screen figures, Picard explanation'],
   ['v1.32','2026-12-15','Added: Memo tab with the technical memorandum, a View menu (accessibility icon) with page zoom that scales text and figures together and the color scheme, and a last revised date under each page title. Changed: intro order is What the model does, Background, How to use it, with smaller photo and maps. Documentation has a vertical contents list, flowchart colors restored, and limitations that apply to any site. Case study: Figures 6 to 8 in one row at the same vertical scale, a section on why the model departs from the observations, and rewritten conclusions. Fixed: long profile legend labels wrap instead of being cut off.', 'Memo tab, View menu with zoom, case study discussion'],
   ['v1.31','2026-12-15','Changed: parameter groups renamed Soil properties and Fluid properties and laid out in one row (Domain, Spill and Water table stacked in one column). Info icons: a click always shows and pins that note. Ranges above 1000 shown as whole numbers.'],
@@ -1936,9 +1940,12 @@ function drawX(){
   const m = {l:46,r:84,t:16,b:anim?84:38};
   const g = cur.grid, s = cur.snapshots[snapIdx], Lx = g.nx*g.dx, z0 = g.zc[0]-g.dz/2, z1 = g.zc[g.nz-1]+g.dz/2, zTop = CASE ? Math.max(434, z1) : z1 + Math.max(0.6, 0.08*(z1-z0));
   // same meters per pixel as the Panel 1 image beside it: 617 px per 85 m across, 570 px per 14 m up (vertical exaggeration 5.6)
-  const clip = $('clip1'), sc = CASE && !hidden.fig1 && clip && clip.clientWidth ? clip.clientWidth/760 : 0.7;   // column width, not the image (alignPanels resizes the image)
+  const clip = $('clip1'); let sc = CASE && !hidden.fig1 && clip && clip.clientWidth ? clip.clientWidth/760 : 0.7;   // column width, not the image (alignPanels resizes the image)
+  const fsx = $('xsec').closest('[data-livefs]');   // full screen: fill the screen, same vertical exaggeration
+  if (fsx && (document.fullscreenElement === fsx || fsx.classList.contains('fsfake'))) sc = Math.min((fsx.clientWidth - 70 - m.l - m.r)*85/(617*Lx), (innerHeight - 300)*14/(570*(zTop - z0)));
   let pxx = sc*617/85, pxz = sc*570/14;
-  const Wmax = $('xsec').clientWidth; if (Wmax < 200) return;
+  const isFs = fsx && (document.fullscreenElement === fsx || fsx.classList.contains('fsfake'));
+  const Wmax = isFs ? fsx.clientWidth - 60 : (el => { const c = getComputedStyle(el); return el.clientWidth - parseFloat(c.paddingLeft) - parseFloat(c.paddingRight); })($('xsec').parentElement); if (Wmax < 200) return;
   if (m.l + m.r + Lx*pxx > Wmax){ const f = (Wmax-m.l-m.r)/(Lx*pxx); pxx *= f; pxz *= f; }
   if ((zTop-z0)*pxz > 620) pxz = 620/(zTop-z0);                       // deep sections: cap the plot height
   const W = m.l + m.r + Lx*pxx, H = Math.round(m.t + m.b + (zTop-z0)*pxz);
@@ -2033,7 +2040,9 @@ function obsStats(arr){ // arr [[z,S]...] fine spacing, z descending
 function drawP(){
   const svg = d3.select('#prof'); svg.selectAll('*').remove();
   // same scale as one Panel 4 column: 153 px per unit saturation, 405 px per 10 m, in a 754 px wide image. Legend sits to the right
-  const clip = $('clip2'), sc = CASE && !hidden.fig2 && clip && clip.clientWidth ? clip.clientWidth/754 : 0.8;
+  const clip = $('clip2'); let sc = CASE && !hidden.fig2 && clip && clip.clientWidth ? clip.clientWidth/754 : 0.8;
+  const fsp = $('prof').closest('[data-livefs]');
+  if (fsp && (document.fullscreenElement === fsp || fsp.classList.contains('fsfake'))) sc = Math.max(sc, (innerHeight - 260)/405);
   const m = {l:50,r:200,t:12,b:40};
   const W = m.l + 153*sc + m.r, H = Math.round(m.t + m.b + 405*sc);
   svg.attr('height', H).attr('width', W);
@@ -2282,9 +2291,23 @@ show(REF, 'Python reference, base model');
     const cap = fig.querySelector('figcaption'); v.querySelector('.fscap').textContent = cap ? cap.innerText.split(String.fromCharCode(10))[0] : '';
     back = btn; v.hidden = false; document.body.style.overflow = 'hidden'; v.querySelector('.fsclose').focus(); };
   const add = () => document.querySelectorAll('figure').forEach(fig => {
-    if (fig.querySelector(':scope > .fsbtn') || !fig.querySelector('img, svg')) return;
+    if (fig.querySelector(':scope > .fsbtn') || fig.closest('[data-livefs]') || !fig.querySelector('img, svg')) return;
     const b = document.createElement('button'); b.type = 'button'; b.className = 'fsbtn'; b.title = 'View full screen'; b.setAttribute('aria-label','View figure full screen'); b.innerHTML = ICON;
     b.onclick = e => { e.stopPropagation(); open(fig, b); }; fig.prepend(b); });
+  // live plots: the whole card goes full screen and keeps working (animation, hover, downloads)
+  document.querySelectorAll('[data-livefs]').forEach(card => {
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'fsbtn'; b.title = 'View full screen'; b.setAttribute('aria-label','View plot full screen'); b.innerHTML = ICON;
+    const redraw = () => setTimeout(() => { if (typeof window.__redraw === 'function') window.__redraw(); }, 60);
+    const exit = () => { card.classList.remove('fsfake'); document.body.style.overflow = ''; b.title = 'View full screen'; redraw(); };
+    b.onclick = e => { e.stopPropagation();
+      if (document.fullscreenElement === card) { document.exitFullscreen(); return; }
+      if (card.classList.contains('fsfake')) { exit(); return; }
+      if (card.requestFullscreen) card.requestFullscreen().then(redraw).catch(() => { card.classList.add('fsfake'); document.body.style.overflow = 'hidden'; redraw(); });
+      else { card.classList.add('fsfake'); document.body.style.overflow = 'hidden'; redraw(); }
+      b.title = 'Exit full screen'; };
+    document.addEventListener('fullscreenchange', () => { if (!document.fullscreenElement) { b.title = 'View full screen'; redraw(); } });
+    document.addEventListener('keydown', e => { if (e.key === 'Escape' && card.classList.contains('fsfake')) exit(); });
+    card.prepend(b); });
   add(); new MutationObserver(add).observe(document.getElementById('page'), {childList:true, subtree:true});
 })();
 // contents: highlight the section in view. Back to top button. Link icons on headings
@@ -2300,7 +2323,7 @@ show(REF, 'Python reference, base model');
   if (window.matchMedia('(max-width:1099px)').matches) document.querySelectorAll('.toc details').forEach(d => d.open = false);
   const t = document.createElement('button'); t.id = 'toTop'; t.type = 'button'; t.hidden = true; t.title = 'Back to top'; t.setAttribute('aria-label','Back to top'); t.textContent = '↑';
   t.onclick = () => window.scrollTo({top:0, behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth'}); document.body.appendChild(t);
-  addEventListener('scroll', () => { t.hidden = scrollY < 600; }, {passive:true});
+  const tt = () => { t.hidden = scrollY < 250; }; addEventListener('scroll', tt, {passive:true}); tt();
   document.querySelectorAll('#page h2[id], #page h3[id]').forEach(h => { if (h.closest('details,.toc') || h.querySelector('.hlink')) return;
     const a = document.createElement('a'); a.className = 'hlink'; a.href = '#' + h.id; a.textContent = '#'; a.setAttribute('aria-label','Link to this section'); h.appendChild(a); });
 })();

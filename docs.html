@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>LNAPL Spill Simulator: documentation</title>
+<title>LNAPL Spill Simulator: Documentation</title>
 <meta name="claude:search" content="Technical documentation for a two-dimensional oil-water groundwater model of a crude oil spill: purpose, data sources and digitization, governing equations, material relations, numerical method, mechanisms, parameters with source labels, sensitivity analysis, verification checks and limitations. Serif engineering report styling with equations and source figures.">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
 <script>try{var t=localStorage.getItem('lnapl_theme');if(t==='light'||t==='dark')document.documentElement.setAttribute('data-theme',t);}catch(e){}</script>
@@ -80,7 +80,10 @@ ol.refs li:target{background:rgba(0,114,178,.12);border-radius:3px}
  .docgrid{display:grid;grid-template-columns:240px minmax(0,1040px);gap:36px;align-items:start}
  .toc{position:sticky;top:60px;max-height:calc(100vh - 76px);overflow:auto;margin-top:0}}
 /* full screen figures */
-figure{position:relative}
+figure,[data-livefs]{position:relative}
+figure:has(> .fsbtn) > h2,[data-livefs] > h2{padding-right:40px}
+[data-livefs]:fullscreen,[data-livefs].fsfake{background:var(--bg,#FAF9F6);overflow:auto;padding:24px 28px;margin:0}
+[data-livefs].fsfake{position:fixed;inset:0;z-index:150}
 .fsbtn{position:absolute;top:6px;right:6px;z-index:3;width:30px;height:30px;padding:0;border:1px solid var(--line,#D8D5C9);border-radius:5px;background:var(--bg,#FAF9F6);color:var(--ink,#2C2C2A);opacity:.75;cursor:zoom-in;display:flex;align-items:center;justify-content:center}
 .fsbtn:hover,.fsbtn:focus-visible{opacity:1}.fsbtn svg{width:16px;height:16px}
 #fsView{position:fixed;inset:0;z-index:200;background:rgba(20,20,18,.92);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:44px 20px 16px}
@@ -102,10 +105,10 @@ figure{position:relative}
 <a class="skip" href="#page">Skip to content</a><nav class="tabbar" aria-label="Pages"><span class="brand">LNAPL Spill Simulator</span><a class="tab" href="index.html">Simulator</a><a class="tab on" href="docs.html" aria-current="page">Documentation</a><a class="tab" href="results.html">Case study</a><a class="tab" href="memo.html">Memo</a><a class="tab" href="improvements.html">Improvements</a><span class="tctl"><button type="button" id="a11yBtn" aria-haspopup="true" aria-expanded="false" aria-controls="a11yMenu" title="Accessibility: zoom and color scheme"><svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><circle cx="12" cy="12" r="11" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="12" cy="6.2" r="1.8"/><path d="M6.2 9.1c-.5-.1-.8.4-.7.8.1.4.4.6.7.7l3.6.9v2.9l-1.5 4.9c-.1.5.2 1 .7 1.1.4.1.9-.2 1-.6L11.5 15h1l1.5 4.8c.1.4.6.7 1 .6.5-.1.8-.6.7-1.1l-1.5-4.9v-2.9l3.6-.9c.3-.1.6-.3.7-.7.1-.4-.2-.9-.7-.8-1.8.4-3.7.7-5.8.7s-4-.3-5.8-.7z"/></svg><span>View</span></button><div id="a11yMenu" role="group" aria-label="Accessibility" hidden><p class="alab">Zoom</p><div class="arow"><button type="button" id="zoomOut" aria-label="Zoom out">−</button><span id="zoomVal" aria-live="polite">100%</span><button type="button" id="zoomIn" aria-label="Zoom in">+</button><button type="button" id="zoomReset">Reset</button></div><p class="alab">Color scheme</p><div class="arow seg"><button type="button" data-theme="auto">Auto</button><button type="button" data-theme="light">Light</button><button type="button" data-theme="dark">Dark</button></div></div></span></nav>
 <div id="page">
 <main><div class="docgrid"><aside class="toc" aria-label="Contents"><details open><summary class="toch">Contents</summary><ul><li><a href="#purpose">1 Purpose and scope</a></li><li><a href="#equations">2 Governing equations</a><ul><li><a href="#2-1-multiphase-flow-equations">2.1 Multiphase flow equations</a></li><li><a href="#2-2-reduction-to-the-model-equations">2.2 Reduction to the model equations</a></li><li><a href="#2-3-boundary-and-initial-conditions">2.3 Boundary and initial conditions</a></li><li><a href="#2-4-capillary-relations-with-passive-air">2.4 Capillary relations with passive air</a></li><li><a href="#2-5-relative-permeability">2.5 Relative permeability</a></li><li><a href="#course">2.6 Notation</a></li></ul></li><li><a href="#numerics">3 Numerical method</a><ul><li><a href="#3-1-grid-and-resolution">3.1 Grid and resolution</a></li><li><a href="#3-2-coupled-solve">3.2 Coupled solve</a></li><li><a href="#3-3-time-stepping-and-robustness">3.3 Time stepping and robustness</a></li><li><a href="#3-4-linear-solver-speed-and-cache">3.4 Linear solver, speed and cache</a></li></ul></li><li><a href="#code">4 Numerical solution</a><ul><li><a href="#algorithm">4.0 Algorithm</a></li><li><a href="#4-1-equation-being-solved">4.1 Equation being solved</a></li><li><a href="#4-2-space-five-point-stencil-as-a-cell-balance">4.2 Space: five-point stencil as a cell balance</a></li><li><a href="#4-3-time-implicit-stepping">4.3 Time: implicit stepping</a></li><li><a href="#4-4-nonlinearity-picard-iteration">4.4 Nonlinearity: Picard iteration</a></li><li><a href="#4-5-components-math-function-and-step">4.5 Components: math, function and step</a></li><li><a href="#4-6-function-map">4.6 Function map</a></li><li><a href="#4-7-shortcuts-that-save-run-time">4.7 Shortcuts that save run time</a></li><li><a href="#4-8-animations">4.8 Animations</a></li></ul></li><li><a href="#tiers">5 Added physical processes</a><ul><li><a href="#5-1-processes-and-their-equations">5.1 Processes and their equations</a></li></ul></li><li><a href="#limitations">6 Limitations</a></li><li><a href="#reference">7 Function reference</a></li><li><a href="#files">8 Files</a></li><li><a href="#references">9 References</a></li></ul></details></aside><div class="doccontent">
-<div style="display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:8px"><h1>LNAPL Spill Simulator: how it works</h1>
-<p class="revdate"><em>Last revised 15 December 2026, v1.33</em></p></div>
+<h1>LNAPL Spill Simulator: Documentation</h1>
+<p class="revdate"><em>Last revised 15 December 2026, v1.34</em></p>
 <div class="ainote" role="note"><strong>AI-assisted code, validation in progress.</strong> This simulator and its documentation were written with AI assistance (Claude, Anthropic) and reviewed by the author, Victor Slagle. The verification checks pass, but the model has not been independently validated. Check results against independent calculations or field data before relying on them. <a href="results.html#verification">Verification status</a>.</div>
-<p class="sub">Theory, numerical method and code structure of the simulator. Case study results are on the Case study tab, the technical memorandum on the Memo tab.</p>
+<p class="sub">Theory, numerical method and code structure of the simulator.</p>
 <div class="callout"><strong>Summary.</strong> The LNAPL Spill Simulator solves water and oil flow in a 2D vertical cross-section with air held at atmospheric pressure, using three-phase capillary scaling. It is checked against a case study, the 1979 Bemidji, Minnesota crude oil spill, whose hydraulic properties come from digitizing the USGS posters<sup class="cite"><a href="#ref-4" data-ref="[4] Herkelrath, W.N., Essaid, H.I., and Dillard, L.A. (1998). Estimating Multiphase Hydraulic Properties at a Crude-Oil Spill Site. USGS poster, Panels 1 to 4, web version." aria-label="Reference 4: Herkelrath, W.N., Essaid, H.I., and Dillard, L.A. (1998). Estimating Multiphase Hydraulic Properties at a Crude-Oil Spill Site. USGS poster, Panels 1 to 4, web version.">4</a></sup>. With uniform properties and no hysteresis it closely reproduces the published uniform-property simulation at borehole 015. Optional mechanisms add residual oil, entrapment, a fluctuating water table and the measured permeability field, to test which of them explain the oil the uniform model leaves out.</div>
 
 
@@ -709,9 +712,23 @@ ren();
     const cap = fig.querySelector('figcaption'); v.querySelector('.fscap').textContent = cap ? cap.innerText.split(String.fromCharCode(10))[0] : '';
     back = btn; v.hidden = false; document.body.style.overflow = 'hidden'; v.querySelector('.fsclose').focus(); };
   const add = () => document.querySelectorAll('figure').forEach(fig => {
-    if (fig.querySelector(':scope > .fsbtn') || !fig.querySelector('img, svg')) return;
+    if (fig.querySelector(':scope > .fsbtn') || fig.closest('[data-livefs]') || !fig.querySelector('img, svg')) return;
     const b = document.createElement('button'); b.type = 'button'; b.className = 'fsbtn'; b.title = 'View full screen'; b.setAttribute('aria-label','View figure full screen'); b.innerHTML = ICON;
     b.onclick = e => { e.stopPropagation(); open(fig, b); }; fig.prepend(b); });
+  // live plots: the whole card goes full screen and keeps working (animation, hover, downloads)
+  document.querySelectorAll('[data-livefs]').forEach(card => {
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'fsbtn'; b.title = 'View full screen'; b.setAttribute('aria-label','View plot full screen'); b.innerHTML = ICON;
+    const redraw = () => setTimeout(() => { if (typeof window.__redraw === 'function') window.__redraw(); }, 60);
+    const exit = () => { card.classList.remove('fsfake'); document.body.style.overflow = ''; b.title = 'View full screen'; redraw(); };
+    b.onclick = e => { e.stopPropagation();
+      if (document.fullscreenElement === card) { document.exitFullscreen(); return; }
+      if (card.classList.contains('fsfake')) { exit(); return; }
+      if (card.requestFullscreen) card.requestFullscreen().then(redraw).catch(() => { card.classList.add('fsfake'); document.body.style.overflow = 'hidden'; redraw(); });
+      else { card.classList.add('fsfake'); document.body.style.overflow = 'hidden'; redraw(); }
+      b.title = 'Exit full screen'; };
+    document.addEventListener('fullscreenchange', () => { if (!document.fullscreenElement) { b.title = 'View full screen'; redraw(); } });
+    document.addEventListener('keydown', e => { if (e.key === 'Escape' && card.classList.contains('fsfake')) exit(); });
+    card.prepend(b); });
   add(); new MutationObserver(add).observe(document.getElementById('page'), {childList:true, subtree:true});
 })();
 // contents: highlight the section in view. Back to top button. Link icons on headings
@@ -727,7 +744,7 @@ ren();
   if (window.matchMedia('(max-width:1099px)').matches) document.querySelectorAll('.toc details').forEach(d => d.open = false);
   const t = document.createElement('button'); t.id = 'toTop'; t.type = 'button'; t.hidden = true; t.title = 'Back to top'; t.setAttribute('aria-label','Back to top'); t.textContent = '↑';
   t.onclick = () => window.scrollTo({top:0, behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth'}); document.body.appendChild(t);
-  addEventListener('scroll', () => { t.hidden = scrollY < 600; }, {passive:true});
+  const tt = () => { t.hidden = scrollY < 250; }; addEventListener('scroll', tt, {passive:true}); tt();
   document.querySelectorAll('#page h2[id], #page h3[id]').forEach(h => { if (h.closest('details,.toc') || h.querySelector('.hlink')) return;
     const a = document.createElement('a'); a.className = 'hlink'; a.href = '#' + h.id; a.textContent = '#'; a.setAttribute('aria-label','Link to this section'); h.appendChild(a); });
 })();

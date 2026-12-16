@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>LNAPL Spill Simulator: Bemidji case study</title>
+<title>LNAPL Spill Simulator: Bemidji Case Study</title>
 <meta name="claude:search" content="Results of a two-dimensional oil-water model of the 1979 Bemidji crude oil spill: borehole 015 comparison with USGS data, animations of the spill, added physical processes, sensitivity analysis, grid resolution and verification.">
 <script>try{var t=localStorage.getItem('lnapl_theme');if(t==='light'||t==='dark')document.documentElement.setAttribute('data-theme',t);}catch(e){}</script>
 <style>
@@ -87,7 +87,10 @@ ol.refs li:target{background:rgba(0,114,178,.12);border-radius:3px}
  .docgrid{display:grid;grid-template-columns:240px minmax(0,1040px);gap:36px;align-items:start}
  .toc{position:sticky;top:60px;max-height:calc(100vh - 76px);overflow:auto;margin-top:0}}
 /* full screen figures */
-figure{position:relative}
+figure,[data-livefs]{position:relative}
+figure:has(> .fsbtn) > h2,[data-livefs] > h2{padding-right:40px}
+[data-livefs]:fullscreen,[data-livefs].fsfake{background:var(--bg,#FAF9F6);overflow:auto;padding:24px 28px;margin:0}
+[data-livefs].fsfake{position:fixed;inset:0;z-index:150}
 .fsbtn{position:absolute;top:6px;right:6px;z-index:3;width:30px;height:30px;padding:0;border:1px solid var(--line,#D8D5C9);border-radius:5px;background:var(--bg,#FAF9F6);color:var(--ink,#2C2C2A);opacity:.75;cursor:zoom-in;display:flex;align-items:center;justify-content:center}
 .fsbtn:hover,.fsbtn:focus-visible{opacity:1}.fsbtn svg{width:16px;height:16px}
 #fsView{position:fixed;inset:0;z-index:200;background:rgba(20,20,18,.92);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:44px 20px 16px}
@@ -110,8 +113,8 @@ figure{position:relative}
 <a class="skip" href="#page">Skip to content</a><nav class="tabbar" aria-label="Pages"><span class="brand">LNAPL Spill Simulator</span><a class="tab" href="index.html">Simulator</a><a class="tab" href="docs.html">Documentation</a><a class="tab on" href="results.html" aria-current="page">Case study</a><a class="tab" href="memo.html">Memo</a><a class="tab" href="improvements.html">Improvements</a><span class="tctl"><button type="button" id="a11yBtn" aria-haspopup="true" aria-expanded="false" aria-controls="a11yMenu" title="Accessibility: zoom and color scheme"><svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><circle cx="12" cy="12" r="11" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="12" cy="6.2" r="1.8"/><path d="M6.2 9.1c-.5-.1-.8.4-.7.8.1.4.4.6.7.7l3.6.9v2.9l-1.5 4.9c-.1.5.2 1 .7 1.1.4.1.9-.2 1-.6L11.5 15h1l1.5 4.8c.1.4.6.7 1 .6.5-.1.8-.6.7-1.1l-1.5-4.9v-2.9l3.6-.9c.3-.1.6-.3.7-.7.1-.4-.2-.9-.7-.8-1.8.4-3.7.7-5.8.7s-4-.3-5.8-.7z"/></svg><span>View</span></button><div id="a11yMenu" role="group" aria-label="Accessibility" hidden><p class="alab">Zoom</p><div class="arow"><button type="button" id="zoomOut" aria-label="Zoom out">−</button><span id="zoomVal" aria-live="polite">100%</span><button type="button" id="zoomIn" aria-label="Zoom in">+</button><button type="button" id="zoomReset">Reset</button></div><p class="alab">Color scheme</p><div class="arow seg"><button type="button" data-theme="auto">Auto</button><button type="button" data-theme="light">Light</button><button type="button" data-theme="dark">Dark</button></div></div></span></nav>
 <div id="page">
 <main><div class="docgrid"><aside class="toc" aria-label="Contents"><details open><summary class="toch">Contents</summary><ul><li><a href="#assumptions">Assumptions</a></li><li><a href="#data">Case study data and digitization</a></li><li><a href="#parameters">Case study parameters</a></li><li><a href="#borehole">Borehole 015 comparison</a></li><li><a href="#evolution">Spill over time</a></li><li><a href="#complexity">Added physical processes</a></li><li><a href="#calibration">Calibration targets</a></li><li><a href="#sensitivity">Sensitivity</a></li><li><a href="#grid">Grid resolution</a></li><li><a href="#verification">Verification and validation</a></li><li><a href="#divergence">Why the model departs from the observations</a></li><li><a href="#next">Conclusions</a></li></ul></details></aside><div class="doccontent">
-<div style="display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:8px"><h1>LNAPL Spill Simulator: Bemidji case study</h1>
-<p class="revdate"><em>Last revised 15 December 2026, v1.33</em></p></div>
+<h1>LNAPL Spill Simulator: Bemidji Case Study</h1>
+<p class="revdate"><em>Last revised 15 December 2026, v1.34</em></p>
 <div class="ainote" role="note"><strong>AI-assisted code, validation in progress.</strong> This simulator and its documentation were written with AI assistance (Claude, Anthropic) and reviewed by the author, Victor Slagle. The verification checks pass, but the model has not been independently validated. Check results against independent calculations or field data before relying on them. <a href="results.html#verification">Verification status</a>.</div>
 <p class="sub">Uncalibrated defaults, 10 years after the August 1979 spill. Field data: USGS posters<sup class="cite"><a href="docs.html#ref-4" data-ref="[4] Herkelrath, W.N., Essaid, H.I., and Dillard, L.A. (1998). Estimating Multiphase Hydraulic Properties at a Crude-Oil Spill Site. USGS poster, Panels 1 to 4, web version." aria-label="Reference 4: Herkelrath, W.N., Essaid, H.I., and Dillard, L.A. (1998). Estimating Multiphase Hydraulic Properties at a Crude-Oil Spill Site. USGS poster, Panels 1 to 4, web version.">4</a></sup> by Herkelrath, Essaid and Dillard (Panels 1 to 4).</p>
 <div class="callout"><strong>Summary.</strong> The base model, capillary-gravity flow with uniform properties, places the oil lens at the observed elevation with 70% of the observed oil column at borehole 015 (0.64 m against 0.92 m at 0.1 m cells), close to the USGS uniform-property simulation (0.61 m). It holds too little oil above the water table (mean S<sub>o</sub> 0.04 against 0.12), because in uniform sand that oil keeps draining. A fluctuating water table with oil entrapment raises the column to 0.84 m and lowers the peak but does not restore the unsaturated-zone oil, which requires residual oil formed on drainage or capillary barriers at fine-grained layers. Permeability, oil viscosity, spill volume and the retention curve shape control the result.</div>
@@ -119,7 +122,7 @@ figure{position:relative}
 
 
 <h2 id="assumptions">Assumptions</h2>
-<p>Every result on this page rests on these assumptions. Bracketed numbers refer to equations in the <a href="docs.html#equations">documentation</a>.</p>
+<p>Bracketed numbers refer to equations in the <a href="docs.html#equations">documentation</a>.</p>
 <div class="assume">
 <h3 id="domain">Domain</h3>
 <ul>
@@ -298,7 +301,7 @@ figure{position:relative}
 </tbody></table></div>
 
 <h2 id="verification">Verification and validation</h2>
-<p><strong>Verification</strong> asks whether the code solves [2.2.5] to [2.3.6] correctly. <strong>Validation</strong> asks whether those equations describe the site. The hand calculations below check the code using only the stated assumptions. The validation section compares the model with the field data, and the last table lists the automated checks that run with every page load.</p>
+<p><strong>Verification</strong> asks whether the code solves [2.2.5] to [2.3.6] correctly. <strong>Validation</strong> asks whether those equations describe the site.</p>
 <h3 id="hand-calculations-from-first-principles">Hand calculations from first principles</h3>
 <p>Each check names the assumption it rests on, works the number by hand with units, and compares it with the model. Model values are from the 10-year run at 50 × 50 cells, the grid used to build them. Docs Section 3.1 repeats H4 at 50 × 100 cells.</p>
 <p><strong>H1. Hydrostatic start</strong> (no flow, water table on the regional gradient, [2.3.5], [2.3.6]). At the bottom-left cell center, x = 1 m and z = 420.1 m:</p>
@@ -476,9 +479,23 @@ ren();
     const cap = fig.querySelector('figcaption'); v.querySelector('.fscap').textContent = cap ? cap.innerText.split(String.fromCharCode(10))[0] : '';
     back = btn; v.hidden = false; document.body.style.overflow = 'hidden'; v.querySelector('.fsclose').focus(); };
   const add = () => document.querySelectorAll('figure').forEach(fig => {
-    if (fig.querySelector(':scope > .fsbtn') || !fig.querySelector('img, svg')) return;
+    if (fig.querySelector(':scope > .fsbtn') || fig.closest('[data-livefs]') || !fig.querySelector('img, svg')) return;
     const b = document.createElement('button'); b.type = 'button'; b.className = 'fsbtn'; b.title = 'View full screen'; b.setAttribute('aria-label','View figure full screen'); b.innerHTML = ICON;
     b.onclick = e => { e.stopPropagation(); open(fig, b); }; fig.prepend(b); });
+  // live plots: the whole card goes full screen and keeps working (animation, hover, downloads)
+  document.querySelectorAll('[data-livefs]').forEach(card => {
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'fsbtn'; b.title = 'View full screen'; b.setAttribute('aria-label','View plot full screen'); b.innerHTML = ICON;
+    const redraw = () => setTimeout(() => { if (typeof window.__redraw === 'function') window.__redraw(); }, 60);
+    const exit = () => { card.classList.remove('fsfake'); document.body.style.overflow = ''; b.title = 'View full screen'; redraw(); };
+    b.onclick = e => { e.stopPropagation();
+      if (document.fullscreenElement === card) { document.exitFullscreen(); return; }
+      if (card.classList.contains('fsfake')) { exit(); return; }
+      if (card.requestFullscreen) card.requestFullscreen().then(redraw).catch(() => { card.classList.add('fsfake'); document.body.style.overflow = 'hidden'; redraw(); });
+      else { card.classList.add('fsfake'); document.body.style.overflow = 'hidden'; redraw(); }
+      b.title = 'Exit full screen'; };
+    document.addEventListener('fullscreenchange', () => { if (!document.fullscreenElement) { b.title = 'View full screen'; redraw(); } });
+    document.addEventListener('keydown', e => { if (e.key === 'Escape' && card.classList.contains('fsfake')) exit(); });
+    card.prepend(b); });
   add(); new MutationObserver(add).observe(document.getElementById('page'), {childList:true, subtree:true});
 })();
 // contents: highlight the section in view. Back to top button. Link icons on headings
@@ -494,7 +511,7 @@ ren();
   if (window.matchMedia('(max-width:1099px)').matches) document.querySelectorAll('.toc details').forEach(d => d.open = false);
   const t = document.createElement('button'); t.id = 'toTop'; t.type = 'button'; t.hidden = true; t.title = 'Back to top'; t.setAttribute('aria-label','Back to top'); t.textContent = '↑';
   t.onclick = () => window.scrollTo({top:0, behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth'}); document.body.appendChild(t);
-  addEventListener('scroll', () => { t.hidden = scrollY < 600; }, {passive:true});
+  const tt = () => { t.hidden = scrollY < 250; }; addEventListener('scroll', tt, {passive:true}); tt();
   document.querySelectorAll('#page h2[id], #page h3[id]').forEach(h => { if (h.closest('details,.toc') || h.querySelector('.hlink')) return;
     const a = document.createElement('a'); a.className = 'hlink'; a.href = '#' + h.id; a.textContent = '#'; a.setAttribute('aria-label','Link to this section'); h.appendChild(a); });
 })();

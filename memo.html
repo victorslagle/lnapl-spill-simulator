@@ -109,9 +109,8 @@ figure:has(> .fsbtn) > h2,[data-livefs] > h2{padding-right:40px}
 <div id="page">
 <main><div class="docgrid"><aside class="toc" aria-label="Contents"><details open><summary class="toch">Contents</summary><ul><li><a href="#letter">Cover letter</a></li><li><a href="#attachments">Attachments</a></li><li><a href="#introduction">Introduction</a></li><li><a href="#method">Method</a></li><li><a href="#results">Results</a></li><li><a href="#discussion">Discussion and conclusions</a></li><li><a href="#references">References</a></li></ul></details></aside><div class="doccontent">
 <h1>LNAPL Spill Simulator: Technical Memorandum</h1>
-<p class="revdate"><em>Last revised 15 December 2026, v1.33</em></p>
+<p class="revdate"><em>Last revised 15 December 2026, v1.34</em></p>
 <div class="ainote" role="note"><strong>AI-assisted code, validation in progress.</strong> This simulator and its documentation were written with AI assistance (Claude, Anthropic) and reviewed by the author, Victor Slagle. The verification checks pass, but the model has not been independently validated. Check results against independent calculations or field data before relying on them. <a href="results.html#verification">Verification status</a>.</div>
-<p class="sub">Outline of the technical memorandum. Each section lists what it will contain. The full text is in preparation.</p>
 <dl class="memohead">
 <dt>To</dt><dd>Reviewer</dd>
 <dt>From</dt><dd>Victor Slagle</dd>
@@ -120,28 +119,28 @@ figure:has(> .fsbtn) > h2,[data-livefs] > h2{padding-right:40px}
 </dl>
 
 <h2 id="letter">Cover letter</h2>
-<p class="plan">A short letter submitting the project: the simulator, what it was used to test, the main finding, and where the pages and code can be found.</p>
+<p class="plan">Project, main finding, links to pages and code.</p>
 
 <h2 id="attachments">Attachments</h2>
 <ul class="plan">
-<li>A. Figures and tables referenced in the memorandum: cross-sections over time, the borehole 015 profile comparison, sensitivity ranking.</li>
-<li>B. Software: the browser simulator, the Python reference solver and the build scripts, with a list of what each file contains.</li>
+<li>A. Figures and tables</li>
+<li>B. Software files and contents</li>
 </ul>
 
 <h2 id="introduction">Introduction</h2>
-<p class="plan">The 1979 Bemidji crude oil spill and the problem of interest: why oil remains in the unsaturated zone a decade after the spill. Data available (USGS poster<sup class="cite"><a href="#ref-4" data-ref="[4] Herkelrath, W.N., Essaid, H.I., and Dillard, L.A. (1998). Estimating Multiphase Hydraulic Properties at a Crude-Oil Spill Site. USGS poster, Panels 1 to 4, web version." aria-label="Reference 4: Herkelrath, W.N., Essaid, H.I., and Dillard, L.A. (1998). Estimating Multiphase Hydraulic Properties at a Crude-Oil Spill Site. USGS poster, Panels 1 to 4, web version.">4</a></sup> panels: permeability map, retention curves, observed oil saturation section and borehole profiles) and the scope of the analysis.</p>
+<p class="plan">Bemidji spill, problem, available data, scope.</p>
 
 <h2 id="method">Method</h2>
-<p class="plan">Modeling approach: water and oil flow with passive air, scaled van Genuchten<sup class="cite"><a href="#ref-13" data-ref="[13] van Genuchten, M.Th. (1980). A closed-form equation for predicting the hydraulic conductivity of unsaturated soils. Soil Science Society of America Journal, 44, 892-898." aria-label="Reference 13: van Genuchten, M.Th. (1980). A closed-form equation for predicting the hydraulic conductivity of unsaturated soils. Soil Science Society of America Journal, 44, 892-898.">13</a></sup>–Mualem<sup class="cite"><a href="#ref-12" data-ref="[12] Mualem, Y. (1976). A new model for predicting the hydraulic conductivity of unsaturated porous media. Water Resources Research, 12(3), 513-522." aria-label="Reference 12: Mualem, Y. (1976). A new model for predicting the hydraulic conductivity of unsaturated porous media. Water Resources Research, 12(3), 513-522.">12</a></sup> relations, finite differences with fully implicit time steps and modified Picard iteration. Software used (browser solver and Python reference) and challenges faced (convergence at the edge of the oil body, run time). Calibration targets and verification against hand calculations and an analytic displacement front, showing the model works properly.</p>
+<p class="plan">Model, software, challenges, calibration, verification.</p>
 
 <h2 id="results">Results</h2>
-<p class="plan">Base model against borehole 015 and the observed cross-section, the effect of each added physical process, sensitivity ranking and grid resolution.</p>
+<p class="plan">Borehole 015 comparison, added processes, sensitivity, grid.</p>
 
 <h2 id="discussion">Discussion and conclusions</h2>
-<p class="plan">Why the model departs from the observations, the main findings, and further work with more time and resources: residual oil formed on drainage, thin fine-grained layers, calibration and comparison with all cored wells.</p>
+<p class="plan">Departures from observations, findings, further work.</p>
 
 <h2 id="references">References</h2>
-<p class="plan">Numbered references, the same list and numbers as the <a href="docs.html#references">Documentation</a>.</p>
+<p class="plan">Same numbering as the <a href="docs.html#references">Documentation</a>.</p>
 </div></div></main>
 </div>
 <script>

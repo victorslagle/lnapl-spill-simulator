@@ -29,7 +29,10 @@ CSS = """
  .docgrid{display:grid;grid-template-columns:240px minmax(0,1040px);gap:36px;align-items:start}
  .toc{position:sticky;top:60px;max-height:calc(100vh - 76px);overflow:auto;margin-top:0}}
 /* full screen figures */
-figure{position:relative}
+figure,[data-livefs]{position:relative}
+figure:has(> .fsbtn) > h2,[data-livefs] > h2{padding-right:40px}
+[data-livefs]:fullscreen,[data-livefs].fsfake{background:var(--bg,#FAF9F6);overflow:auto;padding:24px 28px;margin:0}
+[data-livefs].fsfake{position:fixed;inset:0;z-index:150}
 .fsbtn{position:absolute;top:6px;right:6px;z-index:3;width:30px;height:30px;padding:0;border:1px solid var(--line,#D8D5C9);border-radius:5px;background:var(--bg,#FAF9F6);color:var(--ink,#2C2C2A);opacity:.75;cursor:zoom-in;display:flex;align-items:center;justify-content:center}
 .fsbtn:hover,.fsbtn:focus-visible{opacity:1}.fsbtn svg{width:16px;height:16px}
 #fsView{position:fixed;inset:0;z-index:200;background:rgba(20,20,18,.92);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:44px 20px 16px}
@@ -83,9 +86,23 @@ ZOOM_JS = """<script>
     const cap = fig.querySelector('figcaption'); v.querySelector('.fscap').textContent = cap ? cap.innerText.split(String.fromCharCode(10))[0] : '';
     back = btn; v.hidden = false; document.body.style.overflow = 'hidden'; v.querySelector('.fsclose').focus(); };
   const add = () => document.querySelectorAll('figure').forEach(fig => {
-    if (fig.querySelector(':scope > .fsbtn') || !fig.querySelector('img, svg')) return;
+    if (fig.querySelector(':scope > .fsbtn') || fig.closest('[data-livefs]') || !fig.querySelector('img, svg')) return;
     const b = document.createElement('button'); b.type = 'button'; b.className = 'fsbtn'; b.title = 'View full screen'; b.setAttribute('aria-label','View figure full screen'); b.innerHTML = ICON;
     b.onclick = e => { e.stopPropagation(); open(fig, b); }; fig.prepend(b); });
+  // live plots: the whole card goes full screen and keeps working (animation, hover, downloads)
+  document.querySelectorAll('[data-livefs]').forEach(card => {
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'fsbtn'; b.title = 'View full screen'; b.setAttribute('aria-label','View plot full screen'); b.innerHTML = ICON;
+    const redraw = () => setTimeout(() => { if (typeof window.__redraw === 'function') window.__redraw(); }, 60);
+    const exit = () => { card.classList.remove('fsfake'); document.body.style.overflow = ''; b.title = 'View full screen'; redraw(); };
+    b.onclick = e => { e.stopPropagation();
+      if (document.fullscreenElement === card) { document.exitFullscreen(); return; }
+      if (card.classList.contains('fsfake')) { exit(); return; }
+      if (card.requestFullscreen) card.requestFullscreen().then(redraw).catch(() => { card.classList.add('fsfake'); document.body.style.overflow = 'hidden'; redraw(); });
+      else { card.classList.add('fsfake'); document.body.style.overflow = 'hidden'; redraw(); }
+      b.title = 'Exit full screen'; };
+    document.addEventListener('fullscreenchange', () => { if (!document.fullscreenElement) { b.title = 'View full screen'; redraw(); } });
+    document.addEventListener('keydown', e => { if (e.key === 'Escape' && card.classList.contains('fsfake')) exit(); });
+    card.prepend(b); });
   add(); new MutationObserver(add).observe(document.getElementById('page'), {childList:true, subtree:true});
 })();
 // contents: highlight the section in view. Back to top button. Link icons on headings
@@ -101,7 +118,7 @@ ZOOM_JS = """<script>
   if (window.matchMedia('(max-width:1099px)').matches) document.querySelectorAll('.toc details').forEach(d => d.open = false);
   const t = document.createElement('button'); t.id = 'toTop'; t.type = 'button'; t.hidden = true; t.title = 'Back to top'; t.setAttribute('aria-label','Back to top'); t.textContent = '↑';
   t.onclick = () => window.scrollTo({top:0, behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth'}); document.body.appendChild(t);
-  addEventListener('scroll', () => { t.hidden = scrollY < 600; }, {passive:true});
+  const tt = () => { t.hidden = scrollY < 250; }; addEventListener('scroll', tt, {passive:true}); tt();
   document.querySelectorAll('#page h2[id], #page h3[id]').forEach(h => { if (h.closest('details,.toc') || h.querySelector('.hlink')) return;
     const a = document.createElement('a'); a.className = 'hlink'; a.href = '#' + h.id; a.textContent = '#'; a.setAttribute('aria-label','Link to this section'); h.appendChild(a); });
 })();
