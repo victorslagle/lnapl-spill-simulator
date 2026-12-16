@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 420" width="100%" role="img" font-family="Times New Roman, Georgia, serif" style="max-width:920px">
+<title>Three nested levels of the solver</title><desc>run() loops over time steps. Each time step calls advance(), which loops over Picard passes. Each pass calls coupled_iteration() once to evaluate coefficients, assemble and solve one linear system.</desc>
+<defs><marker id="fa140311274190672" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M2 1L8 5L2 9" fill="none" stroke="var(--ink)" stroke-width="1.5"/></marker></defs>
+<text x="30" y="30" font-size="19" fill="var(--ink)" text-anchor="start" font-weight="bold">How the loops nest</text>
+<text x="30" y="54" font-size="13.5" fill="var(--muted)" text-anchor="start">Each box runs entirely inside the one around it. Docs section 6 explains each level: 6.3 why the steps are implicit, 6.4 why they need Picard passes.</text>
+<g transform="translate(0,67)">
+<rect x="20" y="20" width="880" height="290" rx="10" fill="var(--fc-frame1-f)" stroke="var(--fc-frame1-s)" stroke-width="1.2" stroke-dasharray="6 4"/>
+<text x="36" y="44" font-size="15" fill="var(--fc-frame1-t)" text-anchor="start" font-weight="bold">Level 1: run()  ·  Chart A, steps (1) to (13)</text>
+<text x="36" y="62" font-size="13" fill="var(--fc-frame1-u)" text-anchor="start">Once per simulation. Time loop: 313 accepted steps plus 12 retries for the 10-year default run.</text>
+<rect x="50" y="80" width="820" height="200" rx="10" fill="var(--fc-frame2-f)" stroke="var(--fc-frame2-s)" stroke-width="1.2" stroke-dasharray="6 4"/>
+<text x="66" y="104" font-size="15" fill="var(--fc-frame2-t)" text-anchor="start" font-weight="bold">Level 2: advance()  ·  Chart B, steps (5) to (9)</text>
+<text x="66" y="122" font-size="13" fill="var(--fc-frame2-u)" text-anchor="start">Once per time step. Picard loop: 1 to 15 passes until the heads stop changing, about 6 on average.</text>
+<rect x="80" y="140" width="760" height="115" rx="10" fill="var(--fc-frame3-f)" stroke="var(--fc-frame3-s)" stroke-width="1.2" stroke-dasharray="6 4"/>
+<text x="96" y="164" font-size="15" fill="var(--fc-frame3-t)" text-anchor="start" font-weight="bold">Level 3: coupled_iteration()  ·  steps (6) to (8)</text>
+<text x="96" y="182" font-size="13" fill="var(--fc-frame3-u)" text-anchor="start">Once per Picard pass, 1,993 times in the default run.</text>
+<rect x="135.0" y="192" width="190" height="50" rx="2" fill="var(--fc-proc-f)" stroke="var(--fc-proc-s)" stroke-width="1.2"/>
+<text x="230" y="212.5" font-size="15" fill="var(--fc-proc-t)" text-anchor="middle" font-weight="bold">(6) Coefficients</text>
+<text x="230" y="229.5" font-size="13" fill="var(--fc-proc-u)" text-anchor="middle">S, C, kr at the guess</text>
+<path d="M325 217 L365 217" fill="none" stroke="var(--ink)" stroke-width="1.1" marker-end="url(#fa140311274190672)"/>
+<rect x="365.0" y="192" width="190" height="50" rx="2" fill="var(--fc-proc-f)" stroke="var(--fc-proc-s)" stroke-width="1.2"/>
+<text x="460" y="212.5" font-size="15" fill="var(--fc-proc-t)" text-anchor="middle" font-weight="bold">(7) Assemble</text>
+<text x="460" y="229.5" font-size="13" fill="var(--fc-proc-u)" text-anchor="middle">2N × 2N matrix</text>
+<path d="M555 217 L595 217" fill="none" stroke="var(--ink)" stroke-width="1.1" marker-end="url(#fa140311274190672)"/>
+<rect x="595.0" y="192" width="190" height="50" rx="2" fill="var(--fc-proc-f)" stroke="var(--fc-proc-s)" stroke-width="1.2"/>
+<text x="690" y="212.5" font-size="15" fill="var(--fc-proc-t)" text-anchor="middle" font-weight="bold">(8) Solve</text>
+<text x="690" y="229.5" font-size="13" fill="var(--fc-proc-u)" text-anchor="middle">one linear system</text>
+</g>
+</svg>

@@ -1,0 +1,326 @@
+[
+ {
+  "id": "base",
+  "param": "base",
+  "level": "base",
+  "set": {},
+  "tiers": []
+ },
+ {
+  "id": "k_low",
+  "param": "k",
+  "level": "low",
+  "set": {
+   "k": 5e-13
+  },
+  "tiers": []
+ },
+ {
+  "id": "k_high",
+  "param": "k",
+  "level": "high",
+  "set": {
+   "k": 1.5e-11
+  },
+  "tiers": []
+ },
+ {
+  "id": "kx_kz_high",
+  "param": "kx_kz",
+  "level": "high",
+  "set": {
+   "kx_kz": 5.0
+  },
+  "tiers": []
+ },
+ {
+  "id": "phi_low",
+  "param": "phi",
+  "level": "low",
+  "set": {
+   "phi": 0.3
+  },
+  "tiers": []
+ },
+ {
+  "id": "phi_high",
+  "param": "phi",
+  "level": "high",
+  "set": {
+   "phi": 0.42
+  },
+  "tiers": []
+ },
+ {
+  "id": "alpha_vg_low",
+  "param": "alpha_vg",
+  "level": "low",
+  "set": {
+   "alpha_vg": 4.0
+  },
+  "tiers": []
+ },
+ {
+  "id": "alpha_vg_high",
+  "param": "alpha_vg",
+  "level": "high",
+  "set": {
+   "alpha_vg": 10.0
+  },
+  "tiers": []
+ },
+ {
+  "id": "n_vg_low",
+  "param": "n_vg",
+  "level": "low",
+  "set": {
+   "n_vg": 2.2
+  },
+  "tiers": []
+ },
+ {
+  "id": "n_vg_high",
+  "param": "n_vg",
+  "level": "high",
+  "set": {
+   "n_vg": 4.5
+  },
+  "tiers": []
+ },
+ {
+  "id": "S_wr_high",
+  "param": "S_wr",
+  "level": "high",
+  "set": {
+   "S_wr": 0.08
+  },
+  "tiers": []
+ },
+ {
+  "id": "rho_o_low",
+  "param": "rho_o",
+  "level": "low",
+  "set": {
+   "rho_o": 800.0
+  },
+  "tiers": []
+ },
+ {
+  "id": "rho_o_high",
+  "param": "rho_o",
+  "level": "high",
+  "set": {
+   "rho_o": 900.0
+  },
+  "tiers": []
+ },
+ {
+  "id": "mu_o_low",
+  "param": "mu_o",
+  "level": "low",
+  "set": {
+   "mu_o": 0.002
+  },
+  "tiers": []
+ },
+ {
+  "id": "mu_o_high",
+  "param": "mu_o",
+  "level": "high",
+  "set": {
+   "mu_o": 0.02
+  },
+  "tiers": []
+ },
+ {
+  "id": "beta_ow_low",
+  "param": "beta_ow",
+  "level": "low",
+  "set": {
+   "beta_ow": 2.0
+  },
+  "tiers": []
+ },
+ {
+  "id": "beta_ow_high",
+  "param": "beta_ow",
+  "level": "high",
+  "set": {
+   "beta_ow": 3.5
+  },
+  "tiers": []
+ },
+ {
+  "id": "V_spill_low",
+  "param": "V_spill",
+  "level": "low",
+  "set": {
+   "V_spill": 4.0
+  },
+  "tiers": []
+ },
+ {
+  "id": "V_spill_high",
+  "param": "V_spill",
+  "level": "high",
+  "set": {
+   "V_spill": 16.0
+  },
+  "tiers": []
+ },
+ {
+  "id": "t_spill_d_low",
+  "param": "t_spill_d",
+  "level": "low",
+  "set": {
+   "t_spill_d": 3.0
+  },
+  "tiers": []
+ },
+ {
+  "id": "t_spill_d_high",
+  "param": "t_spill_d",
+  "level": "high",
+  "set": {
+   "t_spill_d": 30.0
+  },
+  "tiers": []
+ },
+ {
+  "id": "wt_grad_low",
+  "param": "wt_grad",
+  "level": "low",
+  "set": {
+   "wt_grad": 0.0
+  },
+  "tiers": []
+ },
+ {
+  "id": "wt_grad_high",
+  "param": "wt_grad",
+  "level": "high",
+  "set": {
+   "wt_grad": 0.004
+  },
+  "tiers": []
+ },
+ {
+  "id": "tier1_base",
+  "param": "tier1",
+  "level": "base",
+  "set": {},
+  "tiers": [
+   1
+  ]
+ },
+ {
+  "id": "S_or_low",
+  "param": "S_or",
+  "level": "low",
+  "set": {
+   "S_or": 0.05
+  },
+  "tiers": [
+   1
+  ]
+ },
+ {
+  "id": "S_or_high",
+  "param": "S_or",
+  "level": "high",
+  "set": {
+   "S_or": 0.25
+  },
+  "tiers": [
+   1
+  ]
+ },
+ {
+  "id": "tier23_base_25",
+  "param": "tier23",
+  "level": "base",
+  "set": {
+   "nx": 25,
+   "nz": 25
+  },
+  "tiers": [
+   2,
+   3
+  ]
+ },
+ {
+  "id": "S_trmax_low_25",
+  "param": "S_trmax",
+  "level": "low",
+  "set": {
+   "S_trmax": 0.1,
+   "nx": 25,
+   "nz": 25
+  },
+  "tiers": [
+   2,
+   3
+  ]
+ },
+ {
+  "id": "S_trmax_high_25",
+  "param": "S_trmax",
+  "level": "high",
+  "set": {
+   "S_trmax": 0.3,
+   "nx": 25,
+   "nz": 25
+  },
+  "tiers": [
+   2,
+   3
+  ]
+ },
+ {
+  "id": "wt_amp_low_25",
+  "param": "wt_amp",
+  "level": "low",
+  "set": {
+   "wt_amp": 0.25,
+   "nx": 25,
+   "nz": 25
+  },
+  "tiers": [
+   2,
+   3
+  ]
+ },
+ {
+  "id": "wt_amp_high_25",
+  "param": "wt_amp",
+  "level": "high",
+  "set": {
+   "wt_amp": 1.0,
+   "nx": 25,
+   "nz": 25
+  },
+  "tiers": [
+   2,
+   3
+  ]
+ },
+ {
+  "id": "tier4_base",
+  "param": "tier4",
+  "level": "base",
+  "set": {},
+  "tiers": [
+   4
+  ]
+ },
+ {
+  "id": "base_25",
+  "param": "base25",
+  "level": "base",
+  "set": {
+   "nx": 25,
+   "nz": 25
+  },
+  "tiers": []
+ }
+]

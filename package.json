@@ -1,0 +1,15 @@
+{
+  "name": "lnapl-spill-simulator",
+  "version": "1.29.0",
+  "private": true,
+  "description": "Build tools for the LNAPL Spill Simulator pages (location maps, sensitivity runs under node).",
+  "scripts": {
+    "maps": "node make_maps.js figures",
+    "sensitivity": "node sensitivity/run_sensitivity.js 0 1"
+  },
+  "devDependencies": {
+    "d3-geo": "^3.1.0",
+    "topojson-client": "^3.1.0",
+    "us-atlas": "^3.0.1"
+  }
+}

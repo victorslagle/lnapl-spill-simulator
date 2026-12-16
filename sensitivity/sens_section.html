@@ -1,0 +1,65 @@
+<p>Each parameter was moved one at a time to a low and a high value across its plausible range, with all others at the defaults (core model, 50 by 50 grid, 10 years). That is 22 runs plus the base case. The runs are also the cache the model page reads, so any of these settings displays instantly.</p>
+<figure><img src="__FIG_TORNADO__" alt="Tornado charts of parameter sensitivity for four metrics"><figcaption>Figure 5. Change in each metric when a parameter moves to its low (blue) or high (orange) value. Vertical line: base case. Parameters ranked by combined effect on integrated oil, lens length and unsaturated-zone oil.</figcaption></figure>
+<div class="scroll"><table class="stack"><thead><tr><th>Rank</th><th>Parameter</th><th>Range</th><th>∫S<sub>o</sub>dz at 015 (m)</th><th>Peak S<sub>o</sub></th><th>Lens length (m)</th><th>S<sub>o</sub> above 424.2 m</th></tr></thead><tbody>
+<tr><td>1</td><td>Permeability k</td><td>0.5 to 15 ×10⁻¹² m²</td><td>0.90 to 0.38</td><td>0.67 to 0.51</td><td>26 to 88</td><td>0.086 to 0.021</td></tr>
+<tr><td>2</td><td>Oil viscosity μ_o</td><td>2 to 20 mPa·s</td><td>0.51 to 0.88</td><td>0.62 to 0.70</td><td>72 to 30</td><td>0.029 to 0.075</td></tr>
+<tr><td>3</td><td>van Genuchten n</td><td>2.2 to 4.5</td><td>0.77 to 0.59</td><td>0.48 to 0.86</td><td>40 to 56</td><td>0.079 to 0.023</td></tr>
+<tr><td>4</td><td>Spill volume V_s</td><td>4 to 16 m³/m</td><td>0.44 to 0.91</td><td>0.38 to 0.88</td><td>28 to 80</td><td>0.042 to 0.042</td></tr>
+<tr><td>5</td><td>Anisotropy kx/kz</td><td>1 to 5</td><td>0.66 to 0.82</td><td>0.70 to 0.56</td><td>52 to 32</td><td>0.042 to 0.082</td></tr>
+<tr><td>6</td><td>Porosity φ</td><td>0.30 to 0.42</td><td>0.69 to 0.65</td><td>0.76 to 0.67</td><td>68 to 44</td><td>0.038 to 0.044</td></tr>
+<tr><td>7</td><td>Residual water S_wr</td><td>0 to 0.08</td><td>0.66 to 0.62</td><td>0.70 to 0.67</td><td>52 to 54</td><td>0.042 to 0.038</td></tr>
+<tr><td>8</td><td>Oil density ρ_o</td><td>800 to 900 kg/m³</td><td>0.65 to 0.69</td><td>0.77 to 0.65</td><td>52 to 50</td><td>0.043 to 0.041</td></tr>
+<tr><td>9</td><td>Water table gradient</td><td>0 to 0.004</td><td>0.61 to 0.63</td><td>0.74 to 0.73</td><td>58 to 52</td><td>0.042 to 0.042</td></tr>
+<tr><td>10</td><td>Scaling β_ow</td><td>2.0 to 3.5</td><td>0.66 to 0.67</td><td>0.69 to 0.72</td><td>52 to 48</td><td>0.042 to 0.042</td></tr>
+<tr><td>11</td><td>van Genuchten α</td><td>4 to 10 1/m</td><td>0.64 to 0.66</td><td>0.66 to 0.81</td><td>54 to 54</td><td>0.041 to 0.043</td></tr>
+<tr><td>12</td><td>Release duration</td><td>3 to 30 d</td><td>0.66 to 0.67</td><td>0.70 to 0.71</td><td>52 to 52</td><td>0.042 to 0.042</td></tr>
+<tr><td></td><td><em>Base case</em></td><td></td><td>0.66</td><td>0.70</td><td>52</td><td>0.042</td></tr>
+<tr><td></td><td><em>Observed (Panel 4)</em></td><td></td><td>0.92</td><td>0.59</td><td>about 78 (Panel 1)</td><td>0.12</td></tr></tbody></table></div>
+<h3>Does it match the theory?</h3><p>Before running, each parameter was given an expected direction of change from the physics (table below). 15 of 18 expectations held.</p>
+<div class="scroll"><table class="stack"><thead><tr><th>Parameter up</th><th>Metric</th><th>Expected</th><th>Model</th><th>Agrees</th><th>Reasoning</th></tr></thead><tbody>
+<tr><td>Permeability k</td><td>Lens length (m)</td><td>increase</td><td>increase</td><td class="pass">Yes</td><td>Higher conductivity lets oil drain and spread faster, so less is left above the water table and the lens spreads away from 015.</td></tr>
+<tr><td>Permeability k</td><td>Integrated oil at 015, ∫S_o dz (m)</td><td>decrease</td><td>decrease</td><td class="pass">Yes</td><td>Higher conductivity lets oil drain and spread faster, so less is left above the water table and the lens spreads away from 015.</td></tr>
+<tr><td>Permeability k</td><td>Mean S_o above 424.2 m (-)</td><td>decrease</td><td>decrease</td><td class="pass">Yes</td><td>Higher conductivity lets oil drain and spread faster, so less is left above the water table and the lens spreads away from 015.</td></tr>
+<tr><td>Oil viscosity μ_o</td><td>Lens length (m)</td><td>decrease</td><td>decrease</td><td class="pass">Yes</td><td>Oil mobility scales with 1/μ_o. More viscous oil drains and spreads more slowly, so it stays closer to the spill.</td></tr>
+<tr><td>Oil viscosity μ_o</td><td>Integrated oil at 015, ∫S_o dz (m)</td><td>increase</td><td>increase</td><td class="pass">Yes</td><td>Oil mobility scales with 1/μ_o. More viscous oil drains and spreads more slowly, so it stays closer to the spill.</td></tr>
+<tr><td>Oil viscosity μ_o</td><td>Mean S_o above 424.2 m (-)</td><td>increase</td><td>increase</td><td class="pass">Yes</td><td>Oil mobility scales with 1/μ_o. More viscous oil drains and spreads more slowly, so it stays closer to the spill.</td></tr>
+<tr><td>van Genuchten n</td><td>Peak S_o at 015 (-)</td><td>increase</td><td>increase</td><td class="pass">Yes</td><td>Larger n gives a sharper retention curve, so oil drains more completely from the unsaturated zone and concentrates in the lens.</td></tr>
+<tr><td>van Genuchten n</td><td>Mean S_o above 424.2 m (-)</td><td>decrease</td><td>decrease</td><td class="pass">Yes</td><td>Larger n gives a sharper retention curve, so oil drains more completely from the unsaturated zone and concentrates in the lens.</td></tr>
+<tr><td>Spill volume V_s</td><td>Integrated oil at 015, ∫S_o dz (m)</td><td>increase</td><td>increase</td><td class="pass">Yes</td><td>More oil: thicker and longer lens. The dominant control on how much oil is present.</td></tr>
+<tr><td>Spill volume V_s</td><td>Lens length (m)</td><td>increase</td><td>increase</td><td class="pass">Yes</td><td>More oil: thicker and longer lens. The dominant control on how much oil is present.</td></tr>
+<tr><td>Spill volume V_s</td><td>Peak S_o at 015 (-)</td><td>increase</td><td>increase</td><td class="pass">Yes</td><td>More oil: thicker and longer lens. The dominant control on how much oil is present.</td></tr>
+<tr><td>Anisotropy kx/kz</td><td>Mean S_o above 424.2 m (-)</td><td>increase</td><td>increase</td><td class="pass">Yes</td><td>Lower vertical conductivity slows drainage through the unsaturated zone.</td></tr>
+<tr><td>Porosity φ</td><td>Peak S_o at 015 (-)</td><td>decrease</td><td>decrease</td><td class="pass">Yes</td><td>The same oil volume in more pore space gives lower saturations.</td></tr>
+<tr><td>Porosity φ</td><td>Integrated oil at 015, ∫S_o dz (m)</td><td>decrease</td><td>decrease</td><td class="pass">Yes</td><td>The same oil volume in more pore space gives lower saturations.</td></tr>
+<tr><td>Oil density ρ_o</td><td>Oil depth below water table at 015 (m)</td><td>increase</td><td>increase</td><td class="pass">Yes</td><td>Denser oil pushes down harder on the water, so the lens sinks deeper below the water table.</td></tr>
+<tr><td>Scaling β_ow</td><td>Oil depth below water table at 015 (m)</td><td>increase</td><td>little change</td><td class="fail">No</td><td>Larger β_ow means a weaker oil-water capillary barrier, so oil enters water-saturated pores more easily.</td></tr>
+<tr><td>van Genuchten α</td><td>Peak elevation at 015 (m)</td><td>decrease</td><td>little change</td><td class="fail">No</td><td>Larger α means larger pores and a thinner capillary fringe, so the oil sits lower and spreads farther along the water table.</td></tr>
+<tr><td>van Genuchten α</td><td>Lens length (m)</td><td>increase</td><td>little change</td><td class="fail">No</td><td>Larger α means larger pores and a thinner capillary fringe, so the oil sits lower and spreads farther along the water table.</td></tr>
+</tbody></table></div>
+<h3>Model complexity</h3><div class="scroll"><table class="stack"><thead><tr><th>Case</th><th>∫S<sub>o</sub>dz at 015 (m)</th><th>Peak S<sub>o</sub></th><th>Peak at (m)</th><th>S<sub>o</sub> above 424.2 m</th><th>Lens length (m)</th><th>Browser time (s)</th></tr></thead><tbody>
+<tr><td>core model default</td><td>0.66</td><td>0.70</td><td>423.5</td><td>0.042</td><td>52</td><td>14</td></tr>
+<tr><td>Complexity 1, S_or 0.15</td><td>0.96</td><td>0.20</td><td>425.5</td><td>0.165</td><td>26</td><td>18</td></tr>
+<tr><td>Complexity 1, S_or 0.05</td><td>0.87</td><td>0.56</td><td>423.5</td><td>0.092</td><td>32</td><td>10</td></tr>
+<tr><td>Complexity 1, S_or 0.25</td><td>0.96</td><td>0.29</td><td>427.1</td><td>0.165</td><td>26</td><td>23</td></tr>
+<tr><td>core model, 25 × 25 grid (reference for the rows below)</td><td>0.61</td><td>0.68</td><td>423.4</td><td>0.043</td><td>56</td><td>1</td></tr>
+<tr><td>Complexity 2+3, S_tr,max 0.2, A 0.5 m, 25 × 25</td><td>0.81</td><td>0.62</td><td>423.0</td><td>0.044</td><td>32</td><td>113</td></tr>
+<tr><td>Complexity 2+3, S_tr,max 0.1, 25 × 25</td><td>0.75</td><td>0.62</td><td>423.0</td><td>0.044</td><td>36</td><td>109</td></tr>
+<tr><td>Complexity 2+3, S_tr,max 0.3, 25 × 25</td><td>0.84</td><td>0.59</td><td>423.0</td><td>0.044</td><td>32</td><td>109</td></tr>
+<tr><td>Complexity 2+3, A 0.25 m, 25 × 25</td><td>0.79</td><td>0.54</td><td>423.4</td><td>0.044</td><td>32</td><td>40</td></tr>
+<tr><td>Complexity 2+3, A 1.0 m, 25 × 25</td><td>0.86</td><td>0.37</td><td>422.6</td><td>0.053</td><td>32</td><td>230</td></tr>
+<tr><td>Complexity 4, Panel 2 k field</td><td>0.60</td><td>0.70</td><td>423.5</td><td>0.051</td><td>42</td><td>31</td></tr>
+</tbody></table></div>
+<h3>Findings</h3>
+<ol>
+<li><strong>Oil mobility controls the 10-year state, not capillarity.</strong> Permeability and oil viscosity are the two strongest parameters, and they act in mirror image because both enter only through the oil conductivity K μ<sub>w</sub>/μ<sub>o</sub>, Eq. (1). Across the k range the lens grows from 26 m to 88 m and the oil at 015 falls from 0.90 m to 0.38 m. This contradicts the pre-run expectation that the oil would be close to capillary-gravity equilibrium after 10 years: it is still spreading, so the result depends on the product of oil conductivity and time.</li>
+<li><strong>Spill volume sets the amount.</strong> Doubling or halving V<sub>s</sub> moves the integrated oil at 015 from 0.44 m to 0.91 m and the lens from 28 m to 80 m.</li>
+<li><strong>Calibration direction.</strong> The observed lens (about 78 m, Panel 1) is longer than the default (52 m), and the observed oil at 015 (0.92 m) is larger than the default (0.66 m). Those need more oil and more mobility together, for example a larger V<sub>s</sub> with a larger k. Neither alone fits both.</li>
+<li><strong>Retention shape matters for oil above the water table.</strong> Lowering n from 3.12 to 2.2 roughly doubles the oil left in the unsaturated zone (0.079), but no core model setting reaches the observed 0.12. The unsaturated-zone oil needs a retention mechanism (Complexity 1 or 2), as Essaid et al. concluded.</li>
+<li><strong>Anisotropy slows drainage.</strong> k<sub>x</sub>/k<sub>z</sub> = 5 nearly doubles the unsaturated-zone oil (0.082) and shortens the lens, because the oil must drain vertically before it can spread.</li>
+<li><strong>Weak parameters.</strong> α, β<sub>ow</sub>, ρ<sub>o</sub>, release duration, water table gradient and S<sub>wr</sub> change the metrics by a few percent. For α, β<sub>ow</sub> and ρ<sub>o</sub> this is partly resolution: they shift the oil peak by centimeters, below the 0.2 m cell height, so peak elevation cannot register the change. A finer grid near the water table would be needed to test those expectations properly. Release duration does not matter because the 10-day release is short compared with 10 years of redistribution.</li>
+</ol>
+<h3>What the model complexity options add</h3><ul>
+<li><strong>Complexity 1 (residual oil)</strong> reproduces the oil left in the unsaturated zone: S<sub>or</sub> = 0.15 gives 0.16 above 424.2 m against 0.12 observed. With the default spill volume, though, most of the oil is held there, the peak drops to 0.20 and the lens shrinks to 26 m. Matching both requires a larger spill volume, which is consistent with the calibration direction above.</li>
+<li><strong>Complexity 2 and 3 (entrapment with a 0.5 m seasonal water table)</strong> keep oil near 015: the integrated oil rises from 0.61 m to 0.81 m on the same grid, and the lens is shorter because trapped oil cannot keep spreading. They do not add oil to the unsaturated zone, so they explain the smear zone near the water table, not the oil higher up.</li>
+<li><strong>Complexity 4 (Panel 2 permeability field)</strong> changes the profile shape only modestly at this resolution (oil at 015 0.60 m, unsaturated-zone oil 0.051).</li>
+</ul>

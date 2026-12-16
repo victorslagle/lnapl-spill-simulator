@@ -1,0 +1,67 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 1028" width="100%" role="img" font-family="Times New Roman, Georgia, serif" style="max-width:920px">
+<title>Chart B: one time step, function advance()</title><desc>Called by step 5 to 9 of Chart A. First guess, then repeated Picard passes: coefficients, assemble, solve, limit the change, test convergence. Returns converged, or not converged after 15 passes.</desc>
+<defs><marker id="fa140311274165680" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M2 1L8 5L2 9" fill="none" stroke="var(--ink)" stroke-width="1.5"/></marker></defs>
+<text x="30" y="30" font-size="19" fill="var(--ink)" text-anchor="start" font-weight="bold">Chart B. One time step: advance() and coupled_iteration()</text>
+<text x="30" y="54" font-size="13.5" fill="var(--muted)" text-anchor="start">Solves the backward Euler equations of one step [5.2.1]. K kr and C depend on the unknown heads, so they are</text>
+<text x="30" y="73" font-size="13.5" fill="var(--muted)" text-anchor="start">frozen at a guess, the linear system is solved, and the guess is updated until it stops changing (docs 6.4).</text>
+<rect x="80.0" y="106" width="400" height="44" rx="22.0" fill="var(--fc-term-f)" stroke="var(--fc-term-s)" stroke-width="1.2"/>
+<text x="280" y="131.5" font-size="15" fill="var(--fc-term-t)" text-anchor="middle" font-weight="bold">Enter advance(), called by Chart A (5)–(9)</text>
+<rect x="70.0" y="184" width="420" height="74" rx="2" fill="var(--fc-proc-f)" stroke="var(--fc-proc-s)" stroke-width="1.2"/>
+<text x="82.0" y="208.5" font-size="15" fill="var(--fc-proc-t)" text-anchor="start" font-weight="bold">(5) First guess, pass m = 1</text>
+<text x="82.0" y="225.5" font-size="13" fill="var(--fc-proc-u)" text-anchor="start">old heads plus last step change, scaled by Δt</text>
+<text x="82.0" y="241.5" font-size="12" fill="var(--fc-proc-u)" text-anchor="start" font-family="Consolas, Menlo, monospace">py advance · js advance · docs 5.3</text>
+<rect x="70.0" y="292" width="420" height="74" rx="2" fill="var(--fc-proc-f)" stroke="var(--fc-proc-s)" stroke-width="1.2"/>
+<text x="82.0" y="316.5" font-size="15" fill="var(--fc-proc-t)" text-anchor="start" font-weight="bold">(6) Coefficients at the guess</text>
+<text x="82.0" y="333.5" font-size="13" fill="var(--fc-proc-u)" text-anchor="start">S [3.4.4], [3.4.5], C [5.2.2], kr [3.5.1] [3.5.2], immobile oil</text>
+<text x="82.0" y="349.5" font-size="12" fill="var(--fc-proc-u)" text-anchor="start" font-family="Consolas, Menlo, monospace">py sat_jacobian · js satJac · docs 3.3, 3.4, 5.2</text>
+<rect x="70.0" y="400" width="420" height="74" rx="2" fill="var(--fc-proc-f)" stroke="var(--fc-proc-s)" stroke-width="1.2"/>
+<text x="82.0" y="424.5" font-size="15" fill="var(--fc-proc-t)" text-anchor="start" font-weight="bold">(7) Assemble the 2N × 2N system</text>
+<text x="82.0" y="441.5" font-size="13" fill="var(--fc-proc-u)" text-anchor="start">storage [5.2.1], face fluxes [6.2.1], upstream kr [5.2.3]</text>
+<text x="82.0" y="457.5" font-size="12" fill="var(--fc-proc-u)" text-anchor="start" font-family="Consolas, Menlo, monospace">py coupled_iteration · js coupledIteration · docs 6.2</text>
+<rect x="70.0" y="508" width="420" height="74" rx="2" fill="var(--fc-proc-f)" stroke="var(--fc-proc-s)" stroke-width="1.2"/>
+<text x="82.0" y="532.5" font-size="15" fill="var(--fc-proc-t)" text-anchor="start" font-weight="bold">(8) Solve the linear system</text>
+<text x="82.0" y="549.5" font-size="13" fill="var(--fc-proc-u)" text-anchor="start">Python sparse direct, browser BiCGSTAB + ILU(0)</text>
+<text x="82.0" y="565.5" font-size="12" fill="var(--fc-proc-u)" text-anchor="start" font-family="Consolas, Menlo, monospace">py spsolve · js bicgstab · docs 5.4, 6.4</text>
+<rect x="70.0" y="616" width="420" height="74" rx="2" fill="var(--fc-proc-f)" stroke="var(--fc-proc-s)" stroke-width="1.2"/>
+<text x="82.0" y="640.5" font-size="15" fill="var(--fc-proc-t)" text-anchor="start" font-weight="bold">(9) Limit the change</text>
+<text x="82.0" y="657.5" font-size="13" fill="var(--fc-proc-u)" text-anchor="start">cap |Δψ| at 1 m, enforce ψo ≥ ψo*</text>
+<text x="82.0" y="673.5" font-size="12" fill="var(--fc-proc-u)" text-anchor="start" font-family="Consolas, Menlo, monospace">py advance · js advance · docs 5.3</text>
+<polygon points="280,724 430.0,789.0 280,854 130.0,789.0" fill="var(--fc-dec-f)" stroke="var(--fc-dec-s)" stroke-width="1.2"/>
+<text x="280" y="776.5" font-size="15" fill="var(--fc-dec-t)" text-anchor="middle" font-weight="bold">(9) Converged?</text>
+<text x="280" y="793.5" font-size="13" fill="var(--fc-dec-u)" text-anchor="middle">|Δψ| &lt; 0.0001 m or</text>
+<text x="280" y="809.5" font-size="13" fill="var(--fc-dec-u)" text-anchor="middle">|ΔS| &lt; 0.00001</text>
+<rect x="150.0" y="888" width="260" height="50" rx="25.0" fill="var(--fc-term-f)" stroke="var(--fc-term-s)" stroke-width="1.2"/>
+<text x="280" y="908.5" font-size="15" fill="var(--fc-term-t)" text-anchor="middle" font-weight="bold">Return: converged</text>
+<text x="280" y="925.5" font-size="13" fill="var(--fc-term-u)" text-anchor="middle">to Chart A (10)</text>
+<path d="M280 150 L280 182" fill="none" stroke="var(--ink)" stroke-width="1.1" marker-end="url(#fa140311274165680)"/>
+<path d="M280 258 L280 290" fill="none" stroke="var(--ink)" stroke-width="1.1" marker-end="url(#fa140311274165680)"/>
+<path d="M280 366 L280 398" fill="none" stroke="var(--ink)" stroke-width="1.1" marker-end="url(#fa140311274165680)"/>
+<path d="M280 474 L280 506" fill="none" stroke="var(--ink)" stroke-width="1.1" marker-end="url(#fa140311274165680)"/>
+<path d="M280 582 L280 614" fill="none" stroke="var(--ink)" stroke-width="1.1" marker-end="url(#fa140311274165680)"/>
+<path d="M280 690 L280 722" fill="none" stroke="var(--ink)" stroke-width="1.1" marker-end="url(#fa140311274165680)"/>
+<path d="M280 854 L280 886" fill="none" stroke="var(--ink)" stroke-width="1.1" marker-end="url(#fa140311274165680)"/>
+<text x="288" y="872" font-size="12" fill="var(--muted)" text-anchor="start">Yes</text>
+<text x="438.0" y="781.0" font-size="12" fill="var(--muted)" text-anchor="start">No</text>
+<path d="M430.0 789.0 L588 789.0" fill="none" stroke="var(--ink)" stroke-width="1.1" marker-end="url(#fa140311274165680)"/>
+<polygon points="700,734.0 810.0,789.0 700,844.0 590.0,789.0" fill="var(--fc-dec-f)" stroke="var(--fc-dec-s)" stroke-width="1.2"/>
+<text x="700" y="792.5" font-size="15" fill="var(--fc-dec-t)" text-anchor="middle" font-weight="bold">m &lt; 15?</text>
+<text x="708" y="727.0" font-size="12" fill="var(--muted)" text-anchor="start">Yes: m = m + 1</text>
+<path d="M700 734.0 L700 329.0 L492.0 329.0" fill="none" stroke="var(--ink)" stroke-width="1.1" marker-end="url(#fa140311274165680)"/>
+<text x="608" y="559.0" font-size="12" fill="var(--muted)" text-anchor="start" font-weight="bold">Picard loop</text>
+<text x="708" y="861.0" font-size="12" fill="var(--muted)" text-anchor="start">No</text>
+<path d="M700 844.0 L700 886" fill="none" stroke="var(--ink)" stroke-width="1.1" marker-end="url(#fa140311274165680)"/>
+<rect x="570.0" y="888" width="260" height="50" rx="25.0" fill="var(--fc-term-f)" stroke="var(--fc-term-s)" stroke-width="1.2"/>
+<text x="700" y="908.5" font-size="15" fill="var(--fc-term-t)" text-anchor="middle" font-weight="bold">Return: not converged</text>
+<text x="700" y="925.5" font-size="13" fill="var(--fc-term-u)" text-anchor="middle">Chart A (10) halves Δt</text>
+<text x="40" y="972" font-size="12" fill="var(--muted)" text-anchor="start" font-weight="bold">Symbols (ISO 5807)</text>
+<rect x="40" y="982" width="34" height="18" rx="9" fill="var(--fc-term-f)" stroke="var(--fc-term-s)"/>
+<text x="82" y="995" font-size="12" fill="var(--muted)" text-anchor="start">Start or end</text>
+<polygon points="190.0,982 218.0,982 212.0,1000 184.0,1000" fill="var(--fc-io-f)" stroke="var(--fc-io-s)"/>
+<text x="226.0" y="995" font-size="12" fill="var(--muted)" text-anchor="start">Input or output</text>
+<rect x="347.5" y="982" width="34" height="18" rx="2" fill="var(--fc-proc-f)" stroke="var(--fc-proc-s)"/>
+<text x="389.5" y="995" font-size="12" fill="var(--muted)" text-anchor="start">Process</text>
+<rect x="459.0" y="982" width="34" height="18" rx="2" fill="var(--fc-pre-f)" stroke="var(--fc-pre-s)"/><line x1="464.0" y1="982" x2="464.0" y2="1000" stroke="var(--fc-pre-s)"/><line x1="488.0" y1="982" x2="488.0" y2="1000" stroke="var(--fc-pre-s)"/>
+<text x="501.0" y="995" font-size="12" fill="var(--muted)" text-anchor="start">Subroutine, own chart</text>
+<polygon points="678.5,980 695.5,991 678.5,1002 661.5,991" fill="var(--fc-dec-f)" stroke="var(--fc-dec-s)"/>
+<text x="703.5" y="995" font-size="12" fill="var(--muted)" text-anchor="start">Decision</text>
+</svg>

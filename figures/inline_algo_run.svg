@@ -1,0 +1,88 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 1542" width="100%" role="img" font-family="Times New Roman, Georgia, serif" style="max-width:920px">
+<title>Chart A: one model run, function run()</title><desc>Start, read inputs, set up, initial state, then the time loop: choose the time step, set boundary values, solve the time step (Chart B), check it, accept and record, repeat until the end time, then write output.</desc>
+<defs><marker id="fa140311274491232" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M2 1L8 5L2 9" fill="none" stroke="var(--ink)" stroke-width="1.5"/></marker></defs>
+<text x="30" y="30" font-size="19" fill="var(--ink)" text-anchor="start" font-weight="bold">Chart A. One model run: run() in bemidji_lnapl.py and solver_core.js</text>
+<text x="30" y="54" font-size="13.5" fill="var(--muted)" text-anchor="start">Time scheme: fully implicit (backward Euler). Every flux is evaluated at the new time t + Δt [5.2.1], so each</text>
+<text x="30" y="73" font-size="13.5" fill="var(--muted)" text-anchor="start">step is a nonlinear system for the new heads, solved by Picard iteration in Chart B. Stable for any Δt (docs 6.3).</text>
+<rect x="120.0" y="106" width="320" height="44" rx="22.0" fill="var(--fc-term-f)" stroke="var(--fc-term-s)" stroke-width="1.2"/>
+<text x="280" y="131.5" font-size="15" fill="var(--fc-term-t)" text-anchor="middle" font-weight="bold">Start: run(params, options)</text>
+<polygon points="84.0,184 490.0,184 476.0,242 70.0,242" fill="var(--fc-io-f)" stroke="var(--fc-io-s)" stroke-width="1.2"/>
+<text x="280" y="208.5" font-size="15" fill="var(--fc-io-t)" text-anchor="middle" font-weight="bold">Input: parameters and options</text>
+<text x="280" y="225.5" font-size="13" fill="var(--fc-io-u)" text-anchor="middle">defaults.json or page settings, Panel 2 k field</text>
+<rect x="70.0" y="276" width="420" height="74" rx="2" fill="var(--fc-proc-f)" stroke="var(--fc-proc-s)" stroke-width="1.2"/>
+<text x="82.0" y="300.5" font-size="15" fill="var(--fc-proc-t)" text-anchor="start" font-weight="bold">(1) Set up grid and properties</text>
+<text x="82.0" y="317.5" font-size="13" fill="var(--fc-proc-u)" text-anchor="start">cells, faces, K [3.2.3], harmonic face K [5.1.1]</text>
+<text x="82.0" y="333.5" font-size="12" fill="var(--fc-proc-u)" text-anchor="start" font-family="Consolas, Menlo, monospace">py Model.__init__ · js buildModel · docs 5.1, 6.2</text>
+<rect x="70.0" y="384" width="420" height="74" rx="2" fill="var(--fc-proc-f)" stroke="var(--fc-proc-s)" stroke-width="1.2"/>
+<text x="82.0" y="408.5" font-size="15" fill="var(--fc-proc-t)" text-anchor="start" font-weight="bold">(2) Initial state</text>
+<text x="82.0" y="425.5" font-size="13" fill="var(--fc-proc-u)" text-anchor="start">hydrostatic water, no oil, ψo = ψo* [3.4.9]</text>
+<text x="82.0" y="441.5" font-size="12" fill="var(--fc-proc-u)" text-anchor="start" font-family="Consolas, Menlo, monospace">py Model.initial_state · js run · docs 3.3</text>
+<rect x="70.0" y="492" width="420" height="74" rx="2" fill="var(--fc-proc-f)" stroke="var(--fc-proc-s)" stroke-width="1.2"/>
+<text x="82.0" y="516.5" font-size="15" fill="var(--fc-proc-t)" text-anchor="start" font-weight="bold">(3) Choose the time step Δt</text>
+<text x="82.0" y="533.5" font-size="13" fill="var(--fc-proc-u)" text-anchor="start">≤ 0.5 d during the spill, ≤ 30 d after, hit output times</text>
+<text x="82.0" y="549.5" font-size="12" fill="var(--fc-proc-u)" text-anchor="start" font-family="Consolas, Menlo, monospace">py run · js run · docs 5.3, 6.3</text>
+<rect x="70.0" y="600" width="420" height="74" rx="2" fill="var(--fc-proc-f)" stroke="var(--fc-proc-s)" stroke-width="1.2"/>
+<text x="82.0" y="624.5" font-size="15" fill="var(--fc-proc-t)" text-anchor="start" font-weight="bold">(4) Boundary values at t + Δt</text>
+<text x="82.0" y="641.5" font-size="13" fill="var(--fc-proc-u)" text-anchor="start">side heads [7.1.3], spill source, immobile oil</text>
+<text x="82.0" y="657.5" font-size="12" fill="var(--fc-proc-u)" text-anchor="start" font-family="Consolas, Menlo, monospace">py field_bc · js boundaryHead · docs 5.3, 6.2</text>
+<rect x="70.0" y="708" width="420" height="74" rx="2" fill="var(--fc-pre-f)" stroke="var(--fc-pre-s)" stroke-width="1.6"/>
+<line x1="80.0" y1="708" x2="80.0" y2="782" stroke="var(--fc-pre-s)" stroke-width="1.2"/>
+<line x1="480.0" y1="708" x2="480.0" y2="782" stroke="var(--fc-pre-s)" stroke-width="1.2"/>
+<text x="90.0" y="732.5" font-size="15" fill="var(--fc-pre-t)" text-anchor="start" font-weight="bold">(5)–(9) Solve the time step</text>
+<text x="90.0" y="749.5" font-size="13" fill="var(--fc-pre-u)" text-anchor="start">nonlinear implicit system, Picard loop in Chart B</text>
+<text x="90.0" y="765.5" font-size="12" fill="var(--fc-pre-u)" text-anchor="start" font-family="Consolas, Menlo, monospace">py advance · js advance · docs 6.4</text>
+<polygon points="280,816 430.0,874.0 280,932 130.0,874.0" fill="var(--fc-dec-f)" stroke="var(--fc-dec-s)" stroke-width="1.2"/>
+<text x="280" y="869.0" font-size="15" fill="var(--fc-dec-t)" text-anchor="middle" font-weight="bold">(10) Converged and</text>
+<text x="280" y="886.0" font-size="15" fill="var(--fc-dec-t)" text-anchor="middle" font-weight="bold">every ΔS ≤ 0.2?</text>
+<rect x="70.0" y="966" width="420" height="74" rx="2" fill="var(--fc-proc-f)" stroke="var(--fc-proc-s)" stroke-width="1.2"/>
+<text x="82.0" y="990.5" font-size="15" fill="var(--fc-proc-t)" text-anchor="start" font-weight="bold">(11) Accept the step</text>
+<text x="82.0" y="1007.5" font-size="13" fill="var(--fc-proc-u)" text-anchor="start">update S, trap oil [7.1.2], t = t + Δt, adapt Δt</text>
+<text x="82.0" y="1023.5" font-size="12" fill="var(--fc-proc-u)" text-anchor="start" font-family="Consolas, Menlo, monospace">py run · js run · docs 5.3, 7.1</text>
+<rect x="70.0" y="1074" width="420" height="74" rx="2" fill="var(--fc-proc-f)" stroke="var(--fc-proc-s)" stroke-width="1.2"/>
+<text x="82.0" y="1098.5" font-size="15" fill="var(--fc-proc-t)" text-anchor="start" font-weight="bold">(12) Record</text>
+<text x="82.0" y="1115.5" font-size="13" fill="var(--fc-proc-u)" text-anchor="start">oil mass balance (V3), snapshots at output times</text>
+<text x="82.0" y="1131.5" font-size="12" fill="var(--fc-proc-u)" text-anchor="start" font-family="Consolas, Menlo, monospace">py run, _snapshot · js run · docs 10</text>
+<polygon points="280,1182 400.0,1232.0 280,1282 160.0,1232.0" fill="var(--fc-dec-f)" stroke="var(--fc-dec-s)" stroke-width="1.2"/>
+<text x="280" y="1235.5" font-size="15" fill="var(--fc-dec-t)" text-anchor="middle" font-weight="bold">t &lt; t_end?</text>
+<polygon points="84.0,1316 490.0,1316 476.0,1374 70.0,1374" fill="var(--fc-io-f)" stroke="var(--fc-io-s)" stroke-width="1.2"/>
+<text x="280" y="1340.5" font-size="15" fill="var(--fc-io-t)" text-anchor="middle" font-weight="bold">(13) Output</text>
+<text x="280" y="1357.5" font-size="13" fill="var(--fc-io-u)" text-anchor="middle">fields, 015 profile, mass history, statistics</text>
+<rect x="180.0" y="1408" width="200" height="44" rx="22.0" fill="var(--fc-term-f)" stroke="var(--fc-term-s)" stroke-width="1.2"/>
+<text x="280" y="1433.5" font-size="15" fill="var(--fc-term-t)" text-anchor="middle" font-weight="bold">End</text>
+<path d="M280 150 L280 182" fill="none" stroke="var(--ink)" stroke-width="1.1" marker-end="url(#fa140311274491232)"/>
+<path d="M280 242 L280 274" fill="none" stroke="var(--ink)" stroke-width="1.1" marker-end="url(#fa140311274491232)"/>
+<path d="M280 350 L280 382" fill="none" stroke="var(--ink)" stroke-width="1.1" marker-end="url(#fa140311274491232)"/>
+<path d="M280 458 L280 490" fill="none" stroke="var(--ink)" stroke-width="1.1" marker-end="url(#fa140311274491232)"/>
+<path d="M280 566 L280 598" fill="none" stroke="var(--ink)" stroke-width="1.1" marker-end="url(#fa140311274491232)"/>
+<path d="M280 674 L280 706" fill="none" stroke="var(--ink)" stroke-width="1.1" marker-end="url(#fa140311274491232)"/>
+<path d="M280 782 L280 814" fill="none" stroke="var(--ink)" stroke-width="1.1" marker-end="url(#fa140311274491232)"/>
+<path d="M280 932 L280 964" fill="none" stroke="var(--ink)" stroke-width="1.1" marker-end="url(#fa140311274491232)"/>
+<path d="M280 1040 L280 1072" fill="none" stroke="var(--ink)" stroke-width="1.1" marker-end="url(#fa140311274491232)"/>
+<path d="M280 1148 L280 1180" fill="none" stroke="var(--ink)" stroke-width="1.1" marker-end="url(#fa140311274491232)"/>
+<path d="M280 1282 L280 1314" fill="none" stroke="var(--ink)" stroke-width="1.1" marker-end="url(#fa140311274491232)"/>
+<path d="M280 1374 L280 1406" fill="none" stroke="var(--ink)" stroke-width="1.1" marker-end="url(#fa140311274491232)"/>
+<text x="288" y="952" font-size="12" fill="var(--muted)" text-anchor="start">Yes</text>
+<text x="288" y="1302" font-size="12" fill="var(--muted)" text-anchor="start">No</text>
+<text x="438.0" y="866.0" font-size="12" fill="var(--muted)" text-anchor="start">No</text>
+<path d="M430.0 874.0 L558 874.0" fill="none" stroke="var(--ink)" stroke-width="1.1" marker-end="url(#fa140311274491232)"/>
+<rect x="560.0" y="844.0" width="200" height="60" rx="2" fill="var(--fc-proc-f)" stroke="var(--fc-proc-s)" stroke-width="1.2"/>
+<text x="660" y="869.5" font-size="15" fill="var(--fc-proc-t)" text-anchor="middle" font-weight="bold">Halve Δt, retry</text>
+<text x="660" y="886.5" font-size="13" fill="var(--fc-proc-u)" text-anchor="middle">counts a cut</text>
+<path d="M660 844.0 L660 637.0 L492.0 637.0" fill="none" stroke="var(--ink)" stroke-width="1.1" marker-end="url(#fa140311274491232)"/>
+<text x="408.0" y="1224.0" font-size="12" fill="var(--muted)" text-anchor="start">Yes: next time step</text>
+<path d="M400.0 1232.0 L850 1232.0 L850 529.0 L492.0 529.0" fill="none" stroke="var(--ink)" stroke-width="1.1" marker-end="url(#fa140311274491232)"/>
+<text x="858" y="862.0" font-size="12" fill="var(--muted)" text-anchor="start" font-weight="bold">Time</text>
+<text x="858" y="877.0" font-size="12" fill="var(--muted)" text-anchor="start" font-weight="bold">loop</text>
+<text x="668" y="740.5" font-size="12" fill="var(--muted)" text-anchor="start" font-weight="bold">Retry</text>
+<text x="40" y="1486" font-size="12" fill="var(--muted)" text-anchor="start" font-weight="bold">Symbols (ISO 5807)</text>
+<rect x="40" y="1496" width="34" height="18" rx="9" fill="var(--fc-term-f)" stroke="var(--fc-term-s)"/>
+<text x="82" y="1509" font-size="12" fill="var(--muted)" text-anchor="start">Start or end</text>
+<polygon points="190.0,1496 218.0,1496 212.0,1514 184.0,1514" fill="var(--fc-io-f)" stroke="var(--fc-io-s)"/>
+<text x="226.0" y="1509" font-size="12" fill="var(--muted)" text-anchor="start">Input or output</text>
+<rect x="347.5" y="1496" width="34" height="18" rx="2" fill="var(--fc-proc-f)" stroke="var(--fc-proc-s)"/>
+<text x="389.5" y="1509" font-size="12" fill="var(--muted)" text-anchor="start">Process</text>
+<rect x="459.0" y="1496" width="34" height="18" rx="2" fill="var(--fc-pre-f)" stroke="var(--fc-pre-s)"/><line x1="464.0" y1="1496" x2="464.0" y2="1514" stroke="var(--fc-pre-s)"/><line x1="488.0" y1="1496" x2="488.0" y2="1514" stroke="var(--fc-pre-s)"/>
+<text x="501.0" y="1509" font-size="12" fill="var(--muted)" text-anchor="start">Subroutine, own chart</text>
+<polygon points="678.5,1494 695.5,1505 678.5,1516 661.5,1505" fill="var(--fc-dec-f)" stroke="var(--fc-dec-s)"/>
+<text x="703.5" y="1509" font-size="12" fill="var(--muted)" text-anchor="start">Decision</text>
+</svg>

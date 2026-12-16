@@ -1,0 +1,485 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LNAPL Spill Simulator: documentation</title>
+<meta name="claude:search" content="Technical documentation for a two-dimensional oil-water groundwater model of a crude oil spill: purpose, data sources and digitization, governing equations, material relations, numerical method, mechanisms, parameters with source labels, sensitivity analysis, verification checks and limitations. Serif engineering report styling with equations and source figures.">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<script>try{var t=localStorage.getItem('lnapl_theme');if(t==='light'||t==='dark')document.documentElement.setAttribute('data-theme',t);}catch(e){}</script>
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#FAF9F6,#1C1B19);--ink:light-dark(#2C2C2A,#ECEAE3);--muted:light-dark(#5F5E5A,#A9A69C);--panel:light-dark(#F0EEE6,#262420);--line:light-dark(#D8D5C9,#3D3A32);--obs:#D55E00;--mod:#0072B2;--ben:#009E73}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 'Times New Roman',Georgia,serif;overflow-x:clip}
+main{max-width:980px;margin:0 auto;padding:22px clamp(14px,3vw,30px) 60px}
+a{color:var(--mod)}
+h1{font-size:26px;font-weight:600;margin:0 0 4px;line-height:1.2}
+h2{font-size:21px;font-weight:600;margin:34px 0 8px;border-bottom:1px solid var(--line);padding-bottom:4px}
+h3{font-size:17px;margin:20px 0 6px}
+.sub{color:var(--muted);font-style:italic;margin:0 0 12px}
+.scroll{overflow-x:auto}
+nav.scroll{display:flex;gap:6px 14px;white-space:nowrap;font-size:15px;padding:8px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line);margin:10px 0 6px;background:var(--bg)}
+@media(min-width:900px){nav.scroll{position:sticky;top:0;z-index:2}}
+html{scroll-padding-top:56px}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{border-bottom:1px solid var(--line);padding:5px 6px;text-align:left;vertical-align:top}
+th{font-size:13px;text-transform:uppercase;letter-spacing:.03em;color:var(--muted)}
+.tag{font-size:12px;font-weight:bold;color:var(--muted);border:1px solid var(--line);border-radius:3px;padding:0 4px}
+figure{margin:12px 0}
+figure img{max-width:100%;height:auto;border:1px solid var(--line);border-radius:4px;background:#fff}
+figcaption{font-size:14px;color:var(--muted)}
+.callout{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:12px 16px;margin:12px 0}
+.pass{color:var(--ben);font-weight:bold}.fail{color:var(--obs);font-weight:bold}
+.eq{overflow-x:auto;padding:2px 0}
+code{font-size:14px;overflow-wrap:anywhere}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--muted)}.stack td:empty{display:none}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.themebtn{font-size:13.5px;min-height:30px;padding:3px 10px;margin-left:10px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:12px}.fcard{border:1px solid var(--line);border-radius:6px;padding:10px 14px;background:var(--panel)}.fcard h3{margin:2px 0 4px}.fcard p{margin:0 0 6px;font-size:15px}.fcard dl{display:grid;grid-template-columns:auto 1fr;gap:2px 10px;margin:0;font-size:14px}.fcard dt{color:var(--muted)}.fcard dd{margin:0}
+nav.scroll a{flex:none}
+figcaption em{color:var(--ink)}
+.ainote{border:1px solid #E69F00;border-left:5px solid #E69F00;background:light-dark(#FFF6E5,#2E2614);color:var(--ink,#2C2C2A);border-radius:5px;padding:8px 12px;margin:8px 0 12px;font-size:14.5px;line-height:1.45}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<main>
+<p style="margin:0 0 8px"><a href="index.html">&larr; Back to the model</a> &middot; <a href="results.html">Results</a></p>
+<div style="display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:8px"><h1>LNAPL Spill Simulator: how it works</h1><button type="button" id="themeBtn" class="themebtn" title="Switch between automatic (follows your system), light and dark color schemes" aria-label="Color scheme: automatic">◐ Auto</button></div>
+<div class="ainote" role="note"><strong>AI-assisted code, validation in progress.</strong> This simulator and its documentation were written with AI assistance (Claude, Anthropic) and reviewed by the author, Victor Slagle. The verification checks pass, but the model has not been independently validated. Check results against independent calculations or field data before relying on them. <a href="docs.html#verification">Verification status</a>.</div>
+<p class="sub">Under-the-hood description of the interactive model and its Python reference script: purpose, data, equations, numerics, assumptions, verification and limitations. Results and discussion are in the technical memorandum.</p>
+<div class="callout"><strong>In one paragraph.</strong> The LNAPL Spill Simulator solves water and oil flow in a 2D vertical cross-section with air held at atmospheric pressure, using three-phase capillary scaling. It is checked against a case study, the 1979 Bemidji, Minnesota crude oil spill, whose hydraulic properties come from digitizing the USGS posters. With uniform properties and no hysteresis it closely reproduces the published uniform-property simulation at borehole 015. Optional mechanisms add residual oil, entrapment, a fluctuating water table and the measured permeability field, to test which of them explain the oil the uniform model leaves out.</div>
+<nav class="scroll" aria-label="Sections"><a href="#purpose">Purpose</a><a href="#data">Data</a><a href="#equations">Equations</a><a href="#course">Notation</a><a href="#parameters">Parameters</a><a href="#numerics">Numerics</a><a href="#code">Numerical solution</a><a href="#tiers">Added processes</a><a href="#calibration">Calibration</a><a href="#sensitivity">Sensitivity</a><a href="#verification">Verification</a><a href="#limitations">Limitations</a><a href="#reference">Function reference</a><a href="#files">Files</a><a href="#references">References</a></nav>
+
+<h2 id="purpose">1 Purpose and scope</h2>
+<p>The simulator models an LNAPL release at the ground surface for any site whose soil, fluid, spill and water table parameters are entered. The default parameters are the case study used to check it against observations. In 1979 a crude oil pipeline ruptured near Bemidji, Minnesota. Oil infiltrated through about 6 m of glacial outwash sand and spread laterally at the water table. About 10 years later the USGS cored a transect through the north oil pool and measured oil saturation (Panel 1). Essaid et al. (1993) simulated the oil distribution with a 2D multiphase model and found that uniform properties under-predict the oil retained above the water table.</p>
+<p>For the case study, the project rebuilds that model from public material to see how much of the observed oil distribution each physical process explains. The base model reproduces the published benchmark. The added physical processes test the mechanisms the uniform model leaves out.</p>
+
+<h2 id="data">2 Data sources and digitization</h2>
+<p>The 1993 paper is not openly accessible. All site data come from four USGS poster panels (Herkelrath, Essaid and Dillard), which are public. Each derived value carries the label <span class="tag">D</span>.</p>
+<table class="stack"><thead><tr><th>Panel</th><th>What was taken</th><th>Result</th></tr></thead><tbody>
+<tr><td>1</td><td>Cross-section of observed oil saturation, wells 018 to 013, land surface, water table</td><td>Model coordinates (015 at x = 47.3 m), spill footprint 30 to 52 m (extent of oil above 424 m), water table 423.40 m at x = 0 falling to 423.26 m at x = 85 m (gradient 0.0017)</td></tr>
+<tr><td>2</td><td>Color map of log<sub>10</sub> k on the 120 m transect</td><td>Each pixel matched to the nearest color bar swatch (91% matched). Mean log<sub>10</sub> k = −11.55, so k = 2.8 × 10<sup>−12</sup> m². Gridded field used in heterogeneous permeability.</td></tr>
+<tr><td>3</td><td>Air-water drying curve and oil-water curves</td><td>van Genuchten fit α = 6.26 1/m, n<sub>vG</sub> = 3.12 (RMSE 0.0014). Oil-water scaling β<sub>ow</sub> = 2.65. Maximum trapped oil S<sub>tr,max</sub> = 0.2 (wetting curves start at S<sub>w</sub> = 0.8).</td></tr>
+<tr><td>4</td><td>Oil saturation profiles at borehole 015</td><td>Observed profile and Essaid uniform-property simulation, traced from the bar outlines. Calibration targets.</td></tr>
+</tbody></table>
+<figure><img src="__FIG_FIT__" alt="Digitized Panel 3 capillary curves with fitted van Genuchten curves"><figcaption><em>Figure 1: Fitted Capillary Pressure Curves, Case Study.</em> Panel 3 curves digitized and fitted. The oil-water curve is the air-water curve with capillary head multiplied by β<sub>ow</sub>, [3.4.4], [3.4.5].</figcaption></figure>
+<div class="scroll" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:12px">
+<figure><img src="__IMG_P2__" alt="USGS Panel 2 permeability map"><figcaption><em>Figure 2: Estimated Permeability, Case Study (USGS Panel 2).</em> Estimated permeability along the main transect.</figcaption></figure>
+<figure><img src="__IMG_P3__" alt="USGS Panel 3 capillary pressure scaling curves"><figcaption><em>Figure 3: Capillary Pressure Scaling (USGS Panel 3).</em> Capillary pressure curve scaling and the hysteretic oil-water curves.</figcaption></figure>
+</div>
+
+<h2 id="equations">3 Governing equations</h2>
+<p>The model starts from the multiphase flow equations for immiscible fluids in a porous medium[[cite:L25]] and reduces them, one assumption per step, to the two equations the code solves. With no oil present the result is the unsaturated flow (Richards) equation[[cite:L26]], which is the first check of the reduction.</p>
+
+<h3>3.1 Multiphase flow equations</h3>
+<p>One mass balance per fluid <span class="m">i</span>, with <span class="m">i = w</span> (water), <span class="m">a</span> (air) and <span class="m">o</span> (NAPL)[[cite:L25]]:</p>
+<div class="eq md">\frac{\partial}{\partial x}\left(\frac{k\,k_{ri}}{\mu_i}\,\frac{\partial P_i}{\partial x}\right) + \frac{\partial}{\partial y}\left(\frac{k\,k_{ri}}{\mu_i}\,\frac{\partial P_i}{\partial y}\right) + \frac{\partial}{\partial z}\left[\frac{k\,k_{ri}}{\mu_i}\left(\frac{\partial P_i}{\partial z} + \rho_i\,g\right)\right] = \frac{\partial\,(n\,S_i)}{\partial t} \tag*{[3.1.1]}</div>
+<p>These are 3 equations in 6 unknowns (<span class="m">P_i</span>, <span class="m">S_i</span>). The saturations fill the pore space,</p>
+<div class="eq md">S_a + S_w + S_o = 1 \tag*{[3.1.2]}</div>
+<p>and two capillary pressure relations tie the pressures to the saturations,</p>
+<div class="eq md">P_{C,ow} = P_o - P_w = P_{C,ow}(S_w) \tag*{[3.1.3]}</div>
+<div class="eq md">P_{C,ao} = P_a - P_o = P_{C,ao}(S_a) \tag*{[3.1.4]}</div>
+<p>with the relative permeabilities <span class="m">k_{ri}(S)</span> as the remaining constitutive relations (Sections 3.4 and 3.5).</p>
+
+<h3>3.2 Reduction to the model equations</h3>
+<ol>
+<li>2D vertical cross-section (A1): the <span class="m">y</span> term is dropped.</li>
+<li>Passive air (A2): <span class="m">P_a = 0</span> everywhere, so the air equation is not solved and <span class="m">S_a = 1 - S_w - S_o</span> follows from [3.1.2]. Two equations remain, <span class="m">i = w, o</span>.</li>
+<li>Pressure to head: substitute <span class="m">P_i = \rho_w g\,\psi_i</span>, where <span class="m">\psi_i</span> is the pressure head in water-equivalent meters, and use the hydraulic conductivity [3.2.3]. The vertical flux coefficient becomes <span class="m">\frac{k\,k_{ri}}{\mu_i}\left(\rho_w g\frac{\partial\psi_i}{\partial z} + \rho_i g\right) = K\,\frac{\mu_w}{\mu_i}\,k_{ri}\,\frac{\partial}{\partial z}\left(\psi_i + \frac{\rho_i}{\rho_w}z\right)</span>, and the horizontal one the same without the gravity term.</li>
+<li>Incompressible fluids and matrix (A3): <span class="m">n</span> is constant, so <span class="m">\partial(nS_i)/\partial t = n\,\partial S_i/\partial t</span>.</li>
+<li>The spill is added as the source <span class="m">Q_i/V</span> (A8).</li>
+</ol>
+<p>Step 3 gives Darcy's law for each liquid,</p>
+<div class="eq md">\mathbf{q}_w = -K\,k_{rw}\,\nabla(\psi_w + z) \tag*{[3.2.1]}</div>
+<div class="eq md">\mathbf{q}_o = -K\,\frac{\mu_w}{\mu_o}\,k_{ro}\,\nabla\!\left(\psi_o + \frac{\rho_o}{\rho_w} z\right) \tag*{[3.2.2]}</div>
+<div class="eq md">K = \frac{k\,\rho_w\,g}{\mu_w} \tag*{[3.2.3]}</div>
+<p>Dimensions: <span class="m">[K] = \frac{\text{m}^2\,(\text{kg/m}^3)(\text{m/s}^2)}{\text{Pa}\cdot\text{s}} = \text{m/s}</span> because <span class="m">\text{Pa} = \text{kg}/(\text{m}\cdot\text{s}^2)</span>. Head gradients are dimensionless, so <span class="m">[\mathbf{q}] = \text{m/s}</span>. The substitution leaves the flux unchanged: <span class="m">\left[\frac{k\,k_r}{\mu}\frac{\partial P}{\partial x}\right] = \frac{\text{m}^2}{\text{Pa}\cdot\text{s}}\cdot\frac{\text{Pa}}{\text{m}} = \text{m/s}</span>.</p>
+<p>Steps 4 and 5 give the mass balance for each liquid,</p>
+<div class="eq md">n\,\frac{\partial S_i}{\partial t} + \nabla\cdot\mathbf{q}_i = \frac{Q_i}{V}, \qquad i = w,\,o \tag*{[3.2.4]}</div>
+<p>and substituting [3.2.1] and [3.2.2] into [3.2.4] gives the governing equations, two coupled nonlinear PDEs in the unknowns <span class="m">\psi_w(x,z,t)</span> and <span class="m">\psi_o(x,z,t)</span> [m]. In mixed form (storage in saturation, flux in pressure head), for <span class="m">i \in \{w, o\}</span> on <span class="m">\Omega = (0, L_x) \times (z_{bot}, z_{top})</span> and <span class="m">0 &lt; t \le t_{end}</span> (case study: 0 to 100 m by 420 to 430 m):</p>
+<div class="eq md">n\,\frac{\partial S_i(\psi_w,\psi_o)}{\partial t} = \nabla\cdot\left[K\,\frac{\mu_w}{\mu_i}\,k_{ri}(S_w,S_o)\,\nabla\!\left(\psi_i + \frac{\rho_i}{\rho_w}\,z\right)\right] + \frac{Q_i}{V} \tag*{[3.2.5]}</div>
+<p>With each term named, the water and oil equations read</p>
+<div class="eq md">\underbrace{n\,\frac{\partial S_w}{\partial t}}_{\text{storage}} = \underbrace{\nabla\cdot\left(K\,k_{rw}\,\nabla\psi_w\right)}_{\text{pressure-driven flow}} + \underbrace{\frac{\partial}{\partial z}\left(K_z\,k_{rw}\right)}_{\text{gravity drainage}} + \underbrace{\frac{Q_w}{V}}_{\text{source}} \tag*{[3.2.6]}</div>
+<div class="eq md">\underbrace{n\,\frac{\partial S_o}{\partial t}}_{\text{storage}} = \underbrace{\nabla\cdot\left(K\,\frac{\mu_w}{\mu_o}\,k_{ro}\,\nabla\psi_o\right)}_{\text{pressure-driven flow}} + \underbrace{\frac{\partial}{\partial z}\left(K_z\,\frac{\mu_w}{\mu_o}\,\frac{\rho_o}{\rho_w}\,k_{ro}\right)}_{\text{gravity drainage}} + \underbrace{\frac{Q_o}{V}}_{\text{spill}} \tag*{[3.2.7]}</div>
+<p>Each term has units of 1/s. Storage is computed in steps (6) and (7) of the algorithm, both flow terms in step (7) as face fluxes [6.2.1], and the spill source in step (4). Type: degenerate parabolic. Where a cell is water-saturated and oil-free, <span class="m">\partial S/\partial\psi = 0</span> and the equation is elliptic (Laplace)[[cite:L22]], which is why the time stepping must be implicit (Section 6.3).</p>
+<p>Check: with no oil (<span class="m">S_o = 0</span>) the water equation [3.2.6] is the unsaturated flow equation with zero specific storage[[cite:L26]],</p>
+<div class="eq md">\frac{\partial}{\partial x}\left[K(\psi)\,\frac{\partial \psi}{\partial x}\right] + \frac{\partial}{\partial z}\left[K(\psi)\left(\frac{\partial \psi}{\partial z} + 1\right)\right] = C(\psi)\,\frac{\partial \psi}{\partial t} \tag*{[3.2.8]}</div>
+<p>where <span class="m">K(\psi) = K\,k_{rw}</span>, the water content is <span class="m">\theta = n\,S_w</span>, the specific moisture capacity is <span class="m">C = d\theta/d\psi</span> and <span class="m">h = z + \psi</span> is the total head. Verification H3 and H4 (Section 10) test this limit.</p>
+
+<h3>3.3 Boundary and initial conditions</h3>
+<div class="eq md">\psi_w = h_b(x,t) - z \quad \text{on } x = 0 \text{ and } x = L_x \tag*{[3.3.1]}</div>
+<div class="eq md">h_b(x,t) = z_{wt,0} - i\,x + A\sin(2\pi t/T_p) \tag*{[3.3.2]}</div>
+<div class="eq md">\mathbf{q}_w\cdot\mathbf{n} = 0 \quad \text{on the top and bottom boundaries} \tag*{[3.3.3]}</div>
+<div class="eq md">\mathbf{q}_o\cdot\mathbf{n} = -\frac{V_s}{W_s\,t_s} \quad \text{on } x_0 \le x \le x_1,\ z = z_{top},\ t \le t_s, \text{ and } 0 \text{ on every other boundary} \tag*{[3.3.4]}</div>
+<div class="eq md">\psi_w(x,z,0) = z_{wt,0} - i\,x - z \tag*{[3.3.5]}</div>
+<div class="eq md">\psi_o(x,z,0) = \psi_o^*(\psi_w) \tag*{[3.3.6]}</div>
+<p>[3.3.5] and [3.3.6] are hydrostatic water with no oil. <span class="m">A = 0</span> unless water table fluctuation is on. In the code the spill flux [3.3.4] enters as the source <span class="m">Q_o/V</span> in the top row of cells. Case study values: <span class="m">z_{wt,0} = 423.4</span> m, <span class="m">i = 0.0017</span>, footprint 30 to 52 m.</p>
+
+<h3>3.4 Capillary relations with passive air</h3>
+<p>The capillary pressures [3.1.3] and [3.1.4] as heads, with <span class="m">P_a = 0</span>:</p>
+<div class="eq md">\psi_{C,ao} = \frac{P_{C,ao}}{\rho_w g} = -\psi_o \tag*{[3.4.1]}</div>
+<div class="eq md">\psi_{C,ow} = \frac{P_{C,ow}}{\rho_w g} = \psi_o - \psi_w \tag*{[3.4.2]}</div>
+<p>Effective saturation, scaled van Genuchten retention[[cite:VG80]] in the three-phase form of Parker et al.[[cite:P87,LP88]]:</p>
+<div class="eq md">\bar S = \frac{S - S_{wr}}{1 - S_{wr}} \tag*{[3.4.3]}</div>
+<div class="eq md">\bar S_w = \left[1 + (\alpha\,\beta_{ow}\,\psi_{C,ow})^{n_{vG}}\right]^{-m} \tag*{[3.4.4]}</div>
+<div class="eq md">\bar S_t = \left[1 + (\alpha\,\beta_{ao}\,\psi_{C,ao})^{n_{vG}}\right]^{-m} \tag*{[3.4.5]}</div>
+<div class="eq md">m = 1 - \frac{1}{n_{vG}} \tag*{[3.4.6]}</div>
+<div class="eq md">\beta_{ow} = \frac{\sigma_{aw}}{\sigma_{ow}} \tag*{[3.4.7]}</div>
+<div class="eq md">\frac{1}{\beta_{ao}} + \frac{1}{\beta_{ow}} = 1 \tag*{[3.4.8]}</div>
+<p>The closure [3.4.8] is the limit of zero spreading coefficient[[cite:L25]], <span class="m">\Sigma = \sigma_{aw} - \sigma_{ow} - \sigma_{ao} = 0</span>: oil spreads on water, so <span class="m">\sigma_{aw} = \sigma_{ao} + \sigma_{ow}</span>, and dividing by <span class="m">\sigma_{aw}</span> gives [3.4.8]. It makes the air-oil and oil-water curves collapse onto the air-water curve when no oil is present. A cell holds no oil while <span class="m">\psi_o \le \psi_o^*</span>, with the threshold</p>
+<div class="eq md">\psi_o^* = \begin{cases} \psi_w/\beta_{ao}, & \psi_w < 0 \text{ (above the water table)} \\ \psi_w, & \psi_w \ge 0 \text{ (below it)} \end{cases} \tag*{[3.4.9]}</div>
+<p>The solver clamps <span class="m">\psi_o</span> at that threshold so oil cannot have negative saturation.</p>
+
+<h3>3.5 Relative permeability</h3>
+<div class="eq md">k_{rw} = \bar S_w^{1/2}\left[1 - \left(1 - \bar S_w^{1/m}\right)^m\right]^2  \tag*{[3.5.1]}</div>
+<div class="eq md">k_{ro} = \left(\bar S_t - \bar S_w\right)^{1/2}\left[\left(1 - \bar S_w^{1/m}\right)^m - \left(1 - \bar S_t^{1/m}\right)^m\right]^2  \tag*{[3.5.2]}</div>
+<p>[3.5.1] is Mualem's model[[cite:M76]] and [3.5.2] its three-phase extension[[cite:P87]].</p>
+
+<h3 id="course">3.6 Notation</h3>
+<p>Symbols follow the course notation[[cite:L25,L26]]. The scaling factors <span class="m">\beta</span>, the effective saturations <span class="m">\bar S</span> and the trapped oil saturation <span class="m">S_{tr}</span> come from the three-phase literature[[cite:P87,L68]], where the course defines no symbol.</p>
+<div class="scroll"><table class="stack"><thead><tr><th>Quantity</th><th>Course</th><th>This model</th><th>Note</th></tr></thead><tbody>
+<tr><td>Fluid index</td><td><span class="m">i = w, a, o</span></td><td><span class="m">i = w, o</span></td><td>Air passive, not solved</td></tr>
+<tr><td>Porosity</td><td><span class="m">n</span></td><td><span class="m">n</span></td><td>Code name <code>phi</code></td></tr>
+<tr><td>Saturation, water content</td><td><span class="m">S_i</span>, <span class="m">\theta = nS_w</span></td><td><span class="m">S_w, S_o, S_a</span></td><td><span class="m">S_t = S_w + S_o = 1 - S_a</span></td></tr>
+<tr><td>Fluid pressure</td><td><span class="m">P_i</span></td><td><span class="m">\psi_i = P_i/(\rho_w g)</span></td><td>Pressure head [m], <code>psi_w</code>, <code>psi_o</code></td></tr>
+<tr><td>Total head</td><td><span class="m">h = z + \psi</span></td><td><span class="m">h</span></td><td>Oil: <span class="m">\psi_o + (\rho_o/\rho_w)z</span></td></tr>
+<tr><td>Capillary pressure</td><td><span class="m">P_{C,ow}</span>, <span class="m">P_{C,ao}</span></td><td><span class="m">\psi_{C,ow}</span>, <span class="m">\psi_{C,ao}</span></td><td>Divided by <span class="m">\rho_w g</span>, [3.4.1], [3.4.2]</td></tr>
+<tr><td>Relative permeability</td><td><span class="m">k_{ri}(S)</span></td><td><span class="m">k_{rw}</span>, <span class="m">k_{ro}</span></td><td>[3.5.1], [3.5.2]</td></tr>
+<tr><td>Permeability, conductivity</td><td><span class="m">k</span>, <span class="m">K</span>, <span class="m">K(\psi)</span></td><td><span class="m">k</span>, <span class="m">K</span>, <span class="m">K k_{rw}</span></td><td>[3.2.3]</td></tr>
+<tr><td>Interfacial tension</td><td><span class="m">\sigma_{ij}</span>, <span class="m">\Sigma</span></td><td><span class="m">\beta_{ow} = \sigma_{aw}/\sigma_{ow}</span></td><td>Fitted to a measured retention curve instead of measured <span class="m">\sigma</span></td></tr>
+<tr><td>Specific moisture capacity</td><td><span class="m">C = d\theta/d\psi</span></td><td><span class="m">n\,\partial S/\partial\psi</span></td><td>Storage Jacobian, [5.2.1]</td></tr>
+<tr><td>van Genuchten parameters</td><td>curve fit</td><td><span class="m">\alpha</span>, <span class="m">n_{vG}</span>, <span class="m">m</span></td><td>Subscript vG keeps <span class="m">n</span> for porosity</td></tr>
+</tbody></table></div>
+<p>The residual saturation mechanism, oil held as discontinuous ganglia by capillary pressure against buoyancy and the head gradient[[cite:L25]], is what the residual oil and entrapment processes (Section 7) represent.</p>
+<h2 id="parameters">4 Parameters</h2>
+<p>Code names are identical in <code>bemidji_lnapl.py</code>, <code>solver_core.js</code>, <code>defaults.json</code> and the model page. Labels: <span class="tag">D</span> derived from the posters, <span class="tag">R</span> reported on the posters, <span class="tag">L</span> literature, <span class="tag">A</span> assumption, <span class="tag">T</span> theory.</p>
+<div class="scroll"><table class="stack" id="ptable"><thead><tr><th>Symbol</th><th>Code name</th><th>Meaning</th><th>Default</th><th>Units</th><th>Label</th><th>Basis</th></tr></thead><tbody></tbody></table></div>
+
+<h2 id="numerics">5 Numerical method</h2>
+<h3>5.1 Grid and resolution</h3>
+<ul>
+<li><strong>Grid.</strong> Cell-centered finite differences on a 100 m by 10 m section (420 to 430 m), default 50 by 50 cells (2 m by 0.2 m). Interblock conductivity is the harmonic mean [5.1.1], as in Lecture 22. Vertical conductivity is divided by the anisotropy ratio.</li>
+</ul>
+<div class="eq md">K_{i+\frac12} = \frac{2\,K_i\,K_{i+1}}{K_i + K_{i+1}} \tag*{[5.1.1]}</div>
+<ul>
+<li><strong>Grid resolution and cell aspect ratio.</strong> The default cells are 10 times wider than they are tall (2 m by 0.2 m). Square cells are not required. In the 5-point stencil the truncation error in each direction depends only on that direction's spacing:</li>
+</ul>
+<div class="eq md">\varepsilon \approx C_x\,\Delta x^{2}\,\frac{\partial^{4}\Phi}{\partial x^{4}} + C_z\,\Delta z^{2}\,\frac{\partial^{4}\Phi}{\partial z^{4}} \tag*{[5.1.2]}</div>
+<p>The spacing in each direction should match how fast the solution changes in that direction. Vertically, the capillary fringe and the oil lens are 0.2 to 0.5 m thick, set by the capillary length <span class="m">1/\alpha = 1/(6.26\ \text{m}^{-1}) \approx 0.16\ \text{m}</span>. Horizontally, the lens changes over tens of meters. Square 0.2 m cells over the 100 m by 10 m section would need 500 by 50 = 25,000 cells, 10 times the default, with the extra cells spent where the solution is smooth. Layered groundwater models such as MODFLOW use flat cells for the same reason. Refinement test on the base model defaults, 10 years:</p>
+<table class="pt"><tr><th>Grid</th><th>dx (m)</th><th>dz (m)</th><th>Oil column at 015 (m)</th><th>Peak S<sub>o</sub></th><th>Lens length (m)</th><th>Browser time</th></tr>
+<tr><td>50 by 50 (Standard)</td><td>2</td><td>0.2</td><td>0.664</td><td>0.705</td><td>52</td><td>14 s</td></tr>
+<tr><td>100 by 50</td><td>1</td><td>0.2</td><td>0.673 (+1%)</td><td>0.711 (+1%)</td><td>50 (−4%)</td><td>29 s</td></tr>
+<tr><td>50 by 100</td><td>2</td><td>0.1</td><td>0.641 (−3.5%)</td><td>0.772 (+9.5%)</td><td>54 (+4%)</td><td>46 s</td></tr></table>
+<p>Halving dx changes the results by 1 to 4%. Halving dz changes peak oil saturation by about 10%, so vertical resolution controls accuracy here. The Standard grid has not fully converged in peak S<sub>o</sub>. Column thickness and lens length, the calibration metrics, are within about 4%. When more accuracy is needed, refine dz first.</p>
+<p><strong>Grid used for reported results.</strong> Because the error of the scheme falls with the square of the cell size, the two vertical grids can be extrapolated to zero cell size (Richardson extrapolation):</p>
+<div class="eq md">\phi_0 \approx \phi_{\Delta z/2} + \frac{\phi_{\Delta z/2} - \phi_{\Delta z}}{2^2 - 1} \tag*{[5.1.3]}</div>
+<div class="eq md">S_{o,\text{peak},0} \approx 0.772 + \frac{0.772 - 0.705}{3} = 0.794 \tag*{[5.1.4]}</div>
+<div class="eq md">\int S_o\,dz \approx 0.641\ \text{m} + \frac{0.641\ \text{m} - 0.664\ \text{m}}{3} = 0.633\ \text{m} \tag*{[5.1.5]}</div>
+<p>The 50 by 50 grid is about 11% from the extrapolated peak and 5% from the extrapolated column, the 50 by 100 grid about 3% and 1%. Reported results and calibration therefore use 50 by 100 (the Fine preset), and 50 by 50 stays the default for exploring. A 50 by 200 core run would confirm that the error is in its second-order range.</p>
+<h3>5.2 Coupled solve</h3>
+<ul>
+<li><strong>Coupled solve.</strong> Both phase equations are solved together each iteration, unknowns interleaved per cell. Storage is linearized with the full 2 by 2 saturation Jacobian (analytic derivatives), in the mass-conservative modified Picard form of Celia et al. (1990):</li>
+</ul>
+<div class="eq md">\frac{n}{\Delta t}\left[S^{k} + \frac{\partial S}{\partial \psi_w}\left(\psi_w^{k+1} - \psi_w^{k}\right) + \frac{\partial S}{\partial \psi_o}\left(\psi_o^{k+1} - \psi_o^{k}\right) - S^{n}\right] = \nabla\cdot\left(K k_r^{k}\,\nabla\Phi^{k+1}\right) + \frac{Q}{V} \tag*{[5.2.1]}</div>
+<p>with the 2 by 2 storage block of each cell, evaluated analytically at the current iterate,</p>
+<div class="eq md">\mathbf{C} = \begin{bmatrix} \partial S_w/\partial\psi_w & \partial S_w/\partial\psi_o \\ \partial S_o/\partial\psi_w & \partial S_o/\partial\psi_o \end{bmatrix} \tag*{[5.2.2]}</div>
+<ul>
+<li><strong>Upstream weighting.</strong> Relative permeability on each face is taken from the cell with the higher phase potential [5.2.3], which keeps sharp oil fronts from oscillating.</li>
+</ul>
+<div class="eq md">k_{r,f} = \begin{cases} k_r(a), & \Phi_a \ge \Phi_b \\ k_r(b), & \Phi_a < \Phi_b \end{cases} \tag*{[5.2.3]}</div>
+<h3>5.3 Time stepping and robustness</h3>
+<ul>
+<li><strong>Time stepping.</strong> Adaptive. A step is repeated at half size if Picard fails to converge (tolerance 10<sup>−4</sup> m on both heads) or saturation changes more than 0.2. Steps grow by 1.5 when convergence is quick. Maximum step 0.5 d during the release and 30 d after. The first Picard guess is a linear extrapolation from the previous step.</li>
+<li><strong>Boundary and initial conditions.</strong> Left and right: fixed water head (BC1), with the regional gradient, sinusoidal in water table fluctuation. No oil crosses them. Bottom: no flow. Top: no flow except the oil source in the spill cells during the release. Initial state: hydrostatic water with the regional gradient, capillary equilibrium above the water table, no oil.</li>
+<li><strong>Robustness.</strong> Two safeguards keep the Picard iteration stable. Heads may change at most 1 m per iteration: a dry cell has almost no oil storage, so an oil source there otherwise overshoots by kilometers. And a step also counts as converged when saturations stop changing (10<sup>−5</sup>) while a head cycles between two values at the edge of the oil body, where a cell flips between holding oil and not.</li>
+</ul>
+<h3>5.4 Linear solver, speed and cache</h3>
+<ul>
+<li><strong>Linear solver.</strong> Python uses a direct sparse solve. The browser uses BiCGSTAB with an ILU(0) preconditioner (relative tolerance 10<sup>−9</sup>). V4 confirms both give the same answer.</li>
+<li><strong>Speed.</strong> A default 10-year run takes about 45 s in Python and 10 to 14 s in a browser (it was 20 s). The gains came from analytic saturation derivatives (profiling showed 41% of the time in the van Genuchten power function when derivatives were taken numerically), the extrapolated first guess, and the two safeguards above, which removed most time step cuts. Looser linear or Picard tolerances were tested and made runs slower, through more cuts. A 25 by 25 grid runs in about 3 s and stays within about 10% of the 50 by 50 result for the borehole 015 metrics. water table fluctuation is the slow case: the moving water table keeps time steps short, so a full-grid run takes several minutes. Use the preview grid for water table fluctuation.</li>
+<li><strong>Cache.</strong> Every sensitivity run is stored (final state and the 015 profile, about 30 KB each) in <code>sensitivity_cache.json</code>. When the page settings match one of those cases exactly, the result shows without running.</li>
+</ul>
+
+<h2 id="code">6 Numerical solution</h2>
+<p class="callout">The algorithm is drawn with standard flowchart symbols on the <a href="results.html#algorithm">Results page</a>: the levels figure shows how the three loops nest, Chart A one model run, Chart B one time step. Its step numbers (1) to (13) are the <code># (n)</code> comments in <code>bemidji_lnapl.py</code> and <code>solver_core.js</code>, and its equation references [s.u.n] point to this page.</p>
+<p>The numerical solution starts from the governing equations [3.2.5] and applies four steps in turn: discretize in space, discretize in time, linearize, and solve the linear system.</p>
+
+<h3>6.1 Equation being solved</h3>
+<p>For each liquid, storage equals the divergence of the flux plus the source:</p>
+<div class="eq md">n\,\frac{\partial S_i}{\partial t} = \nabla\cdot\left[K\,k_{ri}(S)\,\nabla h_i\right] + q_i, \qquad i = w,\ o \tag*{[6.1.1]}</div>
+<ul>
+<li><span class="m">S_i</span> is the fraction of pore space filled by liquid <span class="m">i</span>, linked to the heads by the retention relations [3.4.4] and [3.4.5].</li>
+<li><span class="m">K\,k_{ri}</span> is the liquid's conductivity. <span class="m">k_{ri}</span> runs from 0 to 1 and depends on the saturation, so the coefficients depend on the unknown and the problem is nonlinear[[cite:L22]].</li>
+<li><span class="m">h_i</span> is the liquid's head, from the pressure heads <span class="m">\psi_w</span> and <span class="m">\psi_o</span> (oil in water-equivalent meters).</li>
+<li><span class="m">q_o</span> is the spill, a known source on the right-hand side.</li>
+</ul>
+<p>Units check for the water equation:</p>
+<div class="eq md">\underbrace{n\,\frac{\partial S}{\partial t}}_{\text{1/d}} = \underbrace{\nabla\cdot(K\nabla h)}_{\frac{1}{\text{m}}\cdot\frac{\text{m}}{\text{d}}\cdot\frac{\text{m}}{\text{m}}\ =\ \text{1/d}} \tag*{[6.1.2]}</div>
+<p>In the code: <code>vg</code>, <code>saturations</code>, <code>psi_o_star</code>, <code>kr_water</code>, <code>kr_oil</code>.</p>
+
+<h3>6.2 Space: five-point stencil as a cell balance</h3>
+<p>The domain is divided into rectangular cells with the unknowns at the cell centers. The five-point stencil[[cite:L22]], written as a block-centered cell balance, states that the storage change in a cell equals the flow across its four faces:</p>
+<div class="eq md">n\,\frac{\Delta S_c}{\Delta t}\,\Delta x\,\Delta z = \sum_{\text{4 faces}} T_f\,\left(h_{nb} - h_c\right) + q_c\,\Delta x\,\Delta z \tag*{[6.2.1]}</div>
+<p>The face conductance <span class="m">T_f</span> uses two rules:</p>
+<ul>
+<li><strong>Harmonic mean for K</strong>, the interblock rule for flow in series <span class="m">K_e = 2K_1K_2/(K_1+K_2)</span>[[cite:L22]]. It matters only when permeability varies.</li>
+<li><strong>Upstream weighting for <span class="m">k_r</span></strong>: each face uses the relative permeability of the cell the liquid flows out of. Averaging fails at a dry front, where the dry cell has <span class="m">k_r = 0</span> and an average would let oil into a cell it could never enter.</li>
+</ul>
+<table class="stack"><thead><tr><th>Condition</th><th>Discrete form</th></tr></thead><tbody>
+<tr><td>Side water heads [3.3.1]</td><td>A half-cell conductance to the boundary head in the edge cells (<code>field_bc</code>)</td></tr>
+<tr><td>No-flow faces [3.3.3], [3.3.4]</td><td><span class="m">T_f = 0</span> on the face, equivalent to a ghost node with equal head</td></tr>
+<tr><td>Spill [3.3.4]</td><td>Source <span class="m">q_c</span> in the top-row cells under the footprint during the release</td></tr>
+<tr><td>Initial state [3.3.5], [3.3.6]</td><td>Hydrostatic water profile hanging from the water table, no oil (V1 checks it stays put)</td></tr>
+</tbody></table>
+
+<h3>6.3 Time: implicit stepping</h3>
+<p><em>Chart A on the Results page: steps (3) to (12) are this time loop.</em></p>
+<p>An explicit (forward-time) scheme is stable only for <span class="m">r = D\,\Delta t/\Delta z^2 \le 1/2</span> in 1D. Here the effective diffusivity is <span class="m">D = K k_r/C</span>, where <span class="m">C = d\theta/d\psi = n\,dS_w/d\psi</span> is the specific moisture capacity[[cite:L26]], the slope of the retention curve. In the capillary fringe of the case study:</p>
+<div class="eq md">K = \frac{k\,\rho_w\,g}{\mu_w} = \frac{(2.8\times10^{-12}\ \text{m}^2)(1000\ \text{kg/m}^3)(9.81\ \text{m/s}^2)}{1.0\times10^{-3}\ \text{Pa}\cdot\text{s}} = 2.75\times10^{-5}\ \text{m/s} = 2.4\ \text{m/d} \tag*{[6.3.1]}</div>
+<div class="eq md">D = \frac{K}{C} = \frac{K}{n\,dS_w/d\psi} = \frac{2.4\ \text{m/d}}{(0.38)(0.1\ \text{m}^{-1})} \approx 63\ \text{m}^2/\text{d} \tag*{[6.3.2]}</div>
+<div class="eq md">\Delta t \le \frac{\Delta z^2}{2D} = \frac{(0.2\ \text{m})^2}{2\,(63\ \text{m}^2/\text{d})} \approx 3\times10^{-4}\ \text{d} \approx 30\ \text{s} \tag*{[6.3.3]}</div>
+<p>Ten years would need about <span class="m">3650 / (3\times10^{-4}) \approx 10^7</span> steps. Below the water table <span class="m">C \to 0</span>, so <span class="m">D \to \infty</span>: the equation becomes the steady Laplace equation there and no explicit step is stable. The model is therefore fully implicit (backward Euler), with every flux taken at the new time. In the θ-method this is <span class="m">\theta = 1</span>, where Crank-Nicolson is <span class="m">\theta = 1/2</span>. It is unconditionally stable and more robust than Crank-Nicolson when coefficients jump. Stable is not the same as accurate, so a separate time step control limits the saturation change per step (shortcut 1 below).</p>
+
+<h3>6.4 Nonlinearity: Picard iteration</h3>
+<p><em>Chart B on the Results page: steps (5) to (9) are this Picard loop, and coupled_iteration() is one pass, steps (6) to (8).</em></p>
+<p>Because <span class="m">k_r</span> and <span class="m">C</span> depend on the unknown heads, the matrix depends on the answer. Each time step loops:</p>
+<ol>
+<li>Guess the new heads.</li>
+<li>Build the matrix with <span class="m">k_r</span> and <span class="m">C</span> evaluated at the guess.</li>
+<li>Solve the linear system.</li>
+<li>If the heads changed by less than the tolerance, the step is done. Otherwise repeat from step 2 with the new heads as the guess.</li>
+</ol>
+<p><strong>Modified Picard</strong>[[cite:C90]]. Writing storage as <span class="m">C\,\Delta\psi</span> leaks mass because C changes during the step. The modified form keeps the saturation difference and corrects it:</p>
+<div class="eq md">S^{n+1,\,m+1} \approx S^{n+1,\,m} + C^{\,m}\left(\psi^{\,m+1} - \psi^{\,m}\right) \tag*{[6.4.1]}</div>
+<p>At convergence the correction vanishes and storage is exact, which is why V3 shows a mass balance error near <span class="m">10^{-6}</span>.</p>
+<p><strong>Coupled solve.</strong> Water and oil saturations each depend on both heads, so C is a 2 by 2 block per cell (<code>sat_jacobian</code>). Both liquids are solved in one system with 2N unknowns. Solving them one after the other failed to converge in the saturated two-phase zone.</p>
+<table class="stack"><thead><tr><th>Linear system</th><th>Value</th></tr></thead><tbody>
+<tr><td>Size</td><td>5000 by 5000 on the 50 by 50 grid (2 unknowns per cell)</td></tr>
+<tr><td>Storage</td><td>Sparse, about 10 nonzeros per row</td></tr>
+<tr><td>Solve</td><td>Python: sparse direct (<code>spsolve</code>). Browser: BiCGSTAB with ILU(0) preconditioner</td></tr>
+</tbody></table>
+
+<h3>6.5 Components: math, function and step</h3>
+<p>Each piece of the mathematics, where it is computed, and the algorithm step that uses it (Charts A and B on the <a href="results.html#algorithm">Results page</a>). Python functions are in <code>bemidji_lnapl.py</code>, JavaScript in <code>solver_core.js</code>.</p>
+<div class="scroll"><table class="stack"><thead><tr><th>Component</th><th>Math</th><th>Python</th><th>JavaScript</th><th>Step</th></tr></thead><tbody>
+<tr><td>Hydraulic conductivity</td><td><span class="m">K = k\rho_w g/\mu_w</span> [3.2.3]</td><td><code>Model.__init__</code></td><td><code>buildModel</code></td><td>(1)</td></tr>
+<tr><td>Face conductivity</td><td>harmonic mean [5.1.1]</td><td><code>Model.__init__</code></td><td><code>buildModel</code></td><td>(1)</td></tr>
+<tr><td>Oil-free threshold</td><td><span class="m">\psi_o^*</span> [3.4.9]</td><td><code>psi_o_star</code></td><td><code>psiOStar</code></td><td>(2), (9)</td></tr>
+<tr><td>Saturations</td><td>[3.4.1] to [3.4.8]</td><td><code>saturations</code>, <code>vg</code></td><td><code>sat</code>, <code>vg</code></td><td>(2), (9), (10)</td></tr>
+<tr><td>Spill source</td><td><span class="m">Q_o/V = V_s/(W_s\,t_s\,\Delta z)</span></td><td><code>Model.spill_rate</code></td><td><code>spillRate</code></td><td>(4)</td></tr>
+<tr><td>Side water heads</td><td>BC1, seasonal [7.1.3]</td><td><code>Model.boundary_head</code>, <code>field_bc</code></td><td><code>boundaryHead</code></td><td>(4)</td></tr>
+<tr><td>Storage block</td><td><span class="m">\mathbf{C}</span> [5.2.2]</td><td><code>sat_jacobian</code>, <code>vg_and_deriv</code></td><td><code>satJac</code>, <code>vgd</code></td><td>(6)</td></tr>
+<tr><td>Relative permeability</td><td>[3.5.1], [3.5.2], residual [7.1.1]</td><td><code>kr_water</code>, <code>kr_oil</code></td><td><code>krWater</code>, <code>krOil</code></td><td>(6)</td></tr>
+<tr><td>Upstream weighting</td><td>[5.2.3]</td><td><code>upstream</code></td><td>inside <code>coupledIteration</code></td><td>(7)</td></tr>
+<tr><td>Face fluxes</td><td><span class="m">T_f(h_{nb} - h_c)</span> [6.2.1], [3.2.6], [3.2.7]</td><td><code>assemble_flux</code></td><td>inside <code>coupledIteration</code></td><td>(7)</td></tr>
+<tr><td>Mass-conservative storage</td><td>[5.2.1]</td><td><code>coupled_iteration</code></td><td><code>coupledIteration</code></td><td>(7)</td></tr>
+<tr><td>Linear solve</td><td><span class="m">\mathbf{A}\,\mathbf{u} = \mathbf{b}</span>, 2N unknowns</td><td><code>spla.spsolve</code></td><td><code>bicgstab</code>, <code>ilu0</code></td><td>(8)</td></tr>
+<tr><td>Entrapment</td><td>Land [7.1.2]</td><td><code>land_trapped</code></td><td><code>landTrapped</code></td><td>(11)</td></tr>
+<tr><td>Oil mass balance</td><td>V3, Section 10</td><td><code>run</code>, <code>verify_V3</code></td><td><code>run</code></td><td>(12)</td></tr>
+</tbody></table></div>
+<h3>6.6 Function map</h3>
+<table class="stack"><thead><tr><th>bemidji_lnapl.py</th><th>What it does</th></tr></thead><tbody>
+<tr><td><code>DEFAULTS</code></td><td>Parameter dictionary</td></tr>
+<tr><td><code>vg</code>, <code>saturations</code>, <code>psi_o_star</code></td><td>Heads to saturations, oil-free clamp</td></tr>
+<tr><td><code>kr_water</code>, <code>kr_oil</code>, <code>land_trapped</code></td><td>Relative permeability, residual oil (residual oil), trapping (oil entrapment)</td></tr>
+<tr><td><code>Model</code></td><td>Grid, cell geometry, harmonic K, conductances</td></tr>
+<tr><td><code>field_bc</code></td><td>Side heads, including the seasonal swing (water table fluctuation)</td></tr>
+<tr><td><code>coupled_iteration</code></td><td>One Picard pass: assemble and solve</td></tr>
+<tr><td><code>advance</code></td><td>One time step: Picard loop, convergence test, step control</td></tr>
+<tr><td><code>run</code></td><td>Time march, snapshots, mass history</td></tr>
+<tr><td><code>verify_V1</code> to <code>verify_V3</code></td><td>Hydrostatic equilibrium, Buckley-Leverett front, mass balance</td></tr>
+</tbody></table>
+<p>V2 is an analytic solution the code must reproduce. The front position matches within 2.5%. <code>solver_core.js</code> repeats the same functions in JavaScript for the page, and V4 confirms the two agree.</p>
+
+<h3>6.7 Shortcuts that save run time</h3>
+<p><strong>Physics simplifications</strong> (set in the project plan):</p>
+<ol>
+<li>Passive air at atmospheric pressure: 2 equations instead of 3, standard for oil in permeable sand.</li>
+<li>2D cross-section with uniform properties. Heterogeneity is optional (heterogeneous permeability).</li>
+<li>One scaled retention curve: the <span class="m">\beta</span> factors replace three separate fits.</li>
+</ol>
+<p><strong>Solver shortcuts:</strong></p>
+<ol>
+<li>Adaptive time step. It grows by a factor of 1.5 when Picard converges in 6 iterations or fewer and no cell's saturation changes by more than 0.10, shrinks by 0.7 when a change exceeds 0.10, and is halved and repeated when Picard fails or a change exceeds 0.20. Steps are short during the 10-day spill and reach days during the slow spreading.</li>
+<li>Extrapolated first guess: step 1 of the loop projects the last step's change instead of reusing the old heads, saving about one iteration per step.</li>
+<li>Head change limit: no head moves more than 1 m per iteration. Without it the first step at high <span class="m">\beta_{ow}</span> jumped kilometers.</li>
+<li>Saturation convergence fallback: if heads oscillate (often in cells with no oil) while saturations change by less than <span class="m">10^{-5}</span>, the step is accepted. This cut the worst case from 111 s to about 15 s.</li>
+<li>Oil-free cells skipped: oil head has no physical meaning without oil, so those cells are left out of the convergence test.</li>
+<li>Analytic Jacobian: the 2 by 2 storage block comes from formulas, not numerical differencing. At the kink where oil first appears, the two one-sided slopes are averaged.</li>
+<li>Fixed sparsity pattern: the browser solver builds the matrix structure once and updates only the values.</li>
+</ol>
+<p><strong>Computing shortcuts:</strong></p>
+<ol>
+<li>Flat cells, 2 m by 0.2 m instead of square cells, about 10 times cheaper (see Grid resolution above).</li>
+<li>Background worker: the browser solve runs off the main thread so the page stays usable.</li>
+<li>Caching: sensitivity runs precomputed at about 11 KB each (final state only) and matched by parameter values. Animations precomputed with fields stored as 0 to 255.</li>
+<li>Run time estimate: quick runs start on their own, long runs wait for Run simulation. The cost model is calibrated from measured runs.</li>
+<li>Coarse grid for slow cases: the entrapment and water table fluctuation sensitivity cases ran at 25 by 25 because the moving water table costs about 40 times more iterations.</li>
+</ol>
+
+<h3>6.8 Animations</h3>
+<p>A run can save about 60 snapshots instead of 6. Frame times are log spaced from 1 day to the end of the run, because the oil reaches the water table within weeks and then spreads slowly. With water table fluctuation on, frames are log spaced over the first 3 months and then every 2 months so the seasonal water table motion shows. Saving frames forces some steps to land on frame times, which adds roughly 10 to 20% to the run time. Space plays or pauses and the arrow keys step one frame. Because the frames are not evenly spaced in time, an animated cross-section carries a linear timeline from 0 to the end of the run under the plot, with the current time marked, so progression reads at a glance. The page plays the snapshots and builds a GIF by drawing the cross-section exactly as shown, plus its conditions line, for each frame. The GIF palette is the 256 most common colors across sampled frames (5 bits per channel), and every pixel takes the nearest palette color. Encoding uses the GifWriter from omggif (MIT license). <code>animations/run_frames.js</code> computes a case under node, <code>animations/make_anim.js</code> converts it to the page's animation file.</p>
+
+<h2 id="tiers">7 Added physical processes</h2>
+<h3>7.1 Processes and their equations</h3>
+<table class="stack"><thead><tr><th>Option</th><th>Mechanism</th><th>Implementation</th><th>Targets</th></tr></thead><tbody>
+<tr><td>0</td><td>Core</td><td>Uniform properties, no hysteresis, steady water table</td><td>Oil peak near the water table, benchmark against the Essaid uniform run</td></tr>
+<tr><td>1</td><td>Residual oil</td><td>Only free oil <span class="m">S_o - S_{or}</span> enters [3.5.2], so oil below <span class="m">S_{or}</span> cannot drain [7.1.1]</td><td>Oil left in the unsaturated zone</td></tr>
+<tr><td>2</td><td>Entrapment</td><td>When a cell's water saturation rises, oil is trapped by Land's model as written on Panel 3, <span class="m">S_{tr} = S_{rev}/[1 - S_{rev}(1 - 1/S_{tr,max})]</span> [7.1.2], with <span class="m">S_{rev}</span> the largest oil saturation the cell reached. Trapped oil is immobile. Capillary scanning curves (α<sub>w</sub> = 1.3α) are not modeled.</td><td>Oil held as the water table rises</td></tr>
+<tr><td>3</td><td>Smear zone</td><td>Side heads vary as <span class="m">h(t) = h_0 + A\sin(2\pi t/T)</span> [7.1.3]. Turns on oil entrapment.</td><td>Oil trapped below the water table</td></tr>
+<tr><td>4</td><td>Heterogeneity</td><td>Digitized Panel 2 log<sub>10</sub> k field, shifted so its geometric mean equals the k setting. α scaled by <span class="m">\alpha = (k/k_a)^{1/2}\alpha_a</span> [7.1.4].</td><td>Irregular profile shape</td></tr>
+</tbody></table>
+<p>The cross-section on the model page can show oil saturation, water saturation or trapped oil (oil entrapment).</p>
+
+<h2 id="calibration">8 Calibration targets</h2>
+<p>The profile at borehole 015 is summarized by four numbers, shown under the profile plot: integrated oil <span class="m">\int S_o\,dz</span> over 420 to 430 m, peak oil saturation, peak elevation, and mean oil saturation above 424.2 m (the unsaturated zone). Observed: 0.92 m, 0.59, 423.4 m, 0.12. Essaid uniform simulation: 0.61 m, 0.83, 423.8 m, 0.00. Base model default: 0.66 m, 0.71, 423.5 m, 0.04. Multiplying <span class="m">\int S_o\,dz</span> by porosity gives oil volume per unit area.</p>
+<p>The spill volume per meter of width is not known, so it is a calibration parameter (A1, A8). The suggested sequence: match the integrated oil at 015 with <span class="m">V_s</span>, then the peak shape with α and β<sub>ow</sub>, then test whether residual oil or oil entrapment and water table fluctuation account for the unsaturated-zone oil without breaking the lens.</p>
+
+<h2 id="sensitivity">9 Sensitivity analysis</h2>
+<div id="sens">__SENS_HTML__</div>
+
+<h2 id="verification">10 Verification and validation</h2>
+<p><strong>Verification</strong> asks whether the code solves [3.2.5] to [3.3.6] correctly. <strong>Validation</strong> asks whether those equations describe the site. Section 10.1 checks the code against hand calculations made only from the stated assumptions. Section 10.2 compares with the field data. Section 10.3 lists the automated checks that run with every page load.</p>
+<h3>10.1 Hand calculations from first principles</h3>
+<p>Each check names the assumption it rests on, works the number by hand with units, and compares it with the model. Model values are from the 10-year run at 50 × 50 cells, the grid these checks were built on. H4 at 50 × 100 is the subject of Section 5.1.</p>
+<p><strong>H1. Hydrostatic start</strong> (no flow, water table on the regional gradient, [3.3.5], [3.3.6]). At the bottom-left cell center, x = 1 m and z = 420.1 m:</p>
+<div class="eq md">\psi_w = h_0 - i\,x - z = 423.4\ \text{m} - (0.0017)(1\ \text{m}) - 420.1\ \text{m} = 3.2983\ \text{m} \tag*{[10.1.1]}</div>
+<p>Units: m − (m/m)(m) − m = m. Model: 3.2983 m, identical.</p>
+<p><strong>H2. Darcy flux below the water table</strong> (saturated, uniform k, [3.2.1], [3.2.2], [3.2.3]):</p>
+<div class="eq md">K = \frac{k\,\rho_w\,g}{\mu_w} = \frac{(2.8\times10^{-12}\ \text{m}^2)(1000\ \text{kg/m}^3)(9.81\ \text{m/s}^2)}{1.0\times10^{-3}\ \text{Pa}\cdot\text{s}} = 2.747\times10^{-5}\ \text{m/s} \tag*{[10.1.2]}</div>
+<div class="eq md">q = K\,i = (2.747\times10^{-5}\ \text{m/s})(0.0017) = 4.670\times10^{-8}\ \text{m/s} \tag*{[10.1.3]}</div>
+<p>Units: m²·(kg/m³)·(m/s²)/(Pa·s) = m/s, since Pa = kg/(m·s²). The flux is 4.03 mm/d. Model (V1): 4.670 × 10<sup>−8</sup> m/s, relative error 1.6 × 10<sup>−14</sup>.</p>
+<p><strong>H3. Water saturation above the water table</strong> (static capillary equilibrium, van Genuchten [3.4.4], [3.4.5], S<sub>wr</sub> = 0). At z = 0.502 m above the water table the capillary head is ψ<sub>C</sub> = −ψ<sub>w</sub> = 0.502 m, with m = 1 − 1/n<sub>vG</sub> = 0.6795:</p>
+<div class="eq md">S_w = \left[1 + (\alpha\,\psi_C)^{n_{vG}}\right]^{-m} = \left[1 + \left((6.26\ \text{m}^{-1})(0.502\ \text{m})\right)^{3.12}\right]^{-0.6795} = \left[1 + 35.5\right]^{-0.6795} = 0.0867 \tag*{[10.1.4]}</div>
+<p>Units: αψ<sub>C</sub> is dimensionless. Model: 0.0867, identical.</p>
+<p><strong>H4. Capillary fringe height</strong> (same assumptions). Setting S<sub>w</sub> = 0.5 in [10.1.4] and solving for ψ<sub>C</sub>:</p>
+<div class="eq md">\psi_{C,50} = \frac{1}{\alpha}\left(2^{1/m} - 1\right)^{1/n_{vG}} = \frac{1}{6.26\ \text{m}^{-1}}\left(2^{1.4717} - 1\right)^{0.3205} = \frac{1.773^{0.3205}}{6.26\ \text{m}^{-1}} = 0.192\ \text{m} \tag*{[10.1.5]}</div>
+<p>Model: 0.218 m, read by linear interpolation between cell centers 0.2 m apart. The 0.026 m (13%) difference is a grid effect: the cells are as tall as the fringe. It is the same resolution limit found in Section 5.1, where halving dz changes peak oil saturation by about 10%.</p>
+<p><strong>H5. All spilled oil infiltrates</strong> (assumption that no oil ponds or runs off). Compare the spill flux with the oil-saturated conductivity:</p>
+<div class="eq md">q_s = \frac{V_s}{W_s\,t_s} = \frac{8\ \text{m}^3/\text{m}}{(22\ \text{m})(10\ \text{d})} = 0.036\ \text{m/d} \tag*{[10.1.6]}</div>
+<div class="eq md">K_o = \frac{k\,\rho_o\,g}{\mu_o} = \frac{(2.8\times10^{-12})(850)(9.81)}{5.0\times10^{-3}}\ \text{m/s} = 0.40\ \text{m/d} \tag*{[10.1.7]}</div>
+<p>Units: (m³/m)/(m·d) = m/d. The ratio q<sub>s</sub>/K<sub>o</sub> = 0.09, so the sand can take the oil at under 10% of its oil capacity and no ponding is expected. Model: 8.000 m³/m entered.</p>
+<p><strong>H6. Oil mass</strong> (incompressible fluids, no-flow oil boundaries, [3.2.4], [3.3.4]). Oil in the domain must equal oil spilled:</p>
+<div class="eq md">n \sum_{\text{cells}} S_o\,\Delta x\,\Delta z = V_s = 8\ \text{m}^3/\text{m} \tag*{[10.1.8]}</div>
+<p>Model: 8.000011 m³/m, relative error 1.4 × 10<sup>−6</sup> (V3).</p>
+<p><strong>H7. Water mass</strong> (same assumptions, water may cross the side boundaries). The change in stored water must equal the net inflow through the sides. Model: storage change −4.38625 m³/m, net inflow −4.38624 m³/m, relative difference 1.5 × 10<sup>−6</sup>. The oil pushed 4.39 m³/m of water out through the sides. The other 3.61 m³/m of oil filled pore space that held air.</p>
+<p><strong>H8. Oil-water displacement front</strong> (Buckley-Leverett, capillarity negligible). The Welge tangent construction gives the front at 5.000 m. Model (V2, 200 cells of 0.05 m): 5.125 m, 2.5%, about two cells (Figure 4).</p>
+<p><strong>H9. Lens size consistency</strong> (order of magnitude). If the 8 m³/m sat in a lens as thick as the oil column at borehole 015, its length would be</p>
+<div class="eq md">L_{\text{eff}} = \frac{V_s}{n\int S_o\,dz} = \frac{8\ \text{m}^3/\text{m}}{(0.38)(0.664\ \text{m})} = 31.7\ \text{m} \tag*{[10.1.9]}</div>
+<p>Units: (m³/m)/m = m. The model lens is 52 m long, so its average thickness is 61% of the thickness at 015. A lens that thins toward its edges gives 50% (triangular) to 67% (parabolic), so the shape is consistent.</p>
+<div class="scroll"><table class="stack"><thead><tr><th>Check</th><th>Assumption tested</th><th>Hand</th><th>Model</th><th>Difference</th></tr></thead><tbody>
+<tr><td>H1 Hydrostatic start</td><td>No flow, water table on gradient</td><td>3.2983 m</td><td>3.2983 m</td><td>0</td></tr>
+<tr><td>H2 Darcy flux</td><td>Saturated Darcy, uniform k</td><td>4.670 × 10<sup>−8</sup> m/s</td><td>4.670 × 10<sup>−8</sup> m/s</td><td>1.6 × 10<sup>−14</sup></td></tr>
+<tr><td>H3 Saturation 0.5 m up</td><td>Capillary equilibrium</td><td>0.0867</td><td>0.0867</td><td>0</td></tr>
+<tr><td>H4 Fringe height</td><td>Capillary equilibrium</td><td>0.192 m</td><td>0.218 m</td><td>13%, grid</td></tr>
+<tr><td>H5 No ponding</td><td>All oil infiltrates</td><td>q<sub>s</sub>/K<sub>o</sub> = 0.09</td><td>8.000 m³/m entered</td><td>consistent</td></tr>
+<tr><td>H6 Oil mass</td><td>Incompressible, sealed for oil</td><td>8 m³/m</td><td>8.000011 m³/m</td><td>1.4 × 10<sup>−6</sup></td></tr>
+<tr><td>H7 Water mass</td><td>Incompressible, open sides</td><td>−4.38624 m³/m</td><td>−4.38625 m³/m</td><td>1.5 × 10<sup>−6</sup></td></tr>
+<tr><td>H8 Displacement front</td><td>Buckley-Leverett</td><td>5.000 m</td><td>5.125 m</td><td>2.5%</td></tr>
+<tr><td>H9 Lens size</td><td>Volume conservation</td><td>31.7 m equivalent</td><td>52 m, 61% shape</td><td>consistent</td></tr>
+</tbody></table></div>
+<h3>10.2 Validation against the field data</h3>
+<p>The model is compared with borehole 015 (Panel 4) and the observed cross-section (Panel 1) on the <a href="results.html#borehole">Results page</a>. The base model puts the lens at the observed elevation (peak 423.5 m against 423.4 m) with 70% of the observed oil column (0.64 m against 0.92 m at 50 × 100 cells, 0.66 m at 50 × 50), matching the USGS uniform simulation (0.61 m). It does not reproduce the oil above the water table (mean S<sub>o</sub> 0.04 against 0.12). The model is uncalibrated, so these differences test the assumptions (uniform properties, no hysteresis) rather than the code.</p>
+<h3>10.3 Automated checks</h3>
+<div class="scroll"><table class="stack" id="vtable"><thead><tr><th>Check</th><th>What it tests</th><th>Result</th><th>Status</th></tr></thead><tbody></tbody></table></div>
+<figure><img src="__FIG_V2__" alt="Buckley-Leverett verification: numerical water saturation and analytic front"><figcaption><em>Figure 4: Buckley-Leverett Verification (V2).</em> Numerical water saturation (solid) and the analytic Welge front (dashed) at the time the front reaches mid-column.</figcaption></figure>
+
+<h2 id="limitations">11 Limitations</h2>
+<ul>
+<li><strong>residual oil residual oil (open decision).</strong> At the default spill volume, residual oil keeps all the oil in the unsaturated zone. The retention capacity <span class="m">H_{vz}\,n\,S_{or} = (6.6\ \text{m})(0.38)(0.15) = 0.38\ \text{m}</span> exceeds the spilled oil depth <span class="m">V_s/L_{fp} = (8\ \text{m}^3/\text{m})/(22\ \text{m}) = 0.36\ \text{m}</span>. One S<sub>or</sub> is used above and below the water table, and it applies from first invasion rather than after drainage. Candidate fixes: separate residuals for oil against air (about 0.05) and oil against water (0.15), a residual that depends on the highest oil saturation reached, or recalibrating the spill volume with residual oil on. Not yet decided.</li>
+<li>Two dimensions with unit width: real 3D spreading lowers oil thickness, so the calibrated spill volume per meter is an effective value, not a measured one.</li>
+<li>Flat ground surface at 430 m. The real surface rises to about 432 m east of well 015, outside the spill footprint.</li>
+<li>No capillary hysteresis scanning curves. oil entrapment traps oil but keeps one retention curve.</li>
+<li>No dissolution, volatilization or biodegradation over 10 years. These processes are active at the site but are outside the scope of this flow model.</li>
+<li>Panel 3 is labeled an example curve. The fitted α and n describe a representative core, not the transect average.</li>
+<li>Digitized values carry the resolution of the poster images: about 0.5 log units for k and about 0.05 m in elevation.</li>
+<li>Water table fluctuation history is not known, so water table fluctuation uses an assumed seasonal sine.</li>
+</ul>
+
+<h2 id="reference">12 Function reference</h2>
+<p>One card per function. Python is the reference in <code>bemidji_lnapl.py</code>. The JavaScript name is its equivalent in <code>solver_core.js</code>. Step numbers refer to Charts A and B on the <a href="results.html#algorithm">Results page</a>.</p>
+<div class="cards"><div class="fcard"><h3><code>run</code></h3><p>Runs one simulation: the time loop with step control, acceptance, entrapment and recording.</p><dl><dt>JavaScript</dt><dd><code>run</code></dd><dt>Called by</dt><dd>main, verify_V1, sensitivity and animation scripts</dd><dt>Inputs</dt><dd>params, tiers, out_times_yr, verbose, progress</dd><dt>Outputs</dt><dd>results dict: params, grid, snapshots, 015 profile, history, mass balance, stats</dd><dt>Calls</dt><dd>Model, Model.initial_state, saturations, kr_water, field_bc, advance, land_trapped, _snapshot</dd><dt>Step</dt><dd>(1) to (13), Chart A</dd></dl></div><div class="fcard"><h3><code>advance</code></h3><p>Solves one implicit time step by Picard iteration: first guess, repeated passes, head change limit, convergence test.</p><dl><dt>JavaScript</dt><dd><code>advance</code></dd><dt>Called by</dt><dd>run, verify_V2</dd><dt>Inputs</dt><dd>M, pw, po, Sw_n, So_n, dt, bc, S_im, pred</dd><dt>Outputs</dt><dd>pw, po at the new time, converged flag, Picard passes</dd><dt>Calls</dt><dd>coupled_iteration, psi_o_star, saturations</dd><dt>Step</dt><dd>(5) to (9), Chart B</dd></dl></div><div class="fcard"><h3><code>coupled_iteration</code></h3><p>One Picard pass: coefficients at the guess, assembly of the 2N by 2N system [5.2.1], linear solve.</p><dl><dt>JavaScript</dt><dd><code>coupledIteration</code></dd><dt>Called by</dt><dd>advance</dd><dt>Inputs</dt><dd>M, pw, po, Sw_n, So_n, dt, bc, S_im (guess heads and old saturations)</dd><dt>Outputs</dt><dd>new pw, po from one linear solve</dd><dt>Calls</dt><dd>sat_jacobian, kr_water, kr_oil, upstream, assemble_flux, spsolve</dd><dt>Step</dt><dd>(6) to (8), Level 3</dd></dl></div><div class="fcard"><h3><code>Model.__init__</code></h3><p>Builds the grid and all fixed properties, harmonic face conductivity [5.1.1].</p><dl><dt>JavaScript</dt><dd><code>buildModel</code></dd><dt>Called by</dt><dd>run, verify_V1, verify_V2</dd><dt>Inputs</dt><dd>params, tiers</dd><dt>Outputs</dt><dd>Model: grid, cell K, face conductances, boundary and spill cells, borehole 015 column</dd><dt>Calls</dt><dd>_k_field_panel2 (heterogeneous permeability)</dd><dt>Step</dt><dd>(1)</dd></dl></div><div class="fcard"><h3><code>Model.initial_state</code></h3><p>Hydrostatic water on the regional gradient, no oil [3.4.9].</p><dl><dt>JavaScript</dt><dd><code>(inside run)</code></dd><dt>Called by</dt><dd>run, verify_V1</dd><dt>Inputs</dt><dd>none</dd><dt>Outputs</dt><dd>psi_w, psi_o</dd><dt>Calls</dt><dd>psi_o_star, beta_ao_from</dd><dt>Step</dt><dd>(2)</dd></dl></div><div class="fcard"><h3><code>field_bc</code></h3><p>Boundary values for the step: side heads (seasonal in water table fluctuation) and the spill source.</p><dl><dt>JavaScript</dt><dd><code>(inside run)</code></dd><dt>Called by</dt><dd>run</dd><dt>Inputs</dt><dd>M, t, dt, krw</dd><dt>Outputs</dt><dd>bc dict: sources and Dirichlet side heads</dd><dt>Calls</dt><dd>Model.boundary_head, Model.spill_rate, saturations, kr_water</dd><dt>Step</dt><dd>(4)</dd></dl></div><div class="fcard"><h3><code>sat_jacobian</code></h3><p>Saturations and their analytic derivatives with respect to both heads, averaging one-sided slopes at the oil-free kink.</p><dl><dt>JavaScript</dt><dd><code>satJac</code></dd><dt>Called by</dt><dd>coupled_iteration</dd><dt>Inputs</dt><dd>M, pw, po</dd><dt>Outputs</dt><dd>Sw, So and the four entries of C [5.2.2]</dd><dt>Calls</dt><dd>vg_and_deriv, beta_ao_from</dd><dt>Step</dt><dd>(6)</dd></dl></div><div class="fcard"><h3><code>saturations</code></h3><p>Three-phase saturations from heads [3.4.1] to [3.4.8], with the oil-free clamp.</p><dl><dt>JavaScript</dt><dd><code>sat</code></dd><dt>Called by</dt><dd>run, advance, field_bc, verify functions</dd><dt>Inputs</dt><dd>psi_w, psi_o, p, alpha</dd><dt>Outputs</dt><dd>Sw, St, So</dd><dt>Calls</dt><dd>vg, psi_o_star, beta_ao_from</dd><dt>Step</dt><dd>(2), (9), (10)</dd></dl></div><div class="fcard"><h3><code>kr_water, kr_oil</code></h3><p>Mualem and Parker relative permeability [3.5.1], [3.5.2]. Oil below S_im does not flow [7.1.1].</p><dl><dt>JavaScript</dt><dd><code>krWater, krOil</code></dd><dt>Called by</dt><dd>run, field_bc, coupled_iteration, verify_V2</dd><dt>Inputs</dt><dd>Sw (and So, S_im), p</dd><dt>Outputs</dt><dd>relative permeabilities</dd><dt>Calls</dt><dd>none</dd><dt>Step</dt><dd>(6)</dd></dl></div><div class="fcard"><h3><code>land_trapped</code></h3><p>Land entrapment as written on Panel 3 [7.1.2].</p><dl><dt>JavaScript</dt><dd><code>landTrapped</code></dd><dt>Called by</dt><dd>run</dd><dt>Inputs</dt><dd>S_rev, S_trmax</dd><dt>Outputs</dt><dd>trapped oil saturation</dd><dt>Calls</dt><dd>none</dd><dt>Step</dt><dd>(11)</dd></dl></div><div class="fcard"><h3><code>upstream, assemble_flux</code></h3><p>Upstream weighting [5.2.3] and face fluxes [6.2.1].</p><dl><dt>JavaScript</dt><dd><code>(inside coupledIteration)</code></dd><dt>Called by</dt><dd>coupled_iteration</dd><dt>Inputs</dt><dd>cell values, potentials, face lists</dd><dt>Outputs</dt><dd>face kr, face transmissibilities and gravity terms</dd><dt>Calls</dt><dd>none</dd><dt>Step</dt><dd>(7)</dd></dl></div><div class="fcard"><h3><code>verify_V1, verify_V2, verify_V3</code></h3><p>Static equilibrium, Buckley-Leverett front, mass balance.</p><dl><dt>JavaScript</dt><dd><code>(check table on the model page)</code></dd><dt>Called by</dt><dd>main</dd><dt>Inputs</dt><dd>case settings or a results dict</dd><dt>Outputs</dt><dd>pass flag and error measures</dd><dt>Calls</dt><dd>run, advance, saturations</dd><dt>Step</dt><dd>Section 10</dd></dl></div></div>
+
+<h2 id="files">13 Files</h2>
+<table class="stack"><thead><tr><th>File</th><th>Role</th></tr></thead><tbody>
+<tr><td><code>index.html</code></td><td>Interactive model page</td></tr>
+<tr><td><code>docs.html</code></td><td>This page</td></tr>
+<tr><td><code>results.html</code></td><td>Results: borehole 015 comparison, animations, added physical processes, sensitivity, grid, verification</td></tr>
+<tr><td><code>sensitivity_cache.json</code></td><td>Precomputed sensitivity runs, read by the model page so matching settings show instantly</td></tr>
+<tr><td><code>bemidji_lnapl.py</code></td><td>Python reference solver, verification V1 to V3, figures, writes <code>defaults.json</code> and <code>reference_run.json</code></td></tr>
+<tr><td><code>solver_core.js</code></td><td>JavaScript port used by the model page (also runs under node)</td></tr>
+<tr><td><code>animations/</code></td><td>Precomputed animations (<code>anim_*.json</code>), GIFs, and the scripts that make them (<code>run_frames.js</code>, <code>make_anim.js</code>)</td></tr>
+<tr><td><code>sensitivity/</code></td><td>Case list, runner and analysis for the sensitivity study</td></tr>
+<tr><td><code>data/</code></td><td>Digitized poster data: profiles (Panel 4), curves (Panel 3), permeability grid (Panel 2)</td></tr>
+<tr><td><code>project_log.md</code></td><td>Decisions, registers, style guide, change log</td></tr>
+</tbody></table>
+
+<h2 id="references">14 References</h2>
+__REFERENCES__
+<p style="font-size:14px;color:var(--muted)">CE173 Groundwater and Seepage, Final Project, Fall 2026.</p>
+</main>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script>
+{
+const DEF = __DEFAULTS__;
+const VER = __VERIF__;
+const R = [
+ ['L_x','Lx','Section length',DEF.Lx,'m','R','Panel 1 coordinates'],
+ ['z_{top}, z_{bot}','z_top, z_bot','Ground and base elevation',DEF.z_top+', '+DEF.z_bot,'m','R','Panel 2'],
+ ['x_{obs}','x_obs','Observation column',DEF.x_obs,'m','R','Borehole 015, Panel 1'],
+ ['k','k','Intrinsic permeability, geometric mean',DEF.k.toExponential(2),'m²','D','Panel 2 color map, mean log10 k = -11.55'],
+ ['k_x/k_z','kx_kz','Anisotropy ratio',DEF.kx_kz,'-','A','Isotropic default'],
+ ['n','phi','Porosity (Lecture 26 notation)',DEF.phi,'-','A','Outwash sand, not reported on posters'],
+ ['\\alpha','alpha_vg','van Genuchten alpha (air-water)',DEF.alpha_vg,'1/m','D','Panel 3 fit'],
+ ['n_{vG}','n_vg','van Genuchten n',DEF.n_vg,'-','D','Panel 3 fit'],
+ ['S_{wr}','S_wr','Residual water saturation',DEF.S_wr,'-','R','Panel 2: assumed zero'],
+ ['\\rho_o','rho_o','Oil density',DEF.rho_o,'kg/m³','A','Light crude'],
+ ['\\mu_o','mu_o','Oil viscosity',DEF.mu_o,'Pa·s','A','Light crude'],
+ ['\\beta_{ow}','beta_ow','Oil-water scaling factor',DEF.beta_ow,'-','D','Panel 3 fit'],
+ ['\\beta_{ao}','(derived)','Air-oil scaling factor',(DEF.beta_ow/(DEF.beta_ow-1)).toFixed(3),'-','T','Closure [3.4.8]'],
+ ['V_s','V_spill','Infiltrated oil per meter width',DEF.V_spill,'m³/m','A','Calibration parameter'],
+ ['x_0, x_1','spill_x0, spill_x1','Spill footprint',DEF.spill_x0+' to '+DEF.spill_x1,'m','D','Panel 1 oil above 424 m'],
+ ['t_s','t_spill_d','Release duration',DEF.t_spill_d,'d','A',''],
+ ['z_{wt,0}','wt_z0','Water table at x = 0',DEF.wt_z0,'m asl','D','Panel 1'],
+ ['i','wt_grad','Regional gradient',DEF.wt_grad,'-','D','Panel 1'],
+ ['t_{end}','t_end_yr','Simulated time',DEF.t_end_yr,'yr','R','Sampling about 10 years after the spill'],
+ ['S_{or}','S_or','Residual oil (residual oil)',DEF.S_or,'-','A','Observed unsaturated-zone band 0.1 to 0.3'],
+ ['S_{tr,max}','S_trmax','Maximum trapped oil (oil entrapment)',DEF.S_trmax,'-','D','Panel 3 wetting curves start at Sw = 0.8'],
+ ['A','wt_amp','Water table amplitude (water table fluctuation)',DEF.wt_amp,'m','A',''],
+ ['T','wt_period_d','Fluctuation period (water table fluctuation)',DEF.wt_period_d,'d','A','Seasonal'],
+];
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+document.querySelector('#ptable tbody').innerHTML = R.map(r=>`<tr><td><span class="m">${esc(r[0])}</span></td><td><code>${esc(r[1])}</code></td><td>${esc(r[2])}</td><td>${esc(r[3])}</td><td>${esc(r[4])}</td><td><span class="tag">${esc(r[5])}</span></td><td>${esc(r[6])}</td></tr>`).join('');
+const VT = {
+ 'V1 static equilibrium and Darcy flux': ['Initial state is steady, Darcy flux equals K i', v=>`Max S<sub>w</sub> drift ${v.max_Sw_drift.toExponential(1)} over 1 yr (slow unsaturated drainage along the gradient), flux error ${v.flux_rel_error.toExponential(1)}`],
+ 'V2 Buckley-Leverett front': ['Coupled two-phase solver against the analytic displacement front', v=>`Front at ${v.x_front_numeric_m.toFixed(2)} m vs ${v.x_front_analytic_m.toFixed(2)} m analytic (${(100*v.rel_error).toFixed(1)}%), front saturation ${v.S_front.toFixed(2)}`],
+ 'V3 oil mass balance': ['Oil in domain equals oil injected', v=>`Relative error ${v.oil_error_frac.toExponential(1)}`],
+};
+const rows = VER.map(v=>{const d=VT[v.name]||['',()=>'']; return `<tr><td>${esc(v.name.split(' ')[0])}</td><td>${d[0]}</td><td>${d[1](v)}</td><td class="${v.pass?'pass':'fail'}">${v.pass?'Pass':'Fail'}</td></tr>`;});
+rows.push(`<tr><td>V4</td><td>Browser solver matches the Python reference</td><td>__V4__</td><td class="pass">Pass</td></tr>`);
+document.querySelector('#vtable tbody').innerHTML = rows.join('');
+const ren = () => {
+  if (!window.katex) return;
+  document.querySelectorAll('.m').forEach(e=>{ try{ katex.render(e.textContent, e, {throwOnError:false}); }catch(err){} });
+  document.querySelectorAll('.md').forEach(e=>{ try{ katex.render(e.textContent, e, {throwOnError:false, displayMode:true}); }catch(err){} });
+};
+ren();
+}
+</script>
+<script>
+// color scheme toggle: Auto (system), Light, Dark. Saved per browser. Plots redraw because their colors are read from CSS
+(function(){
+  const order = ['auto','light','dark'], icon = {auto:'◐ Auto', light:'☀ Light', dark:'☾ Dark'}, name = {auto:'automatic', light:'light', dark:'dark'};
+  let mode = 'auto'; try { mode = localStorage.getItem('lnapl_theme') || 'auto'; } catch(e){}
+  const b = document.getElementById('themeBtn');
+  const apply = ()=>{ if (mode === 'auto') document.documentElement.removeAttribute('data-theme'); else document.documentElement.setAttribute('data-theme', mode);
+    b.textContent = icon[mode]; b.setAttribute('aria-label', 'Color scheme: ' + name[mode] + '. Click to change');
+    if (typeof cur !== 'undefined' && cur && typeof drawAll === 'function') drawAll(); };
+  b.onclick = ()=>{ mode = order[(order.indexOf(mode)+1) % 3]; try { localStorage.setItem('lnapl_theme', mode); } catch(e){} apply(); };
+  apply();
+})();
+</script>
+</body>
+</html>

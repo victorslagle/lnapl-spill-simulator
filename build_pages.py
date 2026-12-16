@@ -1,0 +1,87 @@
+"""Assemble self-contained HTML pages from templates, solver_core.js, data and images."""
+import json, base64, os
+H = os.path.dirname(os.path.abspath(__file__))
+def b64(name):
+    with open(os.path.join(H, 'assets', name), 'rb') as f:
+        return 'data:image/jpeg;base64,' + base64.b64encode(f.read()).decode()
+def b64png(path):
+    with open(os.path.join(H, path), 'rb') as f:
+        return 'data:image/png;base64,' + base64.b64encode(f.read()).decode()
+def jload(p):
+    with open(os.path.join(H, p)) as f: return json.load(f)
+
+def slim_run(r):
+    r = dict(r)
+    r.pop('verification', None)
+    for s in r['snapshots']:
+        for k in ('So', 'Sw', 'S_tr'):
+            s[k] = [[round(v, 3) for v in row] for row in s[k]]
+    return r
+
+def build_model():
+    t = open(os.path.join(H, 'model_template.html')).read()
+    solver = open(os.path.join(H, 'solver_core.js')).read()
+    ref = slim_run(jload('reference_run.json'))
+    obs = jload('data/panel4_profiles_digitized.json')
+    for k in obs:
+        obs[k] = [[round(a, 3), round(b, 3)] for a, b in obs[k]]
+    rep = {'/*__SOLVER__*/': solver,
+           '__DEFAULTS__': json.dumps(jload('defaults.json')),
+           '__KFIELD__': json.dumps(jload('data/panel2_logk_grid.json'), separators=(',', ':')),
+           '__REFRUN__': json.dumps(ref, separators=(',', ':')),
+           '__PROFILES__': json.dumps(obs, separators=(',', ':')),
+           '__IMG_P1__': b64('usgs_panel1_oil_section.jpg'),
+           '__IMG_P4__': b64('usgs_panel4_profiles.jpg'), '__IMG_SITE__': b64('site_1979_aerial.jpg'),
+           '__MAP_US__': open(os.path.join(H, 'figures', 'inline_map_us.svg')).read(),
+           '__MAP_MN__': open(os.path.join(H, 'figures', 'inline_map_mn.svg')).read()}
+    for k, v in rep.items():
+        assert k in t, k
+        t = t.replace(k, v)
+    assert '</script' not in solver
+    import cite; t = cite.apply(t, 'docs.html')
+    open(os.path.join(H, 'index.html'), 'w').write(t)
+    print('index.html', len(t) // 1024, 'KB')
+
+def v4_text():
+    p = os.path.join(H, 'data', 'v4_check.json')
+    if not os.path.exists(p): return 'Not yet run'
+    v = jload('data/v4_check.json')
+    return (f"Maximum oil saturation difference {v['field']:.1e} over the final field and {v['profile']:.1e} on the 015 profile "
+            f"(tolerance 0.01). Python {v['py_steps']} steps, browser {v['js_steps']} steps.")
+
+def build_docs():
+    p = os.path.join(H, 'docs_template.html')
+    if not os.path.exists(p): return
+    t = open(p).read()
+    ref = jload('reference_run.json')
+    rep = {'__IMG_P2__': b64('usgs_panel2_k_map.jpg'), '__IMG_P3__': b64('usgs_panel3_capillary.jpg'),
+           '__FIG_V2__': b64png('figures/fig_V2_buckley_leverett.png'),
+           '__FIG_FIT__': b64png('figures/fig_panel3_fit.png'),
+           '__VERIF__': json.dumps(ref['verification']),
+           '__V4__': v4_text(),
+           '__DEFAULTS__': json.dumps(jload('defaults.json'))}
+    sp = os.path.join(H, 'sensitivity', 'sens_section.html')
+    sens = open(sp).read() if os.path.exists(sp) else '<p>Sensitivity runs in progress.</p>'
+    t = t.replace('__SENS_HTML__', sens)
+    if os.path.exists(os.path.join(H, 'figures', 'fig_sensitivity_tornado.png')):
+        rep['__FIG_TORNADO__'] = b64png('figures/fig_sensitivity_tornado.png')
+    for k, v in rep.items():
+        if k in t: t = t.replace(k, v)
+    import cite; t = cite.apply(t, '')
+    open(os.path.join(H, 'docs.html'), 'w').write(t)
+    print('docs.html', len(t) // 1024, 'KB')
+
+def build_results():
+    import cite
+    t = open(os.path.join(H, 'results_template.html')).read()
+    for k in ['levels', 'run', 'step']:
+        t = t.replace('__FLOW_%s__' % k.upper(), open(os.path.join(H, 'figures', 'inline_algo_%s.svg' % k)).read())
+    t = cite.apply(t, 'docs.html')
+    open(os.path.join(H, 'results.html'), 'w').write(t)
+    print('results.html', len(t) // 1024, 'KB')
+
+
+
+if __name__ == '__main__':
+    build_model(); build_docs()
+    build_results()
