@@ -5,7 +5,7 @@
   Linear solver: BiCGSTAB with ILU(0) on a fixed CSR pattern (Python uses a
   direct sparse solve). Used inside a Web Worker by bemidji_lnapl_model.html
   and by node for verification V4.
-  Notation follows CE173 Lectures 25 and 26 (docs Section 2.2a): porosity n
+  Notation follows the multiphase and unsaturated flow references in docs Section 9 (see docs 2.6): porosity n
   (code name phi), pressure head psi = P/(rho_w g), capillary heads
   psi_C,ao = -psi_o and psi_C,ow = psi_o - psi_w, van Genuchten n_vG (code n_vg).
 */

@@ -26,7 +26,7 @@ th,td{border-bottom:1px solid var(--line);padding:5px 6px;text-align:left;vertic
 th{font-size:13px;text-transform:uppercase;letter-spacing:.03em;color:var(--muted)}
 .tag{font-size:12px;font-weight:bold;color:var(--muted);border:1px solid var(--line);border-radius:3px;padding:0 4px}
 figure{margin:12px 0}
-figure img{max-width:100%;height:auto;border:1px solid var(--line);border-radius:4px;background:#fff}
+figure img{max-width:80%;display:block;margin:0 auto;height:auto;border:1px solid var(--line);border-radius:4px;background:#fff}
 figcaption{font-size:14px;color:var(--muted)}
 .callout{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:12px 16px;margin:12px 0}
 .pass{color:var(--ben);font-weight:bold}.fail{color:var(--obs);font-weight:bold}
@@ -38,6 +38,12 @@ code{font-size:14px;overflow-wrap:anywhere}
 .flow{overflow-x:auto}.assume h3{margin:14px 0 4px}.assume ul{margin:0 0 6px}
 .themebtn{font-size:13.5px;min-height:30px;padding:3px 10px;margin-left:10px}
 nav.scroll a{flex:none}
+.symhead th{text-transform:none;font-size:14px}
+.evorow{display:flex;gap:14px;align-items:flex-start;width:min(1480px,calc(100vw - 40px));position:relative;left:50%;transform:translateX(-50%);margin:12px 0}
+.evorow figure{margin:0;min-width:0}.evorow img{width:100%;max-width:none;height:auto}
+.evorow .evg{flex:579 1 0}.evorow .evp{flex:447.1 1 0}
+.evorow .evg img{margin-top:14.42%}
+@media(max-width:900px){.evorow{display:block;width:auto;left:0;transform:none}.evorow figure{margin-bottom:14px}.evorow .evg img{margin-top:0}}
 .alignrow{display:flex;flex-wrap:wrap;gap:16px;align-items:flex-start}
 .alignrow figure{margin:0;flex:0 0 auto;width:min-content}.alignrow img{height:300px;width:auto;max-width:none}
 @media(max-width:700px){.alignrow img{height:auto}}
@@ -52,8 +58,8 @@ figcaption em{color:var(--ink)}
 <div style="display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:8px"><h1>LNAPL Spill Simulator: Bemidji case study</h1></div>
 <div class="ainote" role="note"><strong>AI-assisted code, validation in progress.</strong> This simulator and its documentation were written with AI assistance (Claude, Anthropic) and reviewed by the author, Victor Slagle. The verification checks pass, but the model has not been independently validated. Check results against independent calculations or field data before relying on them. <a href="results.html#verification">Verification status</a>.</div>
 <p class="sub">Uncalibrated defaults, 10 years after the August 1979 spill. Field data: USGS posters by Herkelrath, Essaid and Dillard (Panels 1 to 4).</p>
-<div class="callout"><strong>Main result.</strong> A uniform 2D oil-water model puts the oil lens at the right elevation and of the right size: 0.64 m of oil at borehole 015 against 0.92 m observed (0.1 m cells), close to the USGS uniform-property simulation (0.61 m). It leaves too little oil above the water table (mean S<sub>o</sub> 0.04 against 0.12 observed). A seasonal water table with oil entrapment (entrapment and water table fluctuation) raises the column to 0.84 m but does not fix the oil above the water table, which points to heterogeneity and residual oil. Oil mobility (permeability, viscosity), spill volume and the retention curve shape control the result.</div>
-<nav class="scroll" aria-label="Sections"><a href="#assumptions">Assumptions</a><a href="docs.html#algorithm">How it works</a><a href="#borehole">Borehole 015</a><a href="#evolution">Spill over time</a><a href="#complexity">Added processes</a><a href="#sensitivity">Sensitivity</a><a href="#grid">Grid resolution</a><a href="#verification">Verification</a><a href="#next">What it means</a></nav>
+<div class="callout"><strong>Summary.</strong> The base model, capillary-gravity flow with uniform properties, places the oil lens at the observed elevation with 70% of the observed oil column at borehole 015 (0.64 m against 0.92 m at 0.1 m cells), close to the USGS uniform-property simulation (0.61 m). It holds too little oil above the water table (mean S<sub>o</sub> 0.04 against 0.12), because in uniform sand that oil keeps draining. A fluctuating water table with oil entrapment raises the column to 0.84 m and lowers the peak but does not restore the unsaturated-zone oil, which requires residual oil formed on drainage or capillary barriers at fine-grained layers. Permeability, oil viscosity, spill volume and the retention curve shape control the result.</div>
+<nav class="scroll" aria-label="Sections"><a href="#assumptions">Assumptions</a><a href="#borehole">Borehole 015</a><a href="#evolution">Spill over time</a><a href="#complexity">Added processes</a><a href="#sensitivity">Sensitivity</a><a href="#grid">Grid resolution</a><a href="#verification">Verification</a><a href="#divergence">Departures from observations</a><a href="#next">Conclusions</a></nav>
 
 
 <h2 id="assumptions">Assumptions</h2>
@@ -66,7 +72,7 @@ figcaption em{color:var(--ink)}
 </ul>
 <h3>Physics</h3>
 <ul>
-<li>The governing equations are the CE173 Lecture 25 multiphase flow equations [2.1.1], one per fluid, reduced to water and oil with air held at atmospheric pressure (passive air) [2.2.5]. With no oil the water equation is the Lecture 26 unsaturated flow equation [2.2.8]. Notation follows the course: porosity <i>n</i>, pressure head ψ, total head <i>h</i> = <i>z</i> + ψ, capillary pressure <i>P</i><sub>C</sub> (<a href="docs.html#course">docs 2.6</a>).</li>
+<li>The governing equations are the multiphase flow equations[[cite:L25]] [2.1.1], one per fluid, reduced to water and oil with air held at atmospheric pressure (passive air) [2.2.5]. With no oil the water equation is the Lecture 26 unsaturated flow equation [2.2.8]. Notation follows the course: porosity <i>n</i>, pressure head ψ, total head <i>h</i> = <i>z</i> + ψ, capillary pressure <i>P</i><sub>C</sub> (<a href="docs.html#course">docs 2.6</a>).</li>
 <li>Water and oil flow by Darcy's law [2.2.1], [2.2.2].</li>
 <li>Fluids and soil are incompressible [2.2.4], the system is isothermal, and no oil dissolves, volatilizes or biodegrades.</li>
 <li>Capillary pressure and relative permeability follow the Parker et al. (1987) scaled van Genuchten–Mualem model [2.4.4], [2.4.5] [2.5.1] [2.5.2]. One curve fitted to Panel 3 is scaled by β for each fluid pair [2.4.8].</li>
@@ -104,6 +110,14 @@ figcaption em{color:var(--ink)}
 <figure><img src="__IMG_P3__" alt="USGS Panel 3 capillary pressure scaling curves"><figcaption><em>Figure 3: Capillary Pressure Scaling (USGS Panel 3).</em> Capillary pressure curve scaling and the hysteretic oil-water curves.</figcaption></figure>
 </div>
 
+<h3>Limitations of the case study inputs</h3>
+<ul>
+<li>Panel 3 is labeled an example curve, so the fitted α and n describe a representative core, not the transect average.</li>
+<li>Digitized values carry the resolution of the poster images: about 0.5 log units for k and about 0.05 m in elevation.</li>
+<li>The water table fluctuation history at the site is not known, so the fluctuation process uses an assumed seasonal sine.</li>
+<li>The model ground surface is flat at 430 m. The real surface rises to about 432 m east of well 015, outside the spill footprint.</li>
+<li>With the default spill volume, one residual oil saturation of 0.15 holds all the oil in the unsaturated zone: the retention capacity (6.6 m)(0.38)(0.15) = 0.38 m exceeds the spilled oil depth (8 m³/m)/(22 m) = 0.36 m.</li>
+</ul>
 <h2 id="parameters">Case study parameters</h2>
 <p>Code names are identical in <code>bemidji_lnapl.py</code>, <code>solver_core.js</code>, <code>defaults.json</code> and the model page. Labels: <span class="tag">D</span> derived from the posters, <span class="tag">R</span> reported on the posters, <span class="tag">L</span> literature, <span class="tag">A</span> assumption, <span class="tag">T</span> theory.</p>
 <div class="scroll"><table class="stack" id="ptable"><thead><tr><th>Symbol</th><th>Code name</th><th>Meaning</th><th>Default</th><th>Units</th><th>Label</th><th>Basis</th></tr></thead><tbody></tbody></table></div>
@@ -123,15 +137,15 @@ figcaption em{color:var(--ink)}
 </div>
 
 <h2 id="evolution">Spill over time</h2>
-<p>Oil reaches the water table within weeks and spends the remaining years spreading sideways as a thin lens. The seasonal water table (right) smears that lens over the 1 m band the water table moves through and leaves trapped oil below it, the pattern Panel 1 shows near wells 015 and 016.</p>
-<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px">
-<figure><img src="animations/bemidji_core_fine.gif" alt="Animation of the base model, 50 by 100 grid, oil saturation from 1 day to 10 years"><figcaption><em>Figure 6: Base Model Oil Saturation Over Time.</em> 50 × 100 grid (0.1 m cells), 65 frames from 1 day to 10 years.</figcaption></figure>
-<figure><img src="animations/bemidji_complexity_2_3.gif" alt="Animation with a seasonal water table and oil entrapment, oil saturation from 1 day to 10 years"><figcaption><em>Figure 7: Oil Saturation Over Time with Entrapment and Water Table Fluctuation.</em> Water table rising and falling 0.5 m each year, oil trapped when water returns. 84 frames.</figcaption></figure>
+<p>Oil reaches the water table within weeks and spends the remaining years spreading sideways as a thin lens. A seasonal water table (Figure 7) spreads the lens over the 1 m band the water table moves through and traps oil below it, the pattern observed near wells 015 and 016 (Figure 8).</p>
+<div class="evorow">
+<figure class="evg"><img src="animations/bemidji_core_fine.gif" alt="Animation of the base model, capillary-gravity flow, 50 by 100 grid, oil saturation from 1 day to 10 years"><figcaption><em>Figure 6: Base Model Oil Saturation Over Time.</em> Capillary-gravity flow, 50 × 100 grid (0.1 m cells), 65 frames from 1 day to 10 years.</figcaption></figure>
+<figure class="evg"><img src="animations/bemidji_complexity_2_3.gif" alt="Animation with oil entrapment and water table fluctuation, oil saturation from 1 day to 10 years"><figcaption><em>Figure 7: Oil Saturation Over Time with Oil Entrapment and Water Table Fluctuation.</em> Water table rising and falling 0.5 m each year, oil trapped where water returns. 84 frames.</figcaption></figure>
+<figure class="evp"><img src="assets/usgs_panel1_oil_section.jpg" alt="USGS observed oil saturation cross-section, wells 018 to 013"><figcaption><em>Figure 8: Observed Oil Saturation (USGS Panel 1).</em> About 10 years after the spill, drawn at the same vertical scale as Figures 6 and 7 with 420 m aligned. <a href="https://mn.water.usgs.gov/projects/bemidji/results/panel1.html" target="_blank" rel="noopener">Panel 1 of 4</a>.</figcaption></figure>
 </div>
-<figure><img src="assets/usgs_panel1_oil_section.jpg" alt="USGS observed oil saturation cross-section, wells 018 to 013" style="max-width:560px"><figcaption><em>Figure 8: Observed Oil Saturation (USGS Panel 1).</em> About 10 years after the spill. <a href="https://mn.water.usgs.gov/projects/bemidji/results/panel1.html" target="_blank" rel="noopener">Panel 1 of 4</a>.</figcaption></figure>
 
 <h2 id="complexity">Added physical processes</h2>
-<p>Each process was turned on alone against the base model. Entrapment with a seasonal water table moves the column toward the observed value. Residual oil with one S<sub>or</sub> for the whole profile stops the oil above the water table, which is a model problem, not a site result (see the <a href="docs.html#limitations">docs</a>).</p>
+<p>Each process was turned on alone against the base model. Entrapment with a seasonal water table moves the column toward the observed value. Residual oil with one S<sub>or</sub> for the whole profile stops the infiltrating oil above the water table. This is a limitation of the residual model (docs Section 6), not a site result.</p>
 <div class="scroll"><table class="stack"><thead><tr><th>Run</th><th>Grid</th><th>Oil column (m)</th><th>Peak S<sub>o</sub></th><th>Peak at (m)</th><th>Mean S<sub>o</sub> above 424.2 m</th><th>Lens length (m)</th></tr></thead><tbody>
 <tr><td>Base model</td><td>50 × 50</td><td>0.66</td><td>0.71</td><td>423.5</td><td>0.04</td><td>52</td></tr>
 <tr><td>Residual oil, S<sub>or</sub> 0.05</td><td>50 × 50</td><td>0.87</td><td>0.56</td><td>423.5</td><td>0.09</td><td>32</td></tr>
@@ -166,7 +180,7 @@ figcaption em{color:var(--ink)}
 <h2 id="verification">Verification and validation</h2>
 <p><strong>Verification</strong> asks whether the code solves [2.2.5] to [2.3.6] correctly. <strong>Validation</strong> asks whether those equations describe the site. The hand calculations below check the code using only the stated assumptions. The validation section compares the model with the field data, and the last table lists the automated checks that run with every page load.</p>
 <h3>Hand calculations from first principles</h3>
-<p>Each check names the assumption it rests on, works the number by hand with units, and compares it with the model. Model values are from the 10-year run at 50 × 50 cells, the grid these checks were built on. H4 at 50 × 100 is the subject of docs Section 3.1.</p>
+<p>Each check names the assumption it rests on, works the number by hand with units, and compares it with the model. Model values are from the 10-year run at 50 × 50 cells, the grid used to build them. Docs Section 3.1 repeats H4 at 50 × 100 cells.</p>
 <p><strong>H1. Hydrostatic start</strong> (no flow, water table on the regional gradient, [2.3.5], [2.3.6]). At the bottom-left cell center, x = 1 m and z = 420.1 m:</p>
 <div class="eq md">\psi_w = h_0 - i\,x - z = 423.4\ \text{m} - (0.0017)(1\ \text{m}) - 420.1\ \text{m} = 3.2983\ \text{m} \tag*{[C.1]}</div>
 <p>Units: m − (m/m)(m) − m = m. Model: 3.2983 m, identical.</p>
@@ -209,22 +223,49 @@ figcaption em{color:var(--ink)}
 <div class="scroll"><table class="stack" id="vtable"><thead><tr><th>Check</th><th>What it tests</th><th>Result</th><th>Status</th></tr></thead><tbody></tbody></table></div>
 <figure><img src="__FIG_V2__" alt="Buckley-Leverett verification: numerical water saturation and analytic front"><figcaption><em>Figure 4: Buckley-Leverett Verification (V2).</em> Numerical water saturation (solid) and the analytic Welge front (dashed) at the time the front reaches mid-column.</figcaption></figure>
 
-<h2 id="next">What it means</h2>
-<p>The lens at the water table is a two-phase flow result that uniform properties capture. The oil left above it is not: residual oil, entrapment and fine-grained layers each add some, and none alone reaches the observed 0.12. These runs are uncalibrated, so the numbers show direction and size of effects rather than a fit.</p>
-<p>Next: calibrate spill volume, permeability and viscosity to borehole 015, decide the residual oil model (separate values above and below the water table), rerun the sensitivity analysis around the calibrated point, and validate against all cored wells in Panel 1.</p>
+<h2 id="divergence">Why the model departs from the observations</h2>
+<p>The base model differs from borehole 015 in three ways: too little oil above the water table (mean S<sub>o</sub> 0.04 against 0.12), a lens that is too concentrated (peak 0.71 against 0.59) and a column that is too short (0.64 m against 0.92 m). Each follows from an assumption of the governing equations rather than from the numerics, which the verification checks bound to a few percent.</p>
+
+<h3>Oil above the water table drains in uniform sand</h3>
+<p>With uniform properties and no residual, oil behind the infiltration front keeps a nonzero relative permeability, so it drains for as long as the run lasts. At unit gradient the downward oil flux is</p>
+<div class="eq md">q_o = K_o\,k_{ro}(S_w, S_o), \qquad K_o = \frac{k\,\rho_o\,g}{\mu_o} \tag*{[C.10]}</div>
+<p>and a column of thickness H holding oil at saturation S<sub>o</sub> empties on the time scale</p>
+<div class="eq md">t_d = \frac{n\,S_o\,H}{q_o} \tag*{[C.11]}</div>
+<p>Units: (m)/(m/d) = d. With K<sub>o</sub> = 0.40 m/d [C.7], H = 4.5 m and S<sub>w</sub> near zero, the Parker et al. oil relative permeability [2.5.2] gives:</p>
+<div class="scroll"><table class="stack symhead"><thead><tr><th>S<sub>o</sub></th><th>k<sub>ro</sub></th><th>q<sub>o</sub> (m/d)</th><th>t<sub>d</sub> (yr)</th></tr></thead><tbody>
+<tr><td>0.12</td><td>3.2 × 10<sup>−4</sup></td><td>1.3 × 10<sup>−4</sup></td><td>4.4</td></tr>
+<tr><td>0.08</td><td>7.8 × 10<sup>−5</sup></td><td>3.1 × 10<sup>−5</sup></td><td>12</td></tr>
+<tr><td>0.04</td><td>7.1 × 10<sup>−6</sup></td><td>2.9 × 10<sup>−6</sup></td><td>65</td></tr>
+</tbody></table></div>
+<p>Drainage slows sharply as S<sub>o</sub> falls, and after 10 years the unsaturated zone sits near the saturation whose drainage time equals the elapsed time, a few percent. The observed 0.12, with values of 0.1 to 0.3 persisting a decade after the spill, requires oil whose relative permeability is effectively zero. The equations provide three ways to hold it:</p>
+<ul>
+<li><strong>Residual oil.</strong> Oil left as disconnected ganglia behind a draining front cannot flow [5.1.1]. This is a property of drainage, so a residual that applies only after a cell has drained, with a lower value against air than against water, is the physically consistent form. The single S<sub>or</sub> used here applies from first invasion and stops the infiltrating oil instead (Limitations of the case study inputs).</li>
+<li><strong>Capillary barriers.</strong> Finer layers have a higher entry pressure. By Miller-Miller scaling [5.1.4], a layer ten times less permeable has α lower by <span class="m">\sqrt{10} \approx 3.2</span>, so its entry head <span class="m">1/\alpha</span> rises from about 0.16 m to about 0.5 m. Oil perches above such a layer until its capillary head exceeds the entry head. The separate lenses at 426 and 428 to 429 m in Figure 8 have the form of perched oil. The heterogeneous permeability run raises the unsaturated mean only to 0.05 because the digitized field resolves layers about a meter thick, while beds a few centimeters thick are averaged out at 0.2 m cells.</li>
+<li><strong>Retention curve shape.</strong> The fitted n<sub>vG</sub> = 3.12 describes a well-sorted sand whose relative permeability falls steeply with saturation. A broader pore size distribution (lower n<sub>vG</sub>) holds more liquid at a given capillary head, and the sensitivity analysis ranks n<sub>vG</sub> fourth.</li>
+</ul>
+
+<h3>The lens is too concentrated</h3>
+<p>The base model holds the water table fixed, so oil collects in one band where its pressure head balances the capillary relation [2.4.4] and reaches high saturation (0.71). A water table that rises and falls redistributes the oil over the band it moves through, and where water returns the Land model[[cite:L68]] [5.1.2] traps part of it below the water table. The entrapment and fluctuation runs show this trade-off: the column grows to 0.75 to 0.86 m while the peak falls to 0.37 to 0.62, the direction reported for the USGS hysteresis simulations[[cite:E93]]. Oil observed below 423 m in Figure 8 is consistent with past water table positions lower than the present one.</p>
+
+<h3>The column is too short</h3>
+<p>For a lens of length L the column at its center scales with the volume per unit width [C.9]:</p>
+<div class="eq md">\int S_o\,dz \approx \frac{V_s}{n\,L} \tag*{[C.12]}</div>
+<p>Units: (m³/m)/(m) = m. The spill volume per meter of section is not measured (A1, A8). A real release spreads radially in three dimensions, so the volume that a 2D section must carry is an effective value, and a 30% shortfall in the column is within the uncertainty of V<sub>s</sub> alone. Oil viscosity and permeability set how fast the lens spreads, and with V<sub>s</sub> they are the three parameters the sensitivity analysis ranks first.</p>
+
+<h3>Processes that do not explain the differences</h3>
+<p>Dissolution, volatilization and biodegradation remove oil at the site[[cite:E11]], most strongly from the unsaturated zone. Adding them would lower the modeled oil, so they cannot account for a model that already holds too little oil above the water table. Their omission strengthens the conclusion that a retention mechanism is missing. Oil weathering raises viscosity over time, which slows drainage and works in the direction of the observations. Grid error is about 3% of the column at 0.1 m cells (Grid resolution) and is small against the differences above.</p>
+
+<h2 id="next">Conclusions</h2>
+<ul>
+<li>Capillary-gravity flow with uniform properties places the oil lens at the observed elevation and of the observed order of size. It cannot hold oil above the water table for a decade, because oil there keeps a nonzero relative permeability and drains [C.11].</li>
+<li>The unsaturated-zone oil requires a mechanism that makes oil immobile above zero saturation: residual oil formed on drainage, capillary barriers at fine-grained layers, or both. None of the added processes, as implemented, reaches the observed 0.12 alone.</li>
+<li>A fluctuating water table with oil entrapment moves the lens shape toward the observations, a thicker column with a lower peak, which supports including hysteresis in the base case.</li>
+<li>The remaining column deficit is within the uncertainty of the effective spill volume of a 2D section.</li>
+</ul>
+<p>Planned work: calibrate spill volume, permeability and viscosity to borehole 015, implement a drainage-activated residual with separate values against air and against water, represent thin fine-grained layers explicitly, repeat the sensitivity analysis around the calibrated point, and compare with all cored wells in Figure 8. These runs are uncalibrated, so the results above give the direction and size of each effect, not a fit.</p>
 </main>
 <script>
-// color scheme toggle: Auto (system), Light, Dark. Saved per browser. Plots redraw because their colors are read from CSS
-(function(){
-  const order = ['auto','light','dark'], icon = {auto:'◐ Auto', light:'☀ Light', dark:'☾ Dark'}, name = {auto:'automatic', light:'light', dark:'dark'};
-  let mode = 'auto'; try { mode = localStorage.getItem('lnapl_theme') || 'auto'; } catch(e){}
-  const b = document.getElementById('themeBtn');
-  const apply = ()=>{ if (mode === 'auto') document.documentElement.removeAttribute('data-theme'); else document.documentElement.setAttribute('data-theme', mode);
-    b.textContent = icon[mode]; b.setAttribute('aria-label', 'Color scheme: ' + name[mode] + '. Click to change');
-    if (typeof cur !== 'undefined' && cur && typeof drawAll === 'function') drawAll(); };
-  b.onclick = ()=>{ mode = order[(order.indexOf(mode)+1) % 3]; try { localStorage.setItem('lnapl_theme', mode); } catch(e){} apply(); };
-  apply();
-})();
+
 </script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
 <script>
@@ -237,7 +278,7 @@ const R = [
  ['x_{obs}','x_obs','Observation column',DEF.x_obs,'m','R','Borehole 015, Panel 1'],
  ['k','k','Intrinsic permeability, geometric mean',DEF.k.toExponential(2),'m²','D','Panel 2 color map, mean log10 k = -11.55'],
  ['k_x/k_z','kx_kz','Anisotropy ratio',DEF.kx_kz,'-','A','Isotropic default'],
- ['n','phi','Porosity (Lecture 26 notation)',DEF.phi,'-','A','Outwash sand, not reported on posters'],
+ ['n','phi','Porosity',DEF.phi,'-','A','Outwash sand, not reported on posters'],
  ['\\alpha','alpha_vg','van Genuchten alpha (air-water)',DEF.alpha_vg,'1/m','D','Panel 3 fit'],
  ['n_{vG}','n_vg','van Genuchten n',DEF.n_vg,'-','D','Panel 3 fit'],
  ['S_{wr}','S_wr','Residual water saturation',DEF.S_wr,'-','R','Panel 2: assumed zero'],

@@ -70,9 +70,46 @@ def build_docs():
     for k in ['levels', 'run', 'step']:
         t = t.replace('__FLOW_%s__' % k.upper(), open(os.path.join(H, 'figures', 'inline_algo_%s.svg' % k)).read())
     t = number_figures(t)
+    t = make_toc(t)
     import cite, nav; t = nav.add_nav(cite.apply(t, ''), 'docs.html')
     open(os.path.join(H, 'docs.html'), 'w').write(t)
     print('docs.html', len(t) // 1024, 'KB')
+
+def make_toc(t):
+    # vertical table of contents from the h2 and h3 headings, in a sticky side column
+    import re
+    a = t.find('<nav class="scroll"'); b = t.find('</nav>', a) + 6
+    if a < 0: return t
+    t = t[:a] + '__TOC__' + t[b:]
+    used = set()
+    def slug(x):
+        s = re.sub(r'[^a-z0-9]+', '-', re.sub(r'<[^>]+>', '', x).lower()).strip('-') or 'sec'
+        while s in used: s += '-x'
+        used.add(s); return s
+    items = []
+    def h(m):
+        tag, attrs, inner = m.group(1), m.group(2), m.group(3)
+        idm = re.search(r'id="([^"]+)"', attrs)
+        hid = idm.group(1) if idm else slug(inner)
+        if not idm: attrs = attrs + f' id="{hid}"'
+        txt = re.sub(r'<[^>]+>', '', inner).strip()
+        if tag == 'h2' or re.match(r'\d+\.\d+', txt): items.append((tag, hid, txt))
+        return f'<{tag}{attrs}>{inner}</{tag}>'
+    i = t.index('__TOC__')
+    body = re.sub(r'<(h2|h3)([^>]*)>(.*?)</\1>', h, t[i:], flags=re.S)
+    lis, open3 = [], False
+    for tag, hid, txt in items:
+        if tag == 'h2':
+            if open3: lis.append('</ul></li>'); open3 = False
+            lis.append(f'<li><a href="#{hid}">{txt}</a><ul>'); open3 = True
+        else:
+            lis.append(f'<li><a href="#{hid}">{txt}</a></li>')
+    if open3: lis.append('</ul></li>')
+    toc = '<aside class="toc" aria-label="Contents"><p class="toch">Contents</p><ul>' + ''.join(lis).replace('<ul></ul>', '') + '</ul></aside>'
+    body = body.replace('__TOC__', '<div class="docgrid">' + toc + '<div class="doccontent">', 1)
+    body = body.replace('</main>', '</div></div></main>', 1)
+    return t[:i] + body
+
 
 def number_figures(t):
     # number the figure captions in page order: <em>Figure N: Name.</em>
@@ -113,7 +150,16 @@ def build_improvements():
     print('improvements.html', len(t) // 1024, 'KB')
 
 
+def build_memo():
+    import nav, cite
+    t = open(os.path.join(H, 'memo_template.html')).read()
+    t = nav.add_nav(cite.apply(t, ''), 'memo.html')
+    open(os.path.join(H, 'memo.html'), 'w').write(t)
+    print('memo.html', len(t) // 1024, 'KB')
+
+
 if __name__ == '__main__':
     build_model(); build_docs()
     build_results()
     build_improvements()
+    build_memo()

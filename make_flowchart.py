@@ -88,7 +88,7 @@ def levels(mode):
         f, s, t, u = c.C[kind]
         c.o.append(f'<rect x="{x}" y="{y}" width="{w}" height="{h}" rx="10" fill="{f}" stroke="{s}" stroke-width="1.2" stroke-dasharray="6 4"/>')
         c.text(x + 16, y + 24, title, 15, t, 'bold'); c.text(x + 16, y + 42, sub, 13, u)
-    y0 = heading(c, 'How the loops nest', ['Each box runs entirely inside the one around it. Docs section 6 explains each level: 6.3 why the steps are implicit, 6.4 why they need Picard passes.']) - 20
+    y0 = heading(c, 'How the loops nest', ['Each box runs entirely inside the one around it. Section 4 explains each level: 4.3 why the steps are implicit, 4.4 why they need Picard passes.']) - 20
     c.o.append(f'<g transform="translate(0,{y0})">')
     frame('frame1', 20, 20, 880, 290, 'Level 1: run()  ·  Chart A, steps (1) to (13)', 'Once per simulation. Time loop: 313 accepted steps plus 12 retries for the 10-year default run.')
     frame('frame2', 50, 80, 820, 200, 'Level 2: advance()  ·  Chart B, steps (5) to (9)', 'Once per time step. Picard loop: 1 to 15 passes until the heads stop changing, about 6 on average.')

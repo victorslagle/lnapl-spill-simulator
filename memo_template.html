@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LNAPL Spill Simulator: technical memorandum</title>
+<meta name="claude:search" content="Technical documentation for a two-dimensional oil-water groundwater model of a crude oil spill: purpose, data sources and digitization, governing equations, material relations, numerical method, mechanisms, parameters with source labels, sensitivity analysis, verification checks and limitations. Serif engineering report styling with equations and source figures.">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<script>try{var t=localStorage.getItem('lnapl_theme');if(t==='light'||t==='dark')document.documentElement.setAttribute('data-theme',t);}catch(e){}</script>
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#FAF9F6,#1C1B19);--ink:light-dark(#2C2C2A,#ECEAE3);--muted:light-dark(#5F5E5A,#A9A69C);--panel:light-dark(#F0EEE6,#262420);--line:light-dark(#D8D5C9,#3D3A32);--obs:#D55E00;--mod:#0072B2;--ben:#009E73}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 'Times New Roman',Georgia,serif;overflow-x:clip}
+main{max-width:980px;margin:0 auto;padding:22px clamp(14px,3vw,30px) 60px}
+a{color:var(--mod)}
+h1{font-size:26px;font-weight:600;margin:0 0 4px;line-height:1.2}
+h2{font-size:21px;font-weight:600;margin:34px 0 8px;border-bottom:1px solid var(--line);padding-bottom:4px}
+h3{font-size:17px;margin:20px 0 6px}
+.sub{color:var(--muted);font-style:italic;margin:0 0 12px}
+.scroll{overflow-x:auto}
+nav.scroll{display:flex;gap:6px 14px;white-space:nowrap;font-size:15px;padding:8px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line);margin:10px 0 6px;background:var(--bg)}
+@media(min-width:900px){nav.scroll{position:sticky;top:0;z-index:2}}
+html{scroll-padding-top:56px}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{border-bottom:1px solid var(--line);padding:5px 6px;text-align:left;vertical-align:top}
+th{font-size:13px;text-transform:uppercase;letter-spacing:.03em;color:var(--muted)}
+.tag{font-size:12px;font-weight:bold;color:var(--muted);border:1px solid var(--line);border-radius:3px;padding:0 4px}
+figure{margin:12px 0}
+figure img{max-width:80%;display:block;margin:0 auto;height:auto;border:1px solid var(--line);border-radius:4px;background:#fff}
+figcaption{font-size:14px;color:var(--muted)}
+.callout{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:12px 16px;margin:12px 0}
+.pass{color:var(--ben);font-weight:bold}.fail{color:var(--obs);font-weight:bold}
+.eq{overflow-x:auto;padding:2px 0}
+code{font-size:14px;overflow-wrap:anywhere}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--muted)}.stack td:empty{display:none}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.themebtn{font-size:13.5px;min-height:30px;padding:3px 10px;margin-left:10px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:12px}.fcard{border:1px solid var(--line);border-radius:6px;padding:10px 14px;background:var(--panel)}.fcard h3{margin:2px 0 4px}.fcard p{margin:0 0 6px;font-size:15px}.fcard dl{display:grid;grid-template-columns:auto 1fr;gap:2px 10px;margin:0;font-size:14px}.fcard dt{color:var(--muted)}.fcard dd{margin:0}
+nav.scroll a{flex:none}
+figcaption em{color:var(--ink)}
+.ainote{border:1px solid #E69F00;border-left:5px solid #E69F00;background:light-dark(#FFF6E5,#2E2614);color:var(--ink,#2C2C2A);border-radius:5px;padding:8px 12px;margin:8px 0 12px;font-size:14.5px;line-height:1.45}
+.memohead{display:grid;grid-template-columns:110px 1fr;gap:2px 10px;font-size:16px;margin:8px 0 14px;padding:10px 0;border-top:2px solid var(--ink);border-bottom:1px solid var(--line)}
+.memohead dt{font-weight:700}.memohead dd{margin:0}
+ol.refs{font-size:15px}
+@media print{.ainote{break-inside:avoid}main{max-width:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<main>
+<h1>Technical memorandum: LNAPL Spill Simulator and the Bemidji case study</h1>
+<div class="ainote" role="note"><strong>AI-assisted code, validation in progress.</strong> This simulator and its documentation were written with AI assistance (Claude, Anthropic) and reviewed by the author, Victor Slagle. The verification checks pass, but the model has not been independently validated. Check results against independent calculations or field data before relying on them. <a href="results.html#verification">Verification status</a>.</div>
+<dl class="memohead">
+<dt>To</dt><dd>Project reviewers</dd>
+<dt>From</dt><dd>Victor Slagle</dd>
+<dt>Date</dt><dd>15 December 2026</dd>
+<dt>Subject</dt><dd>Development and case study evaluation of a 2D oil-water flow model for LNAPL spills</dd>
+</dl>
+
+<h2 id="purpose">1 Purpose</h2>
+<p>This memorandum describes a numerical model of light nonaqueous phase liquid (LNAPL) infiltration and spreading in a vertical cross-section, summarizes its verification, and evaluates it against field observations from the 1979 crude oil spill near Bemidji, Minnesota. It identifies which physical processes explain the observed oil distribution and recommends the next steps for calibration and model development.</p>
+
+<h2 id="background">2 Background</h2>
+<p>In 1979 a crude oil pipeline ruptured near Bemidji, Minnesota. Oil that was not recovered at the surface infiltrated about 6 m of glacial outwash sand and spread laterally at the water table. About 10 years later the USGS cored a transect through the north oil pool and measured oil saturation in more than 500 core sections[[cite:USGS]]. A published 2D multiphase simulation found that uniform hydraulic properties reproduce the oil lens at the water table but under-predict the oil retained in the unsaturated zone[[cite:E93]]. The present model was built from public material, the USGS poster panels, to test that result independently and to quantify the contribution of each retention mechanism.</p>
+
+<h2 id="methods">3 Methods</h2>
+<h3>3.1 Governing equations</h3>
+<p>The model solves the multiphase flow equations[[cite:L25]] for water and oil with air held at atmospheric pressure (passive air). Each liquid obeys Darcy's law and a mass balance, giving two coupled nonlinear equations in the water and oil pressure heads. Capillary pressure and relative permeability follow the scaled van Genuchten–Mualem model of Parker et al.[[cite:P87]], with one retention curve fitted to the site data and scaled for each fluid pair. With no oil present the equations reduce to the unsaturated flow (Richards) equation[[cite:L26]].</p>
+<h3>3.2 Numerical solution</h3>
+<p>The equations are discretized with cell-centered finite differences, harmonic interblock conductivity and upstream relative permeability, and integrated with fully implicit (backward Euler) time steps. The nonlinear system of each step is solved by modified Picard iteration[[cite:C90]], which conserves mass at convergence, with both liquids solved together. The model runs in the browser and as a Python reference script, which agree to solver tolerance.</p>
+<h3>3.3 Case study setup</h3>
+<p>The section is 100 m long and 10 m deep (420 to 430 m elevation), discretized into 50 × 100 cells (2 m × 0.1 m) for reported results. Permeability, the retention curve and the water table were digitized from the USGS posters. Oil density (850 kg/m³), viscosity (5 mPa·s) and the spill volume (8 m³ per meter of section, released over 10 days) are assumed values. Four optional processes are tested one at a time against the base model: residual oil, oil entrapment (Land model[[cite:L68]]), water table fluctuation and the mapped heterogeneous permeability field.</p>
+<h3>3.4 Verification</h3>
+<p>Nine hand calculations check the code against the stated assumptions: hydrostatic initial heads, the saturated Darcy flux, the capillary fringe, infiltration capacity, oil and water mass balance, a Buckley-Leverett displacement front[[cite:BL42]] and lens size consistency. All agree, with oil mass conserved to 1.4 × 10<sup>−6</sup> and the displacement front within 2.5%. Halving the vertical cell size from 0.1 m changes the oil column by about 1%.</p>
+
+<h2 id="results">4 Results</h2>
+<p>Results are compared at borehole 015, 10 years after the spill. The oil column is the integral of oil saturation over elevation.</p>
+<div class="scroll"><table class="stack"><thead><tr><th>Run</th><th>Oil column (m)</th><th>Peak S<sub>o</sub></th><th>Peak elevation (m)</th><th>Mean S<sub>o</sub> above 424.2 m</th></tr></thead><tbody>
+<tr><td>Observed</td><td>0.92</td><td>0.59</td><td>423.4</td><td>0.12</td></tr>
+<tr><td>USGS uniform-property simulation</td><td>0.61</td><td>0.83</td><td>423.8</td><td>0.00</td></tr>
+<tr><td>Base model, 50 × 100 cells</td><td>0.64</td><td>0.71</td><td>423.5</td><td>0.04</td></tr>
+<tr><td>Oil entrapment and water table fluctuation, 25 × 25 cells</td><td>0.81</td><td>0.62</td><td>423.0</td><td>0.04</td></tr>
+<tr><td>Heterogeneous permeability, 50 × 50 cells</td><td>0.60</td><td>0.70</td><td>423.5</td><td>0.05</td></tr>
+</tbody></table></div>
+<p>The base model places the lens within 0.1 m of the observed peak and carries 70% of the observed oil column, close to the published uniform-property simulation. It holds about one third of the observed oil above the water table. A fluctuating water table with oil entrapment thickens the column and lowers the peak, both toward the observations, but does not raise the unsaturated-zone oil. The mapped permeability field changes the result little. A sensitivity analysis ranks permeability, spill volume and oil viscosity first, each changing at least one result by 80 to 120%, followed by the retention curve shape.</p>
+
+<h2 id="discussion">5 Discussion</h2>
+<p>The differences follow from the assumptions of the governing equations. In uniform sand, oil above the water table keeps a nonzero relative permeability and drains for as long as the simulation runs. The drainage time scale, the oil held in the column divided by the gravity-driven oil flux, is about 4 years at S<sub>o</sub> = 0.12 and about 65 years at S<sub>o</sub> = 0.04, so after 10 years the model approaches a few percent. The observed 0.1 to 0.3 persisting for a decade requires oil that is effectively immobile: residual oil formed as a draining front leaves disconnected ganglia, or oil perched on fine-grained layers whose entry pressure it cannot exceed. The separate lenses in the observed cross-section have the form of perched oil. The digitized permeability field resolves layers about a meter thick and cannot represent beds a few centimeters thick.</p>
+<p>The concentrated lens of the base model reflects its fixed water table. A moving water table spreads and traps oil, as the entrapment runs show. The remaining column deficit is within the uncertainty of the spill volume per meter of section, an effective value for a release that spread in three dimensions. Dissolution, volatilization and biodegradation, active at the site[[cite:E11]], remove oil and would widen rather than close the unsaturated-zone gap.</p>
+
+<h2 id="conclusions">6 Conclusions and recommendations</h2>
+<ul>
+<li>Capillary-gravity flow with uniform properties reproduces the location and order of size of the oil lens and matches the published uniform simulation, which supports the implementation.</li>
+<li>The unsaturated-zone oil cannot be explained by uniform two-phase flow. A retention mechanism that immobilizes oil above zero saturation is required.</li>
+<li>Implement a residual oil saturation that forms on drainage, with separate values against air and against water, and test it against borehole 015.</li>
+<li>Represent thin fine-grained layers explicitly, at a vertical resolution of a few centimeters where they occur, to test capillary perching.</li>
+<li>Calibrate spill volume, permeability and oil viscosity to borehole 015, then validate against the other cored wells in the transect.</li>
+<li>Have the code and results reviewed independently before use beyond this study, as the model was developed with AI assistance.</li>
+</ul>
+
+<h2 id="references">References</h2>
+__REFERENCES__
+</main>
+</body>
+</html>

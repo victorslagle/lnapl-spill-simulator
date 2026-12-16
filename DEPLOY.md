@@ -29,7 +29,7 @@ The folder is ready to push as it is: the built pages sit at the top level, so G
 
 1. Repository Settings, Pages.
 2. Source: Deploy from a branch. Branch: `main`, folder `/ (root)`. Save.
-3. After a minute or two the site is at `https://YOUR-USERNAME.github.io/lnapl-spill-simulator/`. `index.html` is the simulator, `docs.html` and `results.html` are linked from it.
+3. After a minute or two the site is at `https://YOUR-USERNAME.github.io/lnapl-spill-simulator/`. `index.html` is the simulator, and the other pages are linked from its tab bar.
 
 The `.nojekyll` file tells Pages to serve the files as they are.
 

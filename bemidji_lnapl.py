@@ -1,20 +1,20 @@
 """
 bemidji_lnapl.py
-CE173 Final Project: 2D cross-sectional oil-water flow with passive air,
-1979 crude oil spill near Bemidji, Minnesota.
+LNAPL Spill Simulator: 2D cross-sectional oil-water flow with passive air.
+Default parameters are the 1979 Bemidji, Minnesota crude oil spill case study.
 
-Reference implementation. The interactive page (bemidji_lnapl_model.html)
-runs a JavaScript port of this solver. Both read defaults.json, and the page
+Reference implementation. The interactive page (index.html) runs a JavaScript
+port of this solver (solver_core.js). Both read defaults.json, and the page
 is checked against reference_run.json (verification V4).
 
 Equation references [s.u.n] follow docs.html section numbering. Algorithm steps (1) to (13)
-match the flowchart on results.html and the same comments in solver_core.js. IDs (A#, BC#, V#, D-##) follow project_log.md.
+match the flowcharts in docs.html Section 4.0 and the same comments in solver_core.js. IDs (A#, BC#, V#, D-##) follow project_log.md.
 
-Notation follows CE173 Lectures 25 (Movement of Separate Phase) and 26
-(Unsaturated Flow), see docs.html Section 2.2a. Porosity is n (code name phi),
+Notation follows the multiphase and unsaturated flow references (docs.html
+Sections 2.6 and 9). Porosity is n (code name phi),
 van Genuchten n is n_vG (code name n_vg), capillary pressure P_C,ow = P_o - P_w
 and P_C,ao = P_a - P_o, written as heads psi_C = P_C / (rho_w g). The governing
-equation [2.2.5] is the Lecture 25 multiphase equation [2.1.1] with passive air.
+equation [2.2.5] is the multiphase flow equation [2.1.1] reduced with passive air.
 
 Primary unknowns per cell, in water-equivalent pressure head [m]:
     psi_w = P_w / (rho_w g)      water pressure head

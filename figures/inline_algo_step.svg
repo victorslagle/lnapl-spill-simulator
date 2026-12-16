@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 1028" width="100%" role="img" font-family="Times New Roman, Georgia, serif" style="max-width:920px">
 <title>Chart B: one time step, function advance()</title><desc>Called by step 5 to 9 of Chart A. First guess, then repeated Picard passes: coefficients, assemble, solve, limit the change, test convergence. Returns converged, or not converged after 15 passes.</desc>
-<defs><marker id="fa140267949102512" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M2 1L8 5L2 9" fill="none" stroke="var(--ink)" stroke-width="1.5"/></marker></defs>
+<defs><marker id="fa139657592935856" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M2 1L8 5L2 9" fill="none" stroke="var(--ink)" stroke-width="1.5"/></marker></defs>
 <text x="30" y="30" font-size="19" fill="var(--ink)" text-anchor="start" font-weight="bold">Chart B. One time step: advance() and coupled_iteration()</text>
 <text x="30" y="54" font-size="13.5" fill="var(--muted)" text-anchor="start">Solves the backward Euler equations of one step [3.2.1]. K kr and C depend on the unknown heads, so they are</text>
 <text x="30" y="73" font-size="13.5" fill="var(--muted)" text-anchor="start">frozen at a guess, the linear system is solved, and the guess is updated until it stops changing (docs 4.4).</text>
@@ -33,23 +33,23 @@
 <rect x="150.0" y="888" width="260" height="50" rx="25.0" fill="var(--fc-term-f)" stroke="var(--fc-term-s)" stroke-width="1.2"/>
 <text x="280" y="908.5" font-size="15" fill="var(--fc-term-t)" text-anchor="middle" font-weight="bold">Return: converged</text>
 <text x="280" y="925.5" font-size="13" fill="var(--fc-term-u)" text-anchor="middle">to Chart A (10)</text>
-<path d="M280 150 L280 182" fill="none" stroke="var(--ink)" stroke-width="1.1" marker-end="url(#fa140267949102512)"/>
-<path d="M280 258 L280 290" fill="none" stroke="var(--ink)" stroke-width="1.1" marker-end="url(#fa140267949102512)"/>
-<path d="M280 366 L280 398" fill="none" stroke="var(--ink)" stroke-width="1.1" marker-end="url(#fa140267949102512)"/>
-<path d="M280 474 L280 506" fill="none" stroke="var(--ink)" stroke-width="1.1" marker-end="url(#fa140267949102512)"/>
-<path d="M280 582 L280 614" fill="none" stroke="var(--ink)" stroke-width="1.1" marker-end="url(#fa140267949102512)"/>
-<path d="M280 690 L280 722" fill="none" stroke="var(--ink)" stroke-width="1.1" marker-end="url(#fa140267949102512)"/>
-<path d="M280 854 L280 886" fill="none" stroke="var(--ink)" stroke-width="1.1" marker-end="url(#fa140267949102512)"/>
+<path d="M280 150 L280 182" fill="none" stroke="var(--ink)" stroke-width="1.1" marker-end="url(#fa139657592935856)"/>
+<path d="M280 258 L280 290" fill="none" stroke="var(--ink)" stroke-width="1.1" marker-end="url(#fa139657592935856)"/>
+<path d="M280 366 L280 398" fill="none" stroke="var(--ink)" stroke-width="1.1" marker-end="url(#fa139657592935856)"/>
+<path d="M280 474 L280 506" fill="none" stroke="var(--ink)" stroke-width="1.1" marker-end="url(#fa139657592935856)"/>
+<path d="M280 582 L280 614" fill="none" stroke="var(--ink)" stroke-width="1.1" marker-end="url(#fa139657592935856)"/>
+<path d="M280 690 L280 722" fill="none" stroke="var(--ink)" stroke-width="1.1" marker-end="url(#fa139657592935856)"/>
+<path d="M280 854 L280 886" fill="none" stroke="var(--ink)" stroke-width="1.1" marker-end="url(#fa139657592935856)"/>
 <text x="288" y="872" font-size="12" fill="var(--muted)" text-anchor="start">Yes</text>
 <text x="438.0" y="781.0" font-size="12" fill="var(--muted)" text-anchor="start">No</text>
-<path d="M430.0 789.0 L588 789.0" fill="none" stroke="var(--ink)" stroke-width="1.1" marker-end="url(#fa140267949102512)"/>
+<path d="M430.0 789.0 L588 789.0" fill="none" stroke="var(--ink)" stroke-width="1.1" marker-end="url(#fa139657592935856)"/>
 <polygon points="700,734.0 810.0,789.0 700,844.0 590.0,789.0" fill="var(--fc-dec-f)" stroke="var(--fc-dec-s)" stroke-width="1.2"/>
 <text x="700" y="792.5" font-size="15" fill="var(--fc-dec-t)" text-anchor="middle" font-weight="bold">m &lt; 15?</text>
 <text x="708" y="727.0" font-size="12" fill="var(--muted)" text-anchor="start">Yes: m = m + 1</text>
-<path d="M700 734.0 L700 329.0 L492.0 329.0" fill="none" stroke="var(--ink)" stroke-width="1.1" marker-end="url(#fa140267949102512)"/>
+<path d="M700 734.0 L700 329.0 L492.0 329.0" fill="none" stroke="var(--ink)" stroke-width="1.1" marker-end="url(#fa139657592935856)"/>
 <text x="608" y="559.0" font-size="12" fill="var(--muted)" text-anchor="start" font-weight="bold">Picard loop</text>
 <text x="708" y="861.0" font-size="12" fill="var(--muted)" text-anchor="start">No</text>
-<path d="M700 844.0 L700 886" fill="none" stroke="var(--ink)" stroke-width="1.1" marker-end="url(#fa140267949102512)"/>
+<path d="M700 844.0 L700 886" fill="none" stroke="var(--ink)" stroke-width="1.1" marker-end="url(#fa139657592935856)"/>
 <rect x="570.0" y="888" width="260" height="50" rx="25.0" fill="var(--fc-term-f)" stroke="var(--fc-term-s)" stroke-width="1.2"/>
 <text x="700" y="908.5" font-size="15" fill="var(--fc-term-t)" text-anchor="middle" font-weight="bold">Return: not converged</text>
 <text x="700" y="925.5" font-size="13" fill="var(--fc-term-u)" text-anchor="middle">Chart A (10) halves Δt</text>

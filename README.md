@@ -2,7 +2,7 @@
 
 Light nonaqueous phase liquid (LNAPL) infiltration and spreading in a 2D vertical cross-section, water and oil flowing with air at atmospheric pressure. The solver runs in the browser. The default parameters are a case study: the 1979 crude oil pipeline spill near Bemidji, Minnesota, checked against the USGS observations.
 
-Victor Slagle, 2026. Developed from a final project for CE173 Groundwater and Seepage, UC Berkeley, Fall 2026.
+Victor Slagle, 2026.
 
 > **AI-assisted code, validation in progress.** This simulator and its documentation were written with AI assistance (Claude, Anthropic) and reviewed by the author. The verification checks pass, but the model has not been independently validated. Check results against independent calculations or field data before relying on them. See `NOTICE.md`.
 
@@ -13,6 +13,7 @@ Victor Slagle, 2026. Developed from a final project for CE173 Groundwater and Se
 | `index.html` | The simulator: parameters, added physical processes, cross-section, profile, animations |
 | `docs.html` | How it works: governing equations, numerical method and solution, algorithm, added processes, limitations, references |
 | `results.html` | Case study (Bemidji): data, parameters, comparison with the USGS observations, calibration, sensitivity, grid, verification and validation |
+| `memo.html` | Technical memorandum: methods, case study results, discussion and recommendations |
 | `improvements.html` | Ways to improve the simulator |
 
 Open `index.html` directly from the folder or from GitHub Pages. Data files are also shipped as `.js`, so the pages work from `file://` as well as when served.

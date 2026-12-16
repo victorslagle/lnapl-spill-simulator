@@ -133,16 +133,6 @@ details.intro summary{cursor:pointer;font-size:18px;font-weight:600;list-style-p
 </nav>
 <section id="tpanel" aria-live="polite"></section>
 
-<details class="intro" id="intro" open>
-  <summary>Background: the Bemidji case study</summary>
-  <div class="bgrow"><div class="bgtext"><p>In 1979 a high-pressure crude oil pipeline ruptured near Bemidji, Minnesota. About 1.7 million liters of light crude oil sprayed over roughly 6,500 m² and collected in low spots. About 75% was recovered at the surface. The rest soaked down through about 6 m of glacial outwash sand and spread sideways at the water table, forming three oil bodies (the north, middle and south pools). The USGS has studied the site as a national research site since 1983.</p>
-      <p>About 10 years after the spill, USGS cored a transect through the north pool and measured the oil, water and air content of more than 500 core sections. Oil was found both in a lens at the water table and spread through the unsaturated zone above it. That data set is the case study used to check this model against observations.</p>
-      <p>The site today: about 35 years after the spill, most of the remaining oil was underground, with about 0.6 m (2 ft) of oil floating on the water table about 8.5 m (28 ft) below the surface. The oil-covered wetland had recovered, while the nearby uplands stayed mostly bare with dry soil beneath the surface. The pipeline company pumped groundwater in the early 2000s, and the state chose continued research over a major cleanup. Current work covers oil-degrading microbes, oil-coated water-repellent soils, less intrusive ways to track the oil and a dissolved organic carbon plume[[cite:MPR14]].</p></div><figure class="sitephoto"><img src="__IMG_SITE__" alt="Aerial photograph of the 1979 Bemidji spill site: dark oil-stained ground along a drainage path between a dirt road and vegetated uplands, with excavations and equipment"><figcaption class="fcap"><em>Figure 1: Spill Site, 1979.</em> Aerial view shortly after the release, oil-stained ground along the drainage path and the cleanup excavations. USGS photograph, via <a href="https://www.mprnews.org/story/2014/06/03/bemidji-oil-spill-site-research" target="_blank" rel="noopener">MPR News</a>.</figcaption></figure></div>
-  <div class="maps">
-        <figure>__MAP_US__<figcaption class="fcap"><em>Figure 2: United States.</em> Minnesota shaded, the box marks Figure 3.</figcaption></figure>
-        <figure>__MAP_MN__<figcaption class="fcap"><em>Figure 3: Case Study Site, Beltrami County, Minnesota.</em> The inset shows the spill site about 19 km northwest of Bemidji.</figcaption></figure>
-      </div>
-</details>
 <details class="intro" id="intro2" open>
   <summary>What the model does</summary>
   
@@ -158,6 +148,17 @@ details.intro summary{cursor:pointer;font-size:18px;font-weight:600;list-style-p
       </ul>
     
 </details>
+<details class="intro" id="intro" open>
+  <summary>Background: the Bemidji case study</summary>
+  <div class="bgrow"><div class="bgtext"><p>In 1979 a high-pressure crude oil pipeline ruptured near Bemidji, Minnesota. About 1.7 million liters of light crude oil sprayed over roughly 6,500 m² and collected in low spots. About 75% was recovered at the surface. The rest soaked down through about 6 m of glacial outwash sand and spread sideways at the water table, forming three oil bodies (the north, middle and south pools). The USGS has studied the site as a national research site since 1983.</p>
+      <p>About 10 years after the spill, USGS cored a transect through the north pool and measured the oil, water and air content of more than 500 core sections. Oil was found both in a lens at the water table and spread through the unsaturated zone above it. That data set is the case study used to check this model against observations.</p>
+      <p>The site today: about 35 years after the spill, most of the remaining oil was underground, with about 0.6 m (2 ft) of oil floating on the water table about 8.5 m (28 ft) below the surface. The oil-covered wetland had recovered, while the nearby uplands stayed mostly bare with dry soil beneath the surface. The pipeline company pumped groundwater in the early 2000s, and the state chose continued research over a major cleanup. Current work covers oil-degrading microbes, oil-coated water-repellent soils, less intrusive ways to track the oil and a dissolved organic carbon plume[[cite:MPR14]].</p></div><figure class="sitephoto"><img src="__IMG_SITE__" alt="Aerial photograph of the 1979 Bemidji spill site: dark oil-stained ground along a drainage path between a dirt road and vegetated uplands, with excavations and equipment"><figcaption class="fcap"><em>Figure 1: Spill Site, 1979.</em> Aerial view shortly after the release, oil-stained ground along the drainage path and the cleanup excavations. USGS photograph, via <a href="https://www.mprnews.org/story/2014/06/03/bemidji-oil-spill-site-research" target="_blank" rel="noopener">MPR News</a>.</figcaption></figure></div>
+  <div class="maps">
+        <figure>__MAP_US__<figcaption class="fcap"><em>Figure 2: United States.</em> Minnesota shaded, the box marks Figure 3.</figcaption></figure>
+        <figure>__MAP_MN__<figcaption class="fcap"><em>Figure 3: Case Study Site, Beltrami County, Minnesota.</em> The inset shows the spill site about 19 km northwest of Bemidji.</figcaption></figure>
+      </div>
+</details>
+
 <details class="intro" id="intro3" open>
   <summary>How to use it</summary>
   
@@ -240,8 +241,8 @@ body.nocase .cs-only{display:none!important}
 .bgrow{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:20px;align-items:start}
 @media(max-width:900px){.bgrow{grid-template-columns:minmax(0,1fr)}}
 .bgtext p:first-child{margin-top:4px}
-.maps{margin-top:6px}
-.sitephoto{margin:4px 0 0}.sitephoto img{width:100%;height:auto;display:block;border-radius:4px}
+.maps{margin-top:6px;max-width:75%}
+.sitephoto{margin:4px 0 0;max-width:75%;justify-self:end}.sitephoto img{width:100%;height:auto;display:block;border-radius:4px}
 @media(max-width:900px){.bgrow{grid-template-columns:minmax(0,1fr)}}
 ul.assume{margin:4px 0 0 18px;padding:0}ul.assume li{margin:2px 0}
 @media(max-width:900px){.pair{grid-template-columns:minmax(0,1fr)}}
@@ -612,21 +613,22 @@ const CALC = {
 // solver functions on the main thread too, so the test cases call the same code as the worker
 { const sc = document.createElement('script'); sc.textContent = $('solverSrc').textContent; document.head.appendChild(sc); }
 
-const APP_VERSION = 'v1.31, 2026-12-15';
+const APP_VERSION = 'v1.32, 2026-12-15';
 const REVISIONS = [
+  ['v1.32','2026-12-15','Added: Memo tab with the technical memorandum, a View menu (accessibility icon) with page zoom that scales text and figures together and the color scheme, and a last revised date under each page title. Changed: intro order is What the model does, Background, How to use it, with smaller photo and maps. Documentation has a vertical contents list, flowchart colors restored, and limitations that apply to any site. Case study: Figures 6 to 8 in one row at the same vertical scale, a section on why the model departs from the observations, and rewritten conclusions. Fixed: long profile legend labels wrap instead of being cut off.', 'Memo tab, View menu with zoom, case study discussion'],
   ['v1.31','2026-12-15','Changed: parameter groups renamed Soil properties and Fluid properties and laid out in one row (Domain, Spill and Water table stacked in one column). Info icons: a click always shows and pins that note. Ranges above 1000 shown as whole numbers.'],
   ['v1.30','2026-12-15','Changed: fixed tab bar on every page (Simulator, Documentation, Case study, Improvements) holding the text size (up to 200%) and color buttons. Background, What the model does and How to use it are separate boxes, photo beside the text, larger map text. USGS panels drawn at the same meters per pixel as the plots. Cross-section conditions list the physical processes in order, 0 Capillary-gravity flow (base) to 4. Settings export as CSV, TSV, TXT or JSON and import from those files, share link. Plot downloads as PNG, JPEG or SVG and data as CSV, TSV or JSON. Checks moved to the parameters header. Documentation keeps theory and numerics (with the algorithm flowcharts), case study data, parameters, calibration, sensitivity, verification and validation moved to the Case study page.'],
   ['v1.29','2026-12-15','Added: AI-assisted code notice at the top of the model, docs and results pages. Repository: MIT license, NOTICE.md with content and third-party licenses.'],
   ['v1.28','2026-12-15','Added: Domain group (section length, ground and base elevation, observation column), so any site geometry can be entered. Footprint, observation column and water table are kept inside the section before a run. The cross-section and profile axes follow the domain. Without case study data the unsaturated-zone mean uses the band from 0.8 m above the model water table to the ground.'],
   ['v1.27','2026-12-15','Changed: renamed LNAPL Spill Simulator, with Bemidji as the case study. Background (with maps and a 1979 site photo), What the model does (with assumptions) and How to use it as separate sections. Model complexity options are now added physical processes. Simulated time 0.5 to 50 yr with presets to 50 yr, snapshots at fixed fractions of the run. Show case study data switch and a Hide per USGS panel, panels aligned with the plots by elevation. Stored case study profiles can be overlaid. Oil mass plot and sensitivity bars removed (sensitivity stays on the case study page). Numbered italic figure captions.'],
   ['v1.26','2026-12-15','Added: numbered references (docs Section 14) and superscript citation numbers on the model, docs and results pages. Hover a number to see the full reference, click it to jump to the entry. One list (cite.py) keeps the numbers the same on every page.'],
-  ['v1.25','2026-12-15','Changed: notation matched to CE173 Lectures 25 and 26. Porosity is n, van Genuchten n is n<sub>vG</sub>, capillary pressure P<sub>C</sub>. Docs Section 3.0a derives the model equation from the Lecture 25 multiphase flow equation and maps every symbol. No change to results.'],
+  ['v1.25','2026-12-15','Changed: notation matched to the multiphase and unsaturated flow references. Porosity is n, van Genuchten n is n<sub>vG</sub>, capillary pressure P<sub>C</sub>. Docs Section 3.0a derives the model equation from the multiphase flow equation and maps every symbol. No change to results.'],
   ['v1.24','2026-12-15','Changed: Background split into four blocks (The spill, Where it is, What the model does, How to use it). Added: location maps, the United States with Minnesota shaded and Minnesota counties with Beltrami County shaded, Bemidji and the spill site in an inset, and a link to the USGS site photo.', 'Background blocks, location maps'],
   ['v1.23','2026-12-15','Changed: the Fine grid preset is 50 × 100 (2 m × 0.1 m cells), halving only the cell height, and is the grid for reported results and calibration. Standard 50 × 50 stays the default for exploring. Richardson extrapolation puts Standard about 11% and Fine about 3% from the converged peak oil saturation.', 'Fine preset 50 × 100 for reported results'],
   ['v1.22','2026-12-15','Docs: Section 3.0 states the PDE (two-phase Richards equation, mixed form, passive air) with its domain, boundary and initial conditions [3.2.5] to [3.3.6]. Section 10 is now Verification and validation, with nine hand calculations from the assumptions compared with the model (H1 to H9) and a validation summary.', 'PDE statement, hand-calculation verification'],
   ['v1.21','2026-12-15','Fixed: opened straight from the folder (double click, file://), the precomputed animations and the sensitivity cache did not load because browsers block reading local files. The data now also ships as .js files that load from a folder.', 'Animations work when opened from the folder'],
   ['v1.20','2026-12-15','Changed: Make GIF (was Download GIF) builds the GIF and plays it under the cross-section. Saving it is a separate Save GIF button.', 'GIF plays on the page'],
-  ['v1.19','2026-12-15','Docs: following the BINS manual layout, added labeled equation terms [3.2.6], [3.2.7], a component table (math, function, step) in 6.5 and function reference cards (Called by, Inputs, Outputs, Calls) in section 12.', 'BINS-style docs: labeled terms, component table, function cards'],
+  ['v1.19','2026-12-15','Docs: added labeled equation terms [3.2.6], [3.2.7], a component table (math, function, step) in 6.5 and function reference cards (Called by, Inputs, Outputs, Calls) in section 12.', 'BINS-style docs: labeled terms, component table, function cards'],
   ['v1.18','2026-12-15','Changed: the algorithm is drawn as three titled charts with standard flowchart symbols on the Results page: how the loops nest, Chart A (one run, fully implicit time steps) and Chart B (one time step, Picard iteration). Boxes give step numbers, equation tags, function names and docs sections.', 'Algorithm charts with standard symbols'],
   ['v1.17','2026-12-15','Changed: equations are referenced by docs section, such as [3.4.4], [3.4.5], on this page, in the docs and in the code. Code comments number the algorithm steps (1) to (13), matching the flowchart on the Results page, which also gained one Assumptions section.', 'Equation references [s.u.n], numbered algorithm steps'],
   ['v1.16','2026-12-15','Added: Results page (results.html) with the borehole 015 comparison, both animations beside Panel 1, model complexity options, sensitivity, grid resolution and verification. Linked from the header.', 'Results page'],
@@ -650,20 +652,19 @@ const REVISIONS = [
 const PLANNED = [
   ['Validate results', 'Compare the model with every independent observation available: the borehole 015 oil profile (Panel 4), the observed cross-section (Panel 1) and the trapped oil below the water table. Report the misfit for each and state which differences come from the 2D and uniform-property assumptions.'],
   ['Calibrate', 'Fit infiltrated oil volume first, then permeability, then α, to the 015 oil column (0.92 m) and peak oil saturation (0.59 at 423.4 m). Order follows the sensitivity ranking.'],
-  ['Move to GitHub', 'The repository folder is ready (README, DEPLOY.md, .gitignore, .nojekyll, requirements). Needs an account, then push and turn on GitHub Pages. License, image rights and course policy to decide before making it public.'],
-  ['Run heavy work locally', 'Add a command-line runner to bemidji_lnapl.py: read a parameter file, run, and write a compact JSON (snapshots, profile, mass history, run stats) that this page and Claude can read. Use it for Fine grid runs, all four added processes, GIF frames, sensitivity reruns after calibration, calibration sweeps, grid convergence and verification reruns. Share only the summary files back, not full fields, to keep usage low.'],
-  ['Decide the residual oil residual model', 'Options: separate residuals above the water table (about 0.05, oil against air) and below it (0.15, oil against water), a residual that grows with the highest oil saturation reached, both, or recalibrating the spill volume with residual oil on. At defaults S_or 0.05 lets 3.7 of 8 m³/m reach the water table, 0.10 lets 1.5.'],
+  ['Command-line runner', 'Add a command-line runner to bemidji_lnapl.py that reads a parameter file, runs, and writes a compact JSON (snapshots, profile, mass history, run statistics) this page can load. For Fine grid runs, all four added processes, animation frames, sensitivity reruns after calibration and calibration sweeps.'],
+  ['Residual oil model', 'Options: separate residuals above the water table (about 0.05, oil against air) and below it (0.15, oil against water), a residual that grows with the highest oil saturation reached, both, or recalibrating the spill volume with residual oil on. At defaults S_or 0.05 lets 3.7 of 8 m³/m reach the water table, 0.10 lets 1.5.'],
   ['Cached showcase runs', 'Choose a few high-value cases, freeze the solver and plotting code, then precompute all six snapshots and stamp each with a code fingerprint so a later change marks them stale.'],
-  ['Spill animation', 'Show the spill evolving over time in the cross-section: a play control on cached runs, and an option to animate the current run, with a run time warning. Decided: plays in the page with a GIF export. Still open: whether the 015 profile or mass history animate alongside, and which cases are cached.'],
+  ['Spill animation', 'Show the spill evolving over time in the cross-section: a play control on cached runs, and an option to animate the current run, with a run time warning. The cross-section plays in the page with a GIF export. Open: animating the profile and mass history alongside, and which cases are cached.'],
   ['Run time check', 'Confirm the water table fluctuation run time estimate against a full browser run with all four processes.'],
   ['Property check', 'Check the assumed oil density, viscosity and porosity against published Bemidji values.'],
 ];
 const KNOWN_ISSUES = [
-  ['Long runs use a lot of chat usage when run by Claude', 'High resolution grids, all four added processes, GIF frames, sensitivity reruns and calibration sweeps take minutes to hours of compute. Running them in your own Python environment and sharing the output files saves usage (see Planned work).'],
+  ['Long runs are slow in the browser', 'Fine grids, all four added processes, animation frames, sensitivity reruns and calibration sweeps take minutes to hours. The Python reference script runs them faster on a local machine.'],
   ['Case study: residual oil holds all oil above the water table at defaults', 'With residual oil on, the unsaturated zone can retain 6.6 m × 0.38 × 0.15 = 0.38 m of oil, more than the 0.36 m spilled over the footprint, so none reaches the water table. Causes: one S_or (0.15, a below-water-table value) is used above the water table too, and it applies from the first moment oil enters a cell. Fix not chosen yet (see Planned work).'],
-  ['water table fluctuation is slow at the full grid','The moving water table keeps time steps short, so a 50 by 50 run takes several minutes. Use the Preview grid preset.'],
+  ['Water table fluctuation is slow at the full grid','The moving water table keeps time steps short, so a 50 by 50 run takes several minutes. Use the Preview grid preset.'],
   ['Flat ground surface','The ground surface is flat at the ground elevation. In the case study the real surface rises to about 432 m east of well 015, outside the spill footprint.'],
-  ['No capillary scanning curves','oil entrapment traps oil (Land) but keeps one retention curve. The wetting curve (α_w = 1.3α) is not modeled.'],
+  ['No capillary scanning curves','Oil entrapment traps oil (Land) but keeps one retention curve. The wetting curve (α_w = 1.3α) is not modeled.'],
   ['Cached cases show the final state only','Sensitivity cases load instantly but have no time history or intermediate snapshots. Run the case for those.'],
   ['Peak elevation resolution','Peak elevation is reported at cell centers, so it moves in steps of the cell height (0.2 m on the default grid).'],
   ['Case study oil properties are assumptions','Oil density, viscosity and porosity are typical values (tag A), not measured at the Bemidji site.'],
@@ -1375,10 +1376,15 @@ function drawP(){
   svg.append('text').attr('transform',`translate(13,${(H-m.b+m.t)/2}) rotate(-90)`).attr('text-anchor','middle').attr('font-size',13).text('Elevation (m asl)');
   const items = [...(CASE?[['Observed, case study',css('--obs'),'area'],['USGS uniform simulation',css('--ben'),'']]:[]),[curLabel,css('--mod'),''],...kept.map((k,i)=>[k.label,css(KEEPC[i%KEEPC.length]),'dash'])];
   const lg = svg.append('g').attr('transform',`translate(${W-m.r+8},${m.t+8})`);
-  items.forEach(([t,c,k],i)=>{ const gy=i*17;
+  // long labels wrap at word boundaries instead of being cut off
+  const wrapL = t=>{ const out=[]; let ln=''; for (const w of String(t).split(' ')) { if ((ln+' '+w).trim().length > 30 && ln) { out.push(ln); ln=w; } else ln=(ln+' '+w).trim(); } if (ln) out.push(ln); return out; };
+  let gy = 0;
+  items.forEach(([t,c,k])=>{
     if (k==='area') lg.append('rect').attr('y',gy-6).attr('width',18).attr('height',10).attr('fill',c).attr('opacity',.35);
     else lg.append('line').attr('x2',18).attr('y1',gy).attr('y2',gy).attr('stroke',c).attr('stroke-width',2).attr('stroke-dasharray',k==='dash'?'5 3':null);
-    lg.append('text').attr('x',24).attr('y',gy+4).attr('font-size',12).text(t.length>34?t.slice(0,33)+'…':t); });
+    const lines = wrapL(t), tx = lg.append('text').attr('x',24).attr('y',gy+4).attr('font-size',12);
+    lines.forEach((l,j)=>tx.append('tspan').attr('x',24).attr('dy',j?14:0).text(l));
+    gy += 17 + 14*(lines.length-1); });
   // metrics table
   { const wt0 = cur.snapshots[cur.snapshots.length-1].wt[Math.round(pr.x/cur.grid.dx-0.5)];
     VAD = CASE ? [424.2, 430] : [(wt0==null?zb:wt0)+0.8, zt]; }
@@ -1463,7 +1469,7 @@ setTimeout(function tryBar(){ if (CACHE.length) buildCacheBar(); else setTimeout
 $('xobs').textContent = DEF.x_obs;
 setTimeout(applyCase, 0);
 
-// text size: handled by the shared tab bar script (nav.py), which calls window.__redraw after a change
+// zoom and color scheme: handled by the shared accessibility menu (nav.py), which calls window.__redraw after a change
 window.__redraw = () => { if (cur) drawAll(); };
 // file saves: downloads capability on the published page, plain link for a local copy
 async function saveFile(name, data){
@@ -1549,17 +1555,7 @@ $('impSet').addEventListener('change', async e=>{ const file = e.target.files[0]
   catch(err){ $('status').className='warn'; $('status').textContent = 'That file could not be read as settings. Use a file exported from this page.'; } });
 // a settings code in the page address (#bemidji1:...) loads on open
 try { if (location.hash.length > 10) setTimeout(()=>applyCode(decodeURIComponent(location.hash.slice(1))), 0); } catch(e){}
-// color scheme toggle: Auto (system), Light, Dark. Saved per browser. Plots redraw because their colors are read from CSS
-(function(){
-  const order = ['auto','light','dark'], icon = {auto:'◐ Auto', light:'☀ Light', dark:'☾ Dark'}, name = {auto:'automatic', light:'light', dark:'dark'};
-  let mode = 'auto'; try { mode = localStorage.getItem('lnapl_theme') || 'auto'; } catch(e){}
-  const b = document.getElementById('themeBtn');
-  const apply = ()=>{ if (mode === 'auto') document.documentElement.removeAttribute('data-theme'); else document.documentElement.setAttribute('data-theme', mode);
-    b.textContent = icon[mode]; b.setAttribute('aria-label', 'Color scheme: ' + name[mode] + '. Click to change');
-    if (typeof cur !== 'undefined' && cur && typeof drawAll === 'function') drawAll(); };
-  b.onclick = ()=>{ mode = order[(order.indexOf(mode)+1) % 3]; try { localStorage.setItem('lnapl_theme', mode); } catch(e){} apply(); };
-  apply();
-})();
+
 
 $('animRun').addEventListener('change', ()=>onChange());
 for (const id of ['p1img','p4img']) { const im = $(id); if (im) im.addEventListener('load', ()=>{ if (cur) drawAll(); }); }
