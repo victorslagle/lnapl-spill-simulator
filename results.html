@@ -42,8 +42,8 @@ nav.scroll a{flex:none}
 .evorow{display:flex;gap:10px;align-items:flex-start;margin:12px 0}
 .evorow figure{margin:0;min-width:0}.evorow img{width:100%;max-width:none;height:auto}
 .evorow .evg{flex:579 1 0}.evorow .evp{flex:447.1 1 0}
-.evorow .evg img{margin-top:14.42%}
-@media(max-width:700px){.evorow{display:block}.evorow figure{margin-bottom:14px}.evorow .evg img{margin-top:0}}
+.evorow .evg{margin-top:calc((100% - 20px)*83.5/1605.1)}
+@media(max-width:700px){.evorow{display:block}.evorow figure{margin-bottom:14px}.evorow .evg{margin-top:0}}
 .alignrow{display:flex;flex-wrap:wrap;gap:16px;align-items:flex-start}
 .alignrow figure{margin:0;flex:0 0 auto;width:min-content}.alignrow img{height:300px;width:auto;max-width:none}
 @media(max-width:700px){.alignrow img{height:auto}}
@@ -198,8 +198,8 @@ figure:has(> .fsbtn) > h2,[data-livefs] > h2{padding-right:40px}
 <h2 id="evolution">Spill over time</h2>
 <p>Oil reaches the water table within weeks and spends the remaining years spreading sideways as a thin lens. A seasonal water table (Figure 7) spreads the lens over the 1 m band the water table moves through and traps oil below it, the pattern observed near wells 015 and 016 (Figure 8).</p>
 <div class="evorow">
-<figure class="evg"><img src="animations/bemidji_core_fine.gif" alt="Animation of the base model, capillary-gravity flow, 50 by 100 grid, oil saturation from 1 day to 10 years"><figcaption><em>Figure 6: Base Model Oil Saturation Over Time.</em> Capillary-gravity flow, 50 × 100 grid (0.1 m cells), 65 frames from 1 day to 10 years.</figcaption></figure>
-<figure class="evg"><img src="animations/bemidji_complexity_2_3.gif" alt="Animation with oil entrapment and water table fluctuation, oil saturation from 1 day to 10 years"><figcaption><em>Figure 7: Oil Saturation Over Time with Oil Entrapment and Water Table Fluctuation.</em> Water table rising and falling 0.5 m each year, oil trapped where water returns. 84 frames.</figcaption></figure>
+<figure class="evg"><img data-sync src="data:image/gif;base64,R0lGODlhAQABAAAAACw=" data-src="animations/bemidji_core_fine.gif" width="579" height="562" alt="Animation of the base model, capillary-gravity flow, 50 by 100 grid, oil saturation from 1 day to 10 years"><figcaption><em>Figure 6: Base Model Oil Saturation Over Time.</em> Capillary-gravity flow, 50 × 100 grid (0.1 m cells).</figcaption></figure>
+<figure class="evg"><img data-sync src="data:image/gif;base64,R0lGODlhAQABAAAAACw=" data-src="animations/bemidji_complexity_2_3.gif" width="579" height="577" alt="Animation with oil entrapment and water table fluctuation, oil saturation from 1 day to 10 years"><figcaption><em>Figure 7: Oil Saturation Over Time with Oil Entrapment and Water Table Fluctuation.</em> Water table rising and falling 0.5 m each year, oil trapped where water returns.</figcaption></figure>
 <figure class="evp"><img src="assets/usgs_panel1_oil_section.jpg" alt="USGS observed oil saturation cross-section, wells 018 to 013"><figcaption><em>Figure 8: Observed Oil Saturation (USGS Panel 1)<sup class="cite"><a href="docs.html#ref-4" data-ref="[4] Herkelrath, W.N., Essaid, H.I., and Dillard, L.A. (1998). Estimating Multiphase Hydraulic Properties at a Crude-Oil Spill Site. USGS poster, Panels 1 to 4, web version." aria-label="Reference 4: Herkelrath, W.N., Essaid, H.I., and Dillard, L.A. (1998). Estimating Multiphase Hydraulic Properties at a Crude-Oil Spill Site. USGS poster, Panels 1 to 4, web version.">4</a></sup>.</em> About 10 years after the spill. <a href="https://mn.water.usgs.gov/projects/bemidji/results/panel1.html" target="_blank" rel="noopener">Panel 1 of 4</a>.</figcaption></figure>
 </div>
 
@@ -387,6 +387,14 @@ figure:has(> .fsbtn) > h2,[data-livefs] > h2{padding-right:40px}
 </ul>
 <p>Planned work: calibrate spill volume, permeability and viscosity to borehole 015, implement a drainage-activated residual with separate values against air and against water, represent thin fine-grained layers explicitly, repeat the sensitivity analysis around the calibrated point, and compare with all cored wells in Figure 8. These runs are uncalibrated, so the results above give the direction and size of each effect, not a fit.</p>
 </div></div></main>
+<script>
+// Figures 6 and 7 share frame times and frame delays. Load both, then start them in the same frame so they stay in step
+(function(){
+  const ims = [...document.querySelectorAll('img[data-sync]')]; if (!ims.length) return;
+  Promise.all(ims.map(im => new Promise(ok => { const p = new Image(); p.onload = p.onerror = ok; p.src = im.dataset.src; })))
+    .then(() => requestAnimationFrame(() => ims.forEach(im => { im.src = im.dataset.src; })));
+})();
+</script>
 <script>
 
 </script>
