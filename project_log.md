@@ -279,6 +279,7 @@ Tech memo (F10)
 | 2026-12-12 | (preferences) | Engineering Analysis Preferences updated: HTML info button, background, restore, heavy computation rules, Numerical models section, sensitivity expectations rule. Tools added: digitize_plot.py, oat_sensitivity.py, html_widgets.js. New Approaches folder: runtime_optimization.md, numerical_model_workflow.md |
 
 ---
+| 2026-12-18 | site | v1.39.0: tabs Home, Documentation, Memo. Case study page moved to Documentation Section 9 (Model calibration and validation), results to the Memo. Improvements to Memo further work and GitHub issues #2 to #8. results.html and improvements.html are redirect stubs. Site search. README trimmed, build table moved to Documentation Section 8. Batch lists calib1 (27 runs) and het_anim (animated). results_template.html and improvements_template.html unused, kept until deletion is confirmed |
 
 ## 11. Open items
 
