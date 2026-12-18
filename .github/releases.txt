@@ -1,0 +1,12 @@
+# version commit (earlier versions, released by .github/workflows/release.yml)
+v1.29.0 b0b1387
+v1.30.0 d28f7fe
+v1.31.0 d0259a8
+v1.32.0 13a21ae
+v1.33.0 a9ab223
+v1.34.0 e9c70b6
+v1.34.1 b38e705
+v1.34.2 0cfed37
+v1.35.0 eefb91d
+v1.36.0 43af28f
+v1.37.0 f3bee0c

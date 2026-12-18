@@ -18,6 +18,14 @@ Added: batch runs (case lists run in the browser, one summary file), input check
 
 Changed: grid and time guidance moved to i notes, base model listed with the processes, parameter columns balanced (Fluid properties with Spill, Domain with Water table). Fixed: Figures 6 and 7 on identical frame times (base model rerun at the fluctuation run frame times).
 
+## v1.34.2 (2026-12-15)
+
+Fixed: Figures 6 and 7 rebuilt on shared frame times and started together.
+
+## v1.34.1 (2026-12-15)
+
+Fixed: captions describe figure content only, layout explanations removed.
+
 ## v1.34.0 (2026-12-15)
 
 Added: full screen for the cross-section and profile plots. Changed: page titles, back to top on every page, memo outline, page descriptions removed.

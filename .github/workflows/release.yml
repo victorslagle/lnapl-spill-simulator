@@ -1,0 +1,45 @@
+# Creates a tag and a GitHub release for every version that does not have one yet.
+# Versions come from package.json (the current version, at the pushed commit) and from
+# .github/releases.txt (version and commit, one per line, for earlier versions).
+# Release notes are the matching "## vX.Y.Z" section of CHANGELOG.md.
+name: Release
+on:
+  push:
+    branches: [main]
+    paths: [package.json, CHANGELOG.md, .github/releases.txt, .github/workflows/release.yml]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Create missing releases
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -eu
+          notes() { awk -v h="## $1 " 'index($0,h)==1{f=1;next} /^## /{if(f)exit} f' CHANGELOG.md | sed '/./,$!d'; }
+          make() {
+            v="$1"; c="$2"
+            if gh release view "$v" >/dev/null 2>&1; then echo "$v exists"; return; fi
+            notes "$v" > notes.md
+            [ -s notes.md ] || echo "Release $v." > notes.md
+            gh release create "$v" --target "$(git rev-parse "$c")" --title "$v" --notes-file notes.md --latest=false
+            echo "$v created at $c"
+          }
+          if [ -f .github/releases.txt ]; then
+            while read -r v c; do [ -n "${v:-}" ] && [ "${v#\#}" = "$v" ] && make "$v" "$c"; done < .github/releases.txt
+          fi
+          cur="v$(node -p "require('./package.json').version")"
+          if ! gh release view "$cur" >/dev/null 2>&1; then
+            notes "$cur" > notes.md
+            [ -s notes.md ] || echo "Release $cur." > notes.md
+            gh release create "$cur" --target "$GITHUB_SHA" --title "$cur" --notes-file notes.md --latest
+            echo "$cur created at $GITHUB_SHA"
+          else
+            echo "$cur exists"
+          fi
