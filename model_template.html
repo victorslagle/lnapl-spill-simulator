@@ -42,7 +42,7 @@ h2{font-size:18px;font-weight:600;margin:0 0 6px}
   </div>
 
 </header>
-<div class="ainote" role="note"><strong>AI-assisted code, validation in progress.</strong> This simulator and its documentation were written with AI assistance (Claude, Anthropic) and reviewed by the author, Victor Slagle. The verification checks pass, but the model has not been independently validated. Check results against independent calculations or field data before relying on them. <a href="results.html#verification">Verification status</a>.</div>
+<div class="ainote" role="note"><strong>AI-assisted code, validation in progress.</strong> This simulator and its documentation were written with AI assistance (Claude, Anthropic) and reviewed by the author, Victor Slagle. The verification checks pass, but the model has not been independently validated. Check results against independent calculations or field data before relying on them. <a href="docs.html#verification">Verification status</a>.</div>
 
 <style>
 .controls{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:14px 18px;margin-bottom:14px;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:14px 16px;align-items:start}
@@ -185,7 +185,7 @@ details.intro summary{cursor:pointer;font-size:18px;font-weight:600;list-style-p
         <li>Switch on added physical processes to see what each one changes. <strong>Keep for comparison</strong> overlays earlier runs on the profile.</li>
         <li>The ↺ arrow restores one value. <strong>Copy settings</strong> saves the current setup as a code you can load later.</li>
       </ol>
-      <p style="margin-top:8px"><a href="docs.html">Documentation</a> covers the equations, numerics and limitations. <a href="results.html">Case study results</a> compares the model with the Bemidji observations.</p>
+      <p style="margin-top:8px"><a href="docs.html">Documentation</a> covers the equations, numerics, limitations and the <a href="docs.html#calibration-validation">calibration and validation</a> against the Bemidji observations. The <a href="memo.html">Memo</a> presents the case study results and conclusions.</p>
     
 </details>
 
@@ -216,7 +216,7 @@ details.intro summary{cursor:pointer;font-size:18px;font-weight:600;list-style-p
     <li>&#8634; restores one value to its default.</li>
   </ul></div>
   </div>
-  <p style="font-size:14px;margin:2px 0 8px"><a href="results.html#parameters">How the parameters are used</a></p>
+  <p style="font-size:14px;margin:2px 0 8px"><a href="docs.html#parameters">How the parameters are used</a></p>
 </div>
 <section class="controls" id="controls" aria-label="Model parameters"></section>
 <div id="infoPop" role="tooltip"></div>
@@ -419,7 +419,7 @@ const esc = t => String(t).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>'
 const ib = (d, doc) => d ? `<button type="button" class="ibtn" data-info="${esc(d)}"${doc?` data-doc="${doc}"`:''} aria-label="More information">i</button>` : '';
 const fmtR = v => (Math.abs(v) < 0.01 && v !== 0) ? (+v).toPrecision(2) : Math.abs(v) >= 1000 ? Math.round(v).toLocaleString('en-US') : +(+v).toPrecision(4);
 const inp = (q,val) => {
-  const doc = {parameters:'results.html#parameters', numerics:'docs.html#numerics', tiers:'docs.html#tiers'}[q.a || 'parameters'] || 'docs.html';
+  const doc = {parameters:'docs.html#parameters', numerics:'docs.html#numerics', tiers:'docs.html#tiers'}[q.a || 'parameters'] || 'docs.html';
   const cf = CONF[q.id];
   const desc = q.d ? q.d + ' Default (case study) ' + val + (q.u?' '+q.u.replace(/<[^>]+>/g,''):'') + '.' : '';
   const lg = q.sl === 'log', a0 = lg?Math.log10(q.min):q.min, a1 = lg?Math.log10(q.max):q.max, av = lg?Math.log10(val):val;
@@ -678,8 +678,9 @@ const CALC = {
 // solver functions on the main thread too, so the test cases call the same code as the worker
 { const sc = document.createElement('script'); sc.textContent = $('solverSrc').textContent; document.head.appendChild(sc); }
 
-const APP_VERSION = 'v1.38.1, 2026-12-18';
+const APP_VERSION = 'v1.39.0, 2026-12-18';
 const REVISIONS = [
+  ['v1.39.0','2026-12-18','Changed: three tabs (Home, Documentation, Memo). The case study page became Documentation Section 9, Model calibration and validation, and its results moved to the Memo. The Improvements page items moved to the Memo further work and GitHub issues. Old links forward to the new locations. Added: site search in the tab bar.'],
   ['v1.38.1','2026-12-18','Changed: Memo tab holds the technical memorandum (cover letter, attachments, introduction, method, results, discussion and conclusions) with figures at the side. Fixed: case study discussion quotes the Fine grid peak oil saturation (0.77).', 'Technical memorandum'],
   ['v1.38','2026-12-18','Changed: while a run is active, the other pages open in a new browser tab so the run continues, and the status bar says that closing or reloading the page aborts the simulation. United States map outlined around the national border and coast. Added: changelog (CHANGELOG.md and Documentation Section 10) and version tags with GitHub releases.', 'Runs continue while browsing, map outline, changelog'],
   ['v1.37','2026-12-15','Added: status bar at the bottom of the page during runs, completion and failure notices, a warning before leaving the page during a run. Case study: 50 × 200 grid check and Fine grid heterogeneous run from a browser batch.', 'Run status bar and notices'],

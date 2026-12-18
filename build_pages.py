@@ -96,8 +96,13 @@ def build_docs():
         if k in t: t = t.replace(k, v)
     for k in ['levels', 'run', 'step']:
         t = t.replace('__FLOW_%s__' % k.upper(), open(os.path.join(H, 'figures', 'inline_algo_%s.svg' % k)).read())
+    sp = os.path.join(H, 'sensitivity', 'sens_section.html')
+    t = t.replace('__SENS_HTML__', open(sp).read() if os.path.exists(sp) else '')
+    rep = {'__IMG_P2__': b64('usgs_panel2_k_map.jpg'), '__IMG_P3__': b64('usgs_panel3_capillary.jpg'),
+           '__FIG_V2__': b64png('figures/fig_V2_buckley_leverett.png'), '__FIG_FIT__': b64png('figures/fig_panel3_fit.png'),
+           '__FIG_TORNADO__': b64png('figures/fig_sensitivity_tornado.png'), '__V4__': v4_text()}
+    for k, v in rep.items(): t = t.replace(k, v)
     t = number_figures(t)
-    t = t.replace('</main>', changelog_html() + '</main>', 1)
     t = make_toc(t)
     import cite, nav; t = nav.add_nav(cite.apply(t, ''), 'docs.html')
     open(os.path.join(H, 'docs.html'), 'w').write(t)
@@ -175,17 +180,44 @@ def build_improvements():
     print('improvements.html', len(t) // 1024, 'KB')
 
 
+def redirect(old, new, anchor):
+    # former pages: forward old links (with their #section) to where that content now lives
+    open(os.path.join(H, old), 'w').write(f'''<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>Moved</title>
+<meta http-equiv="refresh" content="0; url={new}#{anchor}"><link rel="canonical" href="{new}">
+<script>location.replace('{new}' + (location.hash || '#{anchor}'))</script></head>
+<body><p>This page moved to <a href="{new}#{anchor}">{new}</a>.</p></body></html>''')
+
+
 def build_memo():
     import nav, cite
     t = open(os.path.join(H, 'memo_template.html')).read()
-    t = nav.add_nav(cite.apply(make_toc(t, sub=False), ''), 'memo.html')
+    t = nav.add_nav(cite.apply(make_toc(t, sub=False), 'docs.html'), 'memo.html')
     open(os.path.join(H, 'memo.html'), 'w').write(t)
     print('memo.html', len(t) // 1024, 'KB')
 
 
+def build_search():
+    # one entry per h2/h3 section of each page: page, id, heading, plain text
+    import html as h
+    out = []
+    for p in ['index.html', 'docs.html', 'memo.html']:
+        t = open(os.path.join(H, p)).read()
+        t = re.sub(r'<(script|style|svg|nav|aside|pre)[^>]*>.*?</\1>', ' ', t, flags=re.S)
+        t = re.sub(r'<span class="m">.*?</span>|<div class="mb?">.*?</div>|\\\(.*?\\\)|\$\$.*?\$\$', ' ', t, flags=re.S)
+        parts = re.split(r'(<h[23][^>]*\bid="[^"]+"[^>]*>.*?</h[23]>)', t, flags=re.S)
+        for i in range(1, len(parts), 2):
+            hid = re.search(r'id="([^"]+)"', parts[i]).group(1)
+            head = h.unescape(re.sub(r'<[^>]+>', '', parts[i])).replace('#', '').strip()
+            body = h.unescape(re.sub(r'\s+', ' ', re.sub(r'<[^>]+>', ' ', parts[i + 1] if i + 1 < len(parts) else ''))).strip()
+            out.append({'p': p, 'id': hid, 'h': head, 't': body[:1500]})
+    open(os.path.join(H, 'search_index.js'), 'w').write('window.SEARCH_INDEX=' + json.dumps(out, ensure_ascii=False) + ';')
+    print('search_index.js', len(out), 'sections')
+
+
 if __name__ == '__main__':
     build_model(); build_docs()
-    build_results()
-    build_improvements()
+    redirect('results.html', 'docs.html', 'calibration-validation')
+    redirect('improvements.html', 'memo.html', 'discussion')
     write_changelog()
     build_memo()
+    build_search()

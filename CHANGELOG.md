@@ -2,6 +2,10 @@
 
 All notable changes to the LNAPL Spill Simulator. Versions follow semantic versioning (MAJOR.MINOR.PATCH): MINOR for new features and model changes, PATCH for fixes. Each version from v1.29.0 on has a git tag and a GitHub release.
 
+## v1.39.0 (2026-12-18)
+
+Changed: three tabs (Home, Documentation, Memo). The case study page became Documentation Section 9, Model calibration and validation, and its results moved to the Memo. The Improvements page items moved to the Memo further work and GitHub issues. Old links forward to the new locations. Added: site search in the tab bar.
+
 ## v1.38.1 (2026-12-18)
 
 Changed: Memo tab holds the technical memorandum (cover letter, attachments, introduction, method, results, discussion and conclusions) with figures at the side. Fixed: case study discussion quotes the Fine grid peak oil saturation (0.77).

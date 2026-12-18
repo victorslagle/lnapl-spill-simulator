@@ -1,7 +1,7 @@
 import re
 """nav.py: the fixed tab bar shared by every page (tabs and the accessibility menu: zoom, color scheme).
 build_pages.py calls add_nav(page_html, active) on each built page."""
-TABS = [('index.html', 'Simulator'), ('docs.html', 'Documentation'), ('results.html', 'Case study'), ('memo.html', 'Memo'), ('improvements.html', 'Improvements')]
+TABS = [('index.html', 'Home'), ('docs.html', 'Documentation'), ('memo.html', 'Memo')]
 CSS = """
 .tabbar{position:sticky;top:0;z-index:60;display:flex;align-items:flex-end;gap:4px;padding:8px 18px 0;margin:0 0 14px;background:var(--bg,#FAF9F6);border-bottom:1px solid var(--line,#D8D5C9);flex-wrap:nowrap}
 .tabbar .brand{font-weight:700;font-size:15px;margin:0 14px 9px 0;white-space:nowrap;color:var(--ink,#2C2C2A)}
@@ -10,6 +10,13 @@ CSS = """
 .tabbar a.tab.on{background:var(--bg,#FAF9F6);font-weight:600;border-color:var(--line,#D8D5C9);border-bottom:1px solid var(--bg,#FAF9F6);box-shadow:0 -2px 0 #0072B2 inset}
 .tabbar .tctl{margin-left:auto;display:flex;gap:4px;align-items:center;padding-bottom:6px;flex:none}
 .tabbar .tctl{position:relative}
+.tabbar .tsearch{position:relative;margin-left:auto;padding-bottom:6px;align-self:flex-end}.tabbar .tsearch+.tctl{margin-left:8px}
+#siteSearch{width:clamp(120px,18vw,240px);min-height:30px;padding:3px 9px;font:14px inherit;font-family:inherit;border:1px solid var(--inpb,#B4B2A9);border-radius:4px;background:var(--bg,#FAF9F6);color:var(--ink,#2C2C2A)}
+#searchRes{position:absolute;right:0;top:calc(100% - 2px);width:min(440px,90vw);max-height:70vh;overflow:auto;background:var(--bg,#FAF9F6);border:1px solid var(--line,#D8D5C9);border-radius:6px;box-shadow:0 4px 14px rgba(0,0,0,.18);z-index:70;font-size:14px}
+#searchRes[hidden]{display:none}#searchRes a{display:block;padding:7px 12px;text-decoration:none;color:var(--ink,#2C2C2A);border-bottom:1px solid var(--line,#D8D5C9)}
+#searchRes a:hover,#searchRes a.sel{background:var(--panel,#F0EEE6)}#searchRes .sp{font-size:12px;color:var(--muted,#5F5E5A)}#searchRes .sx{display:block;color:var(--muted,#5F5E5A);font-size:13px}#searchRes mark{background:#F0E442;color:inherit}
+#searchRes .none{padding:8px 12px;color:var(--muted,#5F5E5A)}
+@media(max-width:700px){.tabbar .tsearch{order:5;width:100%;margin:4px 0 0}#siteSearch{width:100%}}
 .tabbar .tctl button{min-width:36px;min-height:30px;padding:3px 9px;font-size:14px;border:1px solid var(--inpb,#B4B2A9);border-radius:4px;background:var(--bg,#FAF9F6);color:var(--ink,#2C2C2A);cursor:pointer}
 .tabbar #a11yBtn{display:flex;align-items:center;gap:6px;padding:3px 10px}.tabbar #a11yBtn svg{width:20px;height:20px}
 .tabbar #a11yMenu{position:absolute;right:0;top:calc(100% + 2px);min-width:250px;background:var(--bg,#FAF9F6);border:1px solid var(--line,#D8D5C9);border-radius:6px;box-shadow:0 4px 14px rgba(0,0,0,.18);padding:12px 14px;font-size:14px;color:var(--ink,#2C2C2A);z-index:70}
@@ -46,7 +53,32 @@ figure:has(> .fsbtn) > h2,[data-livefs] > h2{padding-right:40px}
 #toTop[hidden]{display:none}
 .hlink{margin-left:8px;font-size:.8em;text-decoration:none;color:var(--muted,#5F5E5A);opacity:0}h2:hover .hlink,h3:hover .hlink,.hlink:focus{opacity:1}
 """
-ZOOM_JS = """<script>
+ZOOM_JS = """<script src="search_index.js"></script>
+<script>
+// site search over headings and section text (search_index.js, written by build_pages.py)
+(function(){
+  const q = document.getElementById('siteSearch'), box = document.getElementById('searchRes'); if (!q) return;
+  const IDX = window.SEARCH_INDEX || [], PAGE = {'index.html':'Home','docs.html':'Documentation','memo.html':'Memo'};
+  const esc = t => t.replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+  const hl = (t, terms) => { let h = esc(t); terms.forEach(w => { h = h.replace(new RegExp('(' + w.replace(/\\W/g, '\\\\$&') + ')', 'ig'), '<mark>$1</mark>'); }); return h; };
+  let sel = -1;
+  const run = () => { const terms = q.value.toLowerCase().split(/\\s+/).filter(w => w.length > 1); sel = -1;
+    if (!terms.length) { box.hidden = true; return; }
+    const hits = IDX.map(e => { const h = e.h.toLowerCase(), t = e.t.toLowerCase(); if (!terms.every(w => h.includes(w) || t.includes(w))) return null;
+      return [terms.reduce((s, w) => s + (h.includes(w) ? 5 : 0) + (t.split(w).length - 1), 0), e]; }).filter(Boolean).sort((a, b) => b[0] - a[0]).slice(0, 8);
+    box.innerHTML = hits.length ? hits.map(([, e]) => { const t = e.t.toLowerCase(), i = Math.max(0, t.indexOf(terms[0]) - 50);
+      return `<a href="${e.p}#${e.id}" role="option"><span class="sp">${PAGE[e.p] || e.p}</span> ${hl(e.h, terms)}<span class="sx">${hl((i ? '…' : '') + e.t.slice(i, i + 150) + '…', terms)}</span></a>`; }).join('')
+      : '<div class="none">No matches</div>';
+    box.hidden = false; };
+  q.addEventListener('input', run); q.addEventListener('focus', () => { if (q.value) run(); });
+  q.addEventListener('keydown', e => { const a = [...box.querySelectorAll('a')];
+    if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); if (!a.length) return; sel = (sel + (e.key === 'ArrowDown' ? 1 : a.length - 1)) % a.length; a.forEach((x, i) => x.classList.toggle('sel', i === sel)); a[sel].scrollIntoView({block:'nearest'}); }
+    else if (e.key === 'Enter') { const t = a[sel >= 0 ? sel : 0]; if (t) { e.preventDefault(); location.href = t.href; box.hidden = true; } }
+    else if (e.key === 'Escape') { box.hidden = true; q.blur(); } });
+  document.addEventListener('click', e => { if (!e.target.closest('.tsearch')) box.hidden = true; });
+})();
+</script>
+<script>
 // accessibility menu: page zoom (content and images scale together, the tab bar stays fixed) and color scheme, saved per browser
 (function(){
   const pg = document.getElementById('page'), btn = document.getElementById('a11yBtn'), menu = document.getElementById('a11yMenu');
@@ -128,6 +160,7 @@ ZOOM_JS = """<script>
 def bar(active):
     tabs = ''.join(f'<a class="tab{" on" if href == active else ""}" href="{href}"{" aria-current=\"page\"" if href == active else ""}>{name}</a>' for href, name in TABS)
     return (f'<nav class="tabbar" aria-label="Pages"><span class="brand">LNAPL Spill Simulator</span>{tabs}'
+            '<span class="tsearch"><input type="search" id="siteSearch" placeholder="Search" aria-label="Search the site" autocomplete="off" aria-controls="searchRes"><div id="searchRes" role="listbox" hidden></div></span>'
             '<span class="tctl"><button type="button" id="a11yBtn" aria-haspopup="true" aria-expanded="false" aria-controls="a11yMenu" title="Accessibility: zoom and color scheme"><svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><circle cx="12" cy="12" r="11" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="12" cy="6.2" r="1.8"/><path d="M6.2 9.1c-.5-.1-.8.4-.7.8.1.4.4.6.7.7l3.6.9v2.9l-1.5 4.9c-.1.5.2 1 .7 1.1.4.1.9-.2 1-.6L11.5 15h1l1.5 4.8c.1.4.6.7 1 .6.5-.1.8-.6.7-1.1l-1.5-4.9v-2.9l3.6-.9c.3-.1.6-.3.7-.7.1-.4-.2-.9-.7-.8-1.8.4-3.7.7-5.8.7s-4-.3-5.8-.7z"/></svg><span>View</span></button>'
             '<div id="a11yMenu" role="group" aria-label="Accessibility" hidden>'
             '<p class="alab">Zoom</p><div class="arow"><button type="button" id="zoomOut" aria-label="Zoom out">−</button><span id="zoomVal" aria-live="polite">100%</span>'
