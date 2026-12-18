@@ -103,7 +103,7 @@ figure:has(> .fsbtn) > h2,[data-livefs] > h2{padding-right:40px}
 <header style="display:flex;flex-wrap:wrap;gap:8px 20px;align-items:baseline;justify-content:space-between">
   <div>
     <h1>LNAPL Spill Simulator</h1>
-<p class="revdate"><em>Last revised 18 December 2026, v1.41.0</em></p>
+<p class="revdate"><em>Last revised 18 December 2026, v1.41.1</em></p>
     <p class="sub">Light nonaqueous phase liquid (LNAPL) infiltration and spreading in a 2D vertical cross-section, oil and water flowing with air at atmospheric pressure, solved in your browser. Shading = oil saturation. Defaults are the Bemidji, Minnesota case study.</p>
   </div>
 
@@ -1374,8 +1374,9 @@ const CALC = {
 // solver functions on the main thread too, so the test cases call the same code as the worker
 { const sc = document.createElement('script'); sc.textContent = $('solverSrc').textContent; document.head.appendChild(sc); }
 
-const APP_VERSION = 'v1.41.0, 2026-12-18';
+const APP_VERSION = 'v1.41.1, 2026-12-18';
 const REVISIONS = [
+  ['v1.41.1','2026-12-18','Added: Calibrated, all processes list in the calibration runs. Removed: the three pre-calibration animations.'],
   ['v1.41.0','2026-12-18','Changed: the defaults are the calibrated case study (residual oil on, k 1.4 × 10⁻¹² m², μo 8 mPa·s, Sor 0.05, tag C), and the page opens on the calibrated run (Fine grid). Precomputed animations, Memo results, borehole 015 and six-well figures are the calibrated runs. Download summary is unavailable while a batch runs. Cancel and Stop are red while a run is active. The sensitivity cache stays valid for the settings it was computed at (the pre-calibration defaults).'],
   ['v1.40.0','2026-12-18','Added: calibration (Documentation Section 9.6, 51 browser runs): residual oil on, spill volume 8 m³/m, residual oil 0.05, permeability 1.4 × 10⁻¹² m², oil viscosity 8 mPa·s match the borehole 015 oil column, peak and unsaturated-zone oil. Heterogeneous permeability animation. Calibration set 2 and Calibrated runs lists. Time left in the bottom status bar. Changed: Batch runs renamed Model calibration and validation runs, a loaded list file shows as the selected list and the list is locked during a run, the status bar shows progress of the whole batch, the run time estimate for water table fluctuation refit to browser runs (it overestimated fine grids about eightfold).'],
   ['v1.39.0','2026-12-18','Changed: Import settings, Restore all defaults and Export settings moved into the parameters section, Show case study data beside Import settings, Checks beside the run status, a divider and Field label between the animation and field buttons, animated batch cases saved in the precomputed animation format, Model notes removed (its content is in the Documentation, the Memo and the changelog). Three tabs (Home, Documentation, Memo). The case study page became Documentation Section 9, Model calibration and validation, and its results moved to the Memo. The Improvements page items moved to the Memo further work and GitHub issues. Old links forward to the new locations. Added: site search in the tab bar, a calibration case list and animated cases in the batch runner.'],
@@ -2277,6 +2278,8 @@ const BATCH_LISTS = {
     {id: 'cal_base_anim', label: 'Calibrated: residual oil, Fine 50×100, animated', set: {nx: 50, nz: 100, V_spill: 8, S_or: 0.05, k: 1.4e-12, mu_o: 0.008}, tiers: [1], anim: true},
     {id: 'cal_het_anim', label: 'Calibrated + heterogeneous permeability, Fine, animated', set: {nx: 50, nz: 100, V_spill: 8, S_or: 0.05, k: 1.4e-12, mu_o: 0.008}, tiers: [1, 4], anim: true},
     {id: 'cal_ef_anim', label: 'Calibrated + entrapment + fluctuation, Fine, animated', set: {nx: 50, nz: 100, V_spill: 8, S_or: 0.05, k: 1.4e-12, mu_o: 0.008}, tiers: [1, 2, 3], anim: true}]},
+  calibrated_all: {name: 'Calibrated, all processes with animation, Fine', cases: [
+    {id: 'cal_all_anim', label: 'Calibrated + heterogeneous permeability + entrapment + fluctuation, Fine, animated', set: {nx: 50, nz: 100, V_spill: 8, S_or: 0.05, k: 1.4e-12, mu_o: 0.008}, tiers: [1, 2, 3, 4], anim: true}]},
   het_anim: {name: 'Heterogeneous permeability with animation, Fine', cases: [
     {id: 'het_fine_anim', label: 'Heterogeneous permeability, Fine 50×100, animated', set: {nx: 50, nz: 100}, tiers: [4], anim: true},
     {id: 'het_ef_fine_anim', label: 'Heterogeneous permeability, entrapment, fluctuation, Fine, animated', set: {nx: 50, nz: 100}, tiers: [2, 3, 4], anim: true}]},
