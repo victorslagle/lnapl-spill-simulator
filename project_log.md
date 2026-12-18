@@ -280,6 +280,7 @@ Tech memo (F10)
 
 ---
 | 2026-12-18 | site | v1.39.0: tabs Home, Documentation, Memo. Case study page moved to Documentation Section 9 (Model calibration and validation), results to the Memo. Improvements to Memo further work and GitHub issues #2 to #8. results.html and improvements.html are redirect stubs. Site search. README trimmed, build table moved to Documentation Section 8. Batch lists calib1 (27 runs) and het_anim (animated). results_template.html and improvements_template.html unused, kept until deletion is confirmed |
+| 2026-12-18 | site | v1.40.0: calibration from 51 browser runs (data/batch_calibration1.json, 2.json, score_calibration.py). Base model cannot match 015 (unsaturated-zone oil). Calibrated: residual oil on, V_s 8, S_or 0.05, k 1.4e-12, mu_o 0.008: column 0.93, peak 0.56 at 423.45, mean above 424.2 0.12, RMSE 0.085, six-well band agreement 0.81 (oil body too narrow). Defaults not yet changed, waiting for the Calibrated runs list. Heterogeneous animation added. Batch: time left, whole-batch progress, loaded list selected and locked. Estimator: fluctuation factor 40*(25/nz)^0.6, heterogeneity x1.6 per iteration |
 
 ## 11. Open items
 
