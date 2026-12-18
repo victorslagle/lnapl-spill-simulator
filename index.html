@@ -1368,7 +1368,7 @@ const CALC = {
 
 const APP_VERSION = 'v1.39.0, 2026-12-18';
 const REVISIONS = [
-  ['v1.39.0','2026-12-18','Changed: three tabs (Home, Documentation, Memo). The case study page became Documentation Section 9, Model calibration and validation, and its results moved to the Memo. The Improvements page items moved to the Memo further work and GitHub issues. Old links forward to the new locations. Added: site search in the tab bar.'],
+  ['v1.39.0','2026-12-18','Changed: three tabs (Home, Documentation, Memo). The case study page became Documentation Section 9, Model calibration and validation, and its results moved to the Memo. The Improvements page items moved to the Memo further work and GitHub issues. Old links forward to the new locations. Added: site search in the tab bar, a calibration case list and animated cases in the batch runner.'],
   ['v1.38.1','2026-12-18','Changed: Memo tab holds the technical memorandum (cover letter, attachments, introduction, method, results, discussion and conclusions) with figures at the side. Fixed: case study discussion quotes the Fine grid peak oil saturation (0.77).', 'Technical memorandum'],
   ['v1.38','2026-12-18','Changed: while a run is active, the other pages open in a new browser tab so the run continues, and the status bar says that closing or reloading the page aborts the simulation. United States map outlined around the national border and coast. Added: changelog (CHANGELOG.md and Documentation Section 10) and version tags with GitHub releases.', 'Runs continue while browsing, map outline, changelog'],
   ['v1.37','2026-12-15','Added: status bar at the bottom of the page during runs, completion and failure notices, a warning before leaving the page during a run. Case study: 50 × 200 grid check and Fine grid heterogeneous run from a browser batch.', 'Run status bar and notices'],
@@ -2247,6 +2247,37 @@ const BATCH_LISTS = {
     {id: 'base_fine', label: 'Base model, Fine 50×100', set: {nx: 50, nz: 100}, tiers: []},
     {id: 'het_fine', label: 'Heterogeneous permeability, Fine 50×100', set: {nx: 50, nz: 100}, tiers: [4]},
     {id: 'base_50x200', label: 'Base model, 50×200 (grid convergence)', set: {nx: 50, nz: 200}, tiers: []}]},
+  calib1: {name: 'Calibration set 1: spill volume, permeability, oil viscosity (27 runs, Fine)', cases: [
+    {id: 'cal_V6_k1.4e-12_mu0.003', label: 'V 6, k 1.4e-12, μo 0.003', set: {nx: 50, nz: 100, V_spill: 6, k: 1.4e-12, mu_o: 0.003}, tiers: []},
+    {id: 'cal_V6_k1.4e-12_mu0.005', label: 'V 6, k 1.4e-12, μo 0.005', set: {nx: 50, nz: 100, V_spill: 6, k: 1.4e-12, mu_o: 0.005}, tiers: []},
+    {id: 'cal_V6_k1.4e-12_mu0.008', label: 'V 6, k 1.4e-12, μo 0.008', set: {nx: 50, nz: 100, V_spill: 6, k: 1.4e-12, mu_o: 0.008}, tiers: []},
+    {id: 'cal_V6_k2.8e-12_mu0.003', label: 'V 6, k 2.8e-12, μo 0.003', set: {nx: 50, nz: 100, V_spill: 6, k: 2.8e-12, mu_o: 0.003}, tiers: []},
+    {id: 'cal_V6_k2.8e-12_mu0.005', label: 'V 6, k 2.8e-12, μo 0.005', set: {nx: 50, nz: 100, V_spill: 6, k: 2.8e-12, mu_o: 0.005}, tiers: []},
+    {id: 'cal_V6_k2.8e-12_mu0.008', label: 'V 6, k 2.8e-12, μo 0.008', set: {nx: 50, nz: 100, V_spill: 6, k: 2.8e-12, mu_o: 0.008}, tiers: []},
+    {id: 'cal_V6_k5.6e-12_mu0.003', label: 'V 6, k 5.6e-12, μo 0.003', set: {nx: 50, nz: 100, V_spill: 6, k: 5.6e-12, mu_o: 0.003}, tiers: []},
+    {id: 'cal_V6_k5.6e-12_mu0.005', label: 'V 6, k 5.6e-12, μo 0.005', set: {nx: 50, nz: 100, V_spill: 6, k: 5.6e-12, mu_o: 0.005}, tiers: []},
+    {id: 'cal_V6_k5.6e-12_mu0.008', label: 'V 6, k 5.6e-12, μo 0.008', set: {nx: 50, nz: 100, V_spill: 6, k: 5.6e-12, mu_o: 0.008}, tiers: []},
+    {id: 'cal_V8_k1.4e-12_mu0.003', label: 'V 8, k 1.4e-12, μo 0.003', set: {nx: 50, nz: 100, V_spill: 8, k: 1.4e-12, mu_o: 0.003}, tiers: []},
+    {id: 'cal_V8_k1.4e-12_mu0.005', label: 'V 8, k 1.4e-12, μo 0.005', set: {nx: 50, nz: 100, V_spill: 8, k: 1.4e-12, mu_o: 0.005}, tiers: []},
+    {id: 'cal_V8_k1.4e-12_mu0.008', label: 'V 8, k 1.4e-12, μo 0.008', set: {nx: 50, nz: 100, V_spill: 8, k: 1.4e-12, mu_o: 0.008}, tiers: []},
+    {id: 'cal_V8_k2.8e-12_mu0.003', label: 'V 8, k 2.8e-12, μo 0.003', set: {nx: 50, nz: 100, V_spill: 8, k: 2.8e-12, mu_o: 0.003}, tiers: []},
+    {id: 'cal_V8_k2.8e-12_mu0.005', label: 'V 8, k 2.8e-12, μo 0.005', set: {nx: 50, nz: 100, V_spill: 8, k: 2.8e-12, mu_o: 0.005}, tiers: []},
+    {id: 'cal_V8_k2.8e-12_mu0.008', label: 'V 8, k 2.8e-12, μo 0.008', set: {nx: 50, nz: 100, V_spill: 8, k: 2.8e-12, mu_o: 0.008}, tiers: []},
+    {id: 'cal_V8_k5.6e-12_mu0.003', label: 'V 8, k 5.6e-12, μo 0.003', set: {nx: 50, nz: 100, V_spill: 8, k: 5.6e-12, mu_o: 0.003}, tiers: []},
+    {id: 'cal_V8_k5.6e-12_mu0.005', label: 'V 8, k 5.6e-12, μo 0.005', set: {nx: 50, nz: 100, V_spill: 8, k: 5.6e-12, mu_o: 0.005}, tiers: []},
+    {id: 'cal_V8_k5.6e-12_mu0.008', label: 'V 8, k 5.6e-12, μo 0.008', set: {nx: 50, nz: 100, V_spill: 8, k: 5.6e-12, mu_o: 0.008}, tiers: []},
+    {id: 'cal_V10_k1.4e-12_mu0.003', label: 'V 10, k 1.4e-12, μo 0.003', set: {nx: 50, nz: 100, V_spill: 10, k: 1.4e-12, mu_o: 0.003}, tiers: []},
+    {id: 'cal_V10_k1.4e-12_mu0.005', label: 'V 10, k 1.4e-12, μo 0.005', set: {nx: 50, nz: 100, V_spill: 10, k: 1.4e-12, mu_o: 0.005}, tiers: []},
+    {id: 'cal_V10_k1.4e-12_mu0.008', label: 'V 10, k 1.4e-12, μo 0.008', set: {nx: 50, nz: 100, V_spill: 10, k: 1.4e-12, mu_o: 0.008}, tiers: []},
+    {id: 'cal_V10_k2.8e-12_mu0.003', label: 'V 10, k 2.8e-12, μo 0.003', set: {nx: 50, nz: 100, V_spill: 10, k: 2.8e-12, mu_o: 0.003}, tiers: []},
+    {id: 'cal_V10_k2.8e-12_mu0.005', label: 'V 10, k 2.8e-12, μo 0.005', set: {nx: 50, nz: 100, V_spill: 10, k: 2.8e-12, mu_o: 0.005}, tiers: []},
+    {id: 'cal_V10_k2.8e-12_mu0.008', label: 'V 10, k 2.8e-12, μo 0.008', set: {nx: 50, nz: 100, V_spill: 10, k: 2.8e-12, mu_o: 0.008}, tiers: []},
+    {id: 'cal_V10_k5.6e-12_mu0.003', label: 'V 10, k 5.6e-12, μo 0.003', set: {nx: 50, nz: 100, V_spill: 10, k: 5.6e-12, mu_o: 0.003}, tiers: []},
+    {id: 'cal_V10_k5.6e-12_mu0.005', label: 'V 10, k 5.6e-12, μo 0.005', set: {nx: 50, nz: 100, V_spill: 10, k: 5.6e-12, mu_o: 0.005}, tiers: []},
+    {id: 'cal_V10_k5.6e-12_mu0.008', label: 'V 10, k 5.6e-12, μo 0.008', set: {nx: 50, nz: 100, V_spill: 10, k: 5.6e-12, mu_o: 0.008}, tiers: []}]},
+  het_anim: {name: 'Heterogeneous permeability with animation, Fine', cases: [
+    {id: 'het_fine_anim', label: 'Heterogeneous permeability, Fine 50×100, animated', set: {nx: 50, nz: 100}, tiers: [4], anim: true},
+    {id: 'het_ef_fine_anim', label: 'Heterogeneous permeability, entrapment, fluctuation, Fine, animated', set: {nx: 50, nz: 100}, tiers: [2, 3, 4], anim: true}]},
   quick: {name: 'Quick test (Preview grid)', cases: [
     {id: 'base_prev', label: 'Base model, Preview 25×25', set: {nx: 25, nz: 25}, tiers: []},
     {id: 'het_prev', label: 'Heterogeneous permeability, Preview 25×25', set: {nx: 25, nz: 25}, tiers: [4]}]}
@@ -2263,9 +2294,9 @@ const BATCH_LISTS = {
   sel.onchange = () => { list = BATCH_LISTS[sel.value]; out = null; draw(); };
   $('batchFile').onchange = async e => { const f = e.target.files[0]; if (!f) return;
     try { const j = JSON.parse(await f.text()); if (!Array.isArray(j.cases)) throw new Error('no cases array');
-      list = {name: j.name || f.name, cases: j.cases.map((c, i) => ({id: c.id || 'case' + (i+1), label: c.label || c.id, set: c.set || {}, tiers: c.tiers || []}))}; out = null; draw();
+      list = {name: j.name || f.name, cases: j.cases.map((c, i) => ({id: c.id || 'case' + (i+1), label: c.label || c.id, set: c.set || {}, tiers: c.tiers || [], anim: !!c.anim}))}; out = null; draw();
     } catch(err) { $('status').className = 'warn'; $('status').textContent = 'Case list not read: ' + err.message; } };
-  const runOne = (p, tiers, i) => new Promise(ok => { const t0 = performance.now();
+  const runOne = (p, tiers, i, anim) => new Promise(ok => { const t0 = performance.now();
     bw.onmessage = e => { const m = e.data;
       if (m.type === 'prog') { $('bst' + i).textContent = `running ${(100*m.f).toFixed(0)}%`; RunUI.progress(`case ${i+1} of ${list.cases.length}, ${(100*m.f).toFixed(0)}%`, (i + m.f)/list.cases.length); return; }
       if (m.type === 'err') { ok({error: m.msg, wall_s: (performance.now()-t0)/1000}); return; }
@@ -2273,16 +2304,17 @@ const BATCH_LISTS = {
         let col = 0, pk = 0, pz = null; po.So.forEach((v, j) => { col += v*dz; if (v > pk) { pk = v; pz = po.z[j]; } });
         ok({wall_s: (performance.now()-t0)/1000, grid: {nx: r.grid.nx, nz: r.grid.nz, dx: r.grid.dx, dz: r.grid.dz}, stats: r.stats, mass_balance: r.mass_balance,
           profile_obs: po, metrics: {oil_column_m: col, peak_So: pk, peak_z_m: pz},
-          final: {t_yr: last.t_yr, So: q8(last.So), S_tr: q8(last.S_tr), wt: last.wt}}); } };
-    bw.postMessage({cmd: 'run', p, tiers, kField: tiers.includes(4) ? KF : null, outT: null}); });
+          final: {t_yr: last.t_yr, So: q8(last.So), S_tr: q8(last.S_tr), wt: last.wt},
+          frames: anim ? r.snapshots.map(s => ({t_yr: s.t_yr, So: q8(s.So), wt: s.wt})) : undefined}); } };
+    bw.postMessage({cmd: 'run', p, tiers, kField: tiers.includes(4) ? KF : null, outT: anim ? animTimes(p, tiers) : null}); });
   $('batchStart').onclick = async () => {
     if (bw) bw.terminate(); bw = new Worker(workerURL); stop = false;
     out = {format: 'lnapl-batch-1', app: APP_VERSION, list: list.name, started: new Date().toISOString(), user_agent: navigator.userAgent, cases: []};
     $('batchStart').disabled = true; $('batchStop').disabled = false; $('batchSave').disabled = true; draw(); RunUI.start('Batch running');
     for (let i = 0; i < list.cases.length && !stop; i++) { const c = list.cases[i], p = caseP(c), tiers = (c.tiers || []).slice().sort();
       if (tiers.includes(4) && !(p.Lx <= KF.x_m[1] && p.z_bot >= KF.z_m[0] && p.z_top <= KF.z_m[1])) { out.cases.push({id: c.id, label: c.label, tiers, params: p, error: 'domain outside the case study permeability field'}); draw(); continue; }
-      const r = await runOne(p, tiers, i); if (stop) break;
-      out.cases.push(Object.assign({id: c.id, label: c.label, tiers, params: p}, r)); draw(); $('batchSave').disabled = false; }
+      const r = await runOne(p, tiers, i, !!c.anim); if (stop) break;
+      out.cases.push(Object.assign({id: c.id, label: c.label, tiers, anim: !!c.anim, params: p}, r)); draw(); $('batchSave').disabled = false; }
     out.finished = new Date().toISOString(); if (bw) bw.terminate(); bw = null;
     if (!stop) { const bad = out.cases.filter(c => c.error);
       RunUI.end(!bad.length, bad.length ? `Batch finished with ${bad.length} failed case${bad.length > 1 ? 's' : ''}` : 'Batch complete',
