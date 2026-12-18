@@ -2,6 +2,10 @@
 
 All notable changes to the LNAPL Spill Simulator. Versions follow semantic versioning (MAJOR.MINOR.PATCH): MINOR for new features and model changes, PATCH for fixes. Each version from v1.29.0 on has a git tag and a GitHub release.
 
+## v1.41.0 (2026-12-18)
+
+Changed: the defaults are the calibrated case study (residual oil on, k 1.4 × 10⁻¹² m², μo 8 mPa·s, Sor 0.05, tag C), and the page opens on the calibrated run (Fine grid). Precomputed animations, Memo results, borehole 015 and six-well figures are the calibrated runs. Download summary is unavailable while a batch runs. Cancel and Stop are red while a run is active. The sensitivity cache stays valid for the settings it was computed at (the pre-calibration defaults).
+
 ## v1.40.0 (2026-12-18)
 
 Added: calibration (Documentation Section 9.6, 51 browser runs): residual oil on, spill volume 8 m³/m, residual oil 0.05, permeability 1.4 × 10⁻¹² m², oil viscosity 8 mPa·s match the borehole 015 oil column, peak and unsaturated-zone oil. Heterogeneous permeability animation. Calibration set 2 and Calibrated runs lists. Time left in the bottom status bar. Changed: Batch runs renamed Model calibration and validation runs, a loaded list file shows as the selected list and the list is locked during a run, the status bar shows progress of the whole batch, the run time estimate for water table fluctuation refit to browser runs (it overestimated fine grids about eightfold).

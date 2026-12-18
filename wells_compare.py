@@ -88,19 +88,15 @@ def unq(b64):
 
 
 def load_runs(extra):
+    # the calibrated runs (data/batch_calibrated.json) and any batch files given on the command line
     runs = []
-    fine = json.load(open(os.path.join(H, "animations", "run_core_fine.json")))
-    runs.append(("Base model, 50 × 100", fine["snapshots"][-1]["So"], fine["grid"], "#0072B2", "-"))
-    c23 = json.load(open(os.path.join(H, "animations", "run_c23.json")))
-    runs.append(("Entrapment and fluctuation, 50 × 50", c23["snapshots"][-1]["So"], c23["grid"], "#CC79A7", "--"))
-    cache = {c["id"]: c for c in json.load(open(os.path.join(H, "sensitivity_cache.json")))}
-    if "tier4_base" in cache:
-        c = cache["tier4_base"]; runs.append(("Heterogeneous permeability, 50 × 50", c["final"]["So"], c["grid"], "#E69F00", ":"))
-    for f in extra:
-        j = json.load(open(f))
-        for c in j.get("cases", []):
+    style = {"cal_base_anim": ("Calibrated model", "#0072B2", "-"), "cal_het_anim": ("+ heterogeneous permeability", "#E69F00", "--"),
+             "cal_ef_anim": ("+ entrapment and fluctuation", "#CC79A7", "-.")}
+    for f in [os.path.join(H, "data", "batch_calibrated.json")] + list(extra):
+        for c in json.load(open(f)).get("cases", []):
             if c.get("error") or "final" not in c: continue
-            runs.append((c.get("label") or c["id"], unq(c["final"]["So"]), c["grid"], None, "-"))
+            lab, col, ls = style.get(c["id"], (c.get("label") or c["id"], None, "-"))
+            runs.append((lab, unq(c["final"]["So"]), c["grid"], col, ls))
     return runs
 
 

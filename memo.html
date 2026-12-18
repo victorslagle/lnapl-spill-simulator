@@ -45,11 +45,9 @@ figcaption em{color:var(--ink)}
 ol.refs{font-size:15px}
 @media print{.ainote{break-inside:avoid}main{max-width:none}}
 .plan{color:var(--muted);font-style:italic}
-.evorow{clear:both;display:flex;gap:10px;align-items:flex-start;margin:12px 0}
+.evorow{clear:both;display:grid;grid-template-columns:1fr 1fr;gap:12px;align-items:start;margin:12px 0}
 .evorow figure{margin:0;min-width:0}.evorow img{width:100%;max-width:none;height:auto}
-.evorow .evg{flex:579 1 0}.evorow .evp{flex:447.1 1 0}
-.evorow .evg{margin-top:calc((100% - 20px)*83.5/1605.1)}
-@media(max-width:700px){.evorow{display:block}.evorow figure{margin-bottom:14px}.evorow .evg{margin-top:0}}
+@media(max-width:700px){.evorow{display:block}.evorow figure{margin-bottom:14px}}
 .mside{float:right;clear:right;width:300px;margin:6px 0 16px 24px;border:1px solid var(--line);background:var(--panel);padding:8px;font-size:14px;line-height:1.4}
 .mside img{width:100%;max-width:100%;display:block;margin:0;border:0}
 .mside figcaption,.mside .cap{margin-top:6px;color:var(--ink)}
@@ -131,7 +129,7 @@ figure:has(> .fsbtn) > h2,[data-livefs] > h2{padding-right:40px}
 <div id="page">
 <main><div class="docgrid"><aside class="toc" aria-label="Contents"><details open><summary class="toch">Contents</summary><ul><li><a href="#letter">Cover letter</a></li><li><a href="#attachments">Attachments</a></li><li><a href="#introduction">Introduction</a></li><li><a href="#method">Method</a></li><li><a href="#results">Results</a></li><li><a href="#discussion">Discussion and conclusions</a></li></ul></details></aside><div class="doccontent">
 <h1>LNAPL Spill Simulator: Technical Memorandum</h1>
-<p class="revdate"><em>Last revised 18 December 2026, v1.40.0</em></p>
+<p class="revdate"><em>Last revised 18 December 2026, v1.41.0</em></p>
 <div class="ainote" role="note"><strong>AI-assisted code, validation in progress.</strong> This simulator and its documentation were written with AI assistance (Claude, Anthropic) and reviewed by the author, Victor Slagle. The verification checks pass, but the model has not been independently validated. Check results against independent calculations or field data before relying on them. <a href="docs.html#verification">Verification status</a>.</div>
 <dl class="memohead">
 <dt>To</dt><dd>Reviewer</dd>
@@ -143,7 +141,7 @@ figure:has(> .fsbtn) > h2,[data-livefs] > h2{padding-right:40px}
 <h2 id="letter">Cover letter</h2>
 <div class="letter">
 <p>Dear Reviewer,</p>
-<p>I am submitting the LNAPL Spill Simulator, a two-dimensional oil and water flow model that runs in a web browser, and its evaluation against the 1979 crude oil spill near Bemidji, Minnesota. The base model places the oil body at the observed elevation and carries 70% of the oil column measured at borehole 015, but holds one third of the oil observed above the water table. The analysis shows why: in uniform sand that oil keeps draining, so a retention mechanism is required, residual oil formed on drainage or capillary barriers at fine-grained layers. The code was written with AI assistance. It passes the <a href="docs.html#verification">verification checks</a> but has not been independently reviewed.</p>
+<p>I am submitting the LNAPL Spill Simulator, a two-dimensional oil and water flow model that runs in a web browser, and its evaluation against the 1979 crude oil spill near Bemidji, Minnesota. The base model places the oil body at the observed elevation but drains the oil observed above the water table. With residual oil added and the spill volume, permeability and oil viscosity calibrated, the model matches the oil column, peak and unsaturated-zone oil at borehole 015. The calibrated oil body is narrower than observed across the six cored wells. The code was written with AI assistance. It passes the <a href="docs.html#verification">verification checks</a> but has not been independently reviewed.</p>
 <p>Victor Slagle</p>
 </div>
 
@@ -178,12 +176,13 @@ figure:has(> .fsbtn) > h2,[data-livefs] > h2{padding-right:40px}
 <tr><td colspan="2" class="ihead">Case study setup</td></tr>
 <tr><th>Section</th><td>100 m long, 420 to 430 m elevation</td></tr>
 <tr><th>Grid</th><td>50 × 100 cells (2 m × 0.1 m)</td></tr>
-<tr><th>Permeability</th><td>2.8 × 10<sup>−12</sup> m², derived, Panel 2</td></tr>
+<tr><th>Permeability</th><td>1.4 × 10<sup>−12</sup> m², calibrated (Panel 2: 2.8)</td></tr>
 <tr><th>α, n<sub>vG</sub></th><td>6.26 1/m, 3.12, derived, Panel 3</td></tr>
 <tr><th>Porosity</th><td>0.38, reported (Dillard<sup class="cite"><a href="docs.html#ref-6" data-ref="[6] Dillard, L.A., Essaid, H.I., and Herkelrath, W.N. (1997). Multiphase flow modeling of a crude-oil spill site with a bimodal permeability distribution. Water Resources Research, 33(7), 1617-1632." aria-label="Reference 6: Dillard, L.A., Essaid, H.I., and Herkelrath, W.N. (1997). Multiphase flow modeling of a crude-oil spill site with a bimodal permeability distribution. Water Resources Research, 33(7), 1617-1632.">6</a></sup> et al., 1997)</td></tr>
 <tr><th>Oil density</th><td>850 kg/m³, 854 reported</td></tr>
-<tr><th>Oil viscosity</th><td>5 mPa·s, assumed</td></tr>
-<tr><th>Spill</th><td>8 m³ per meter of section over 10 days, assumed</td></tr>
+<tr><th>Oil viscosity</th><td>8 mPa·s, calibrated</td></tr>
+<tr><th>Residual oil</th><td>0.05, calibrated</td></tr>
+<tr><th>Spill</th><td>8 m³ per meter of section over 10 days, calibrated</td></tr>
 <tr><th>Simulated time</th><td>10 years</td></tr>
 </table><div class="cap">Inputs and sources. <a href="docs.html#parameters">All parameters</a>.</div></figure>
 <p><strong>Model.</strong> Water and oil each obey Darcy's law and a mass balance, with air at atmospheric pressure<sup class="cite"><a href="docs.html#ref-1" data-ref="[1] CE173 Groundwater and Seepage, UC Berkeley, Fall 2026. Lecture 25, Movement of Separate Phase (multiphase flow equations, capillary pressure, spreading coefficient, residual saturation)." aria-label="Reference 1: CE173 Groundwater and Seepage, UC Berkeley, Fall 2026. Lecture 25, Movement of Separate Phase (multiphase flow equations, capillary pressure, spreading coefficient, residual saturation).">1</a></sup>. Capillary pressure and relative permeability follow the scaled van Genuchten<sup class="cite"><a href="docs.html#ref-15" data-ref="[15] van Genuchten, M.Th. (1980). A closed-form equation for predicting the hydraulic conductivity of unsaturated soils. Soil Science Society of America Journal, 44, 892-898." aria-label="Reference 15: van Genuchten, M.Th. (1980). A closed-form equation for predicting the hydraulic conductivity of unsaturated soils. Soil Science Society of America Journal, 44, 892-898.">15</a></sup>–Mualem<sup class="cite"><a href="docs.html#ref-14" data-ref="[14] Mualem, Y. (1976). A new model for predicting the hydraulic conductivity of unsaturated porous media. Water Resources Research, 12(3), 513-522." aria-label="Reference 14: Mualem, Y. (1976). A new model for predicting the hydraulic conductivity of unsaturated porous media. Water Resources Research, 12(3), 513-522.">14</a></sup> model of Parker et al. (1987)<sup class="cite"><a href="docs.html#ref-10" data-ref="[10] Parker, J.C., Lenhard, R.J., and Kuppusamy, T. (1987). A parametric model for constitutive properties governing multiphase flow in porous media. Water Resources Research, 23(4), 618-624." aria-label="Reference 10: Parker, J.C., Lenhard, R.J., and Kuppusamy, T. (1987). A parametric model for constitutive properties governing multiphase flow in porous media. Water Resources Research, 23(4), 618-624.">10</a></sup>, with one retention curve fitted to Panel 3. With no oil the equations reduce to the Richards equation<sup class="cite"><a href="docs.html#ref-2" data-ref="[2] CE173 Groundwater and Seepage, UC Berkeley, Fall 2026. Lecture 26, Saturated-Unsaturated Groundwater Flow Modeling (unsaturated flow equation, characteristic curves, van Genuchten)." aria-label="Reference 2: CE173 Groundwater and Seepage, UC Berkeley, Fall 2026. Lecture 26, Saturated-Unsaturated Groundwater Flow Modeling (unsaturated flow equation, characteristic curves, van Genuchten).">2</a></sup>. Four processes can be added to this base model: residual oil, oil entrapment (Land, 1968), water table fluctuation and the mapped permeability field.</p>
@@ -193,34 +192,37 @@ figure:has(> .fsbtn) > h2,[data-livefs] > h2{padding-right:40px}
 <p><strong>Calibration.</strong> A one-at-a-time sensitivity analysis ranked permeability, spill volume and oil viscosity first. 27 base model runs over these three could not match borehole 015: the base model drains the unsaturated zone, where the observed profile holds about 70% of the oil. With residual oil on, 24 more runs give V<sub>s</sub> = 8 m³/m, S<sub>or</sub> = 0.05, k = 1.4 × 10<sup>−12</sup> m² and μ<sub>o</sub> = 8 mPa·s. This matches the oil column (0.93 against 0.92 m), peak saturation (0.56 against 0.59), peak elevation and unsaturated-zone oil at 015. The calibrated oil body is narrower than observed at the six cored wells (<a href="docs.html#calruns">calibration runs</a>).</p>
 
 <h2 id="results">Results</h2>
-<p>Each step adds one process to the base model. The animations run from 2 days to 10 years on the same frame times.</p>
+<p>The calibrated model, then one added process at a time. The animations run from 1 day to 10 years on the same frame times.</p>
 <div class="evorow">
-<figure class="evg"><img data-sync src="data:image/gif;base64,R0lGODlhAQABAAAAACw=" data-src="animations/bemidji_core_fine.gif" width="579" height="562" alt="Base model oil saturation over 10 years"><figcaption><em>Figure 1: Base Model.</em> Uniform sand, steady water table.</figcaption></figure>
-<figure class="evg"><img data-sync src="data:image/gif;base64,R0lGODlhAQABAAAAACw=" data-src="animations/bemidji_complexity_2_3.gif" width="579" height="577" alt="Oil saturation over 10 years with oil entrapment and water table fluctuation"><figcaption><em>Figure 2: Oil Entrapment and Water Table Fluctuation.</em></figcaption></figure>
-<figure class="evp"><img src="assets/usgs_panel1_oil_section.jpg" alt="USGS observed oil saturation cross-section"><figcaption><em>Figure 3: Observed, 10 Years (Panel 1).</em></figcaption></figure>
+<figure class="evg"><img data-sync src="data:image/gif;base64,R0lGODlhAQABAAAAACw=" data-src="animations/bemidji_calibrated.gif" width="588" height="569" alt="Calibrated model oil saturation over 10 years"><figcaption><em>Figure 1: Calibrated Model.</em> Uniform sand, residual oil, steady water table.</figcaption></figure>
+<figure class="evg"><img data-sync src="data:image/gif;base64,R0lGODlhAQABAAAAACw=" data-src="animations/bemidji_calibrated_het.gif" width="588" height="584" alt="Calibrated model with heterogeneous permeability, oil saturation over 10 years"><figcaption><em>Figure 2: Heterogeneous Permeability.</em> Panel 2 field.</figcaption></figure>
+<figure class="evg"><img data-sync src="data:image/gif;base64,R0lGODlhAQABAAAAACw=" data-src="animations/bemidji_calibrated_ef.gif" width="588" height="584" alt="Calibrated model with oil entrapment and water table fluctuation, oil saturation over 10 years"><figcaption><em>Figure 3: Oil Entrapment and Water Table Fluctuation.</em></figcaption></figure>
+<figure class="evp"><img src="assets/usgs_panel1_oil_section.jpg" alt="USGS observed oil saturation cross-section"><figcaption><em>Figure 4: Observed, 10 Years (Panel 1).</em></figcaption></figure>
 </div>
-<figure class="mside"><img src="figures/fig_profile_015.png" alt="Oil saturation profiles at borehole 015, observed and modeled"><figcaption>Borehole 015 at 10 years: observed, the USGS uniform simulation and the model runs.</figcaption></figure>
+<figure class="mside"><img src="figures/fig_profile_015.png" alt="Oil saturation profiles at borehole 015, observed and modeled"><figcaption>Borehole 015 at 10 years: observed, the USGS uniform simulation, the base model before calibration and the calibrated runs.</figcaption></figure>
 <ul>
-<li><strong>Base model.</strong> Oil drains through the unsaturated zone in the first months and collects in one concentrated lens at the water table. At borehole 015 the peak (0.77) sits within 0.1 m of the observed elevation and the oil column is 0.64 m, 70% of the 0.92 m observed and within 5% of the published uniform simulation. Above the water table the oil drains to 0.04, against 0.12 observed.</li>
-<li><strong>Adding oil entrapment and a fluctuating water table.</strong> The lens spreads over the band the water table moves through, and oil is trapped below it. The column rises to 0.81 m and the peak falls to 0.62, both toward the observations (25 × 25 grid). Oil above the water table is unchanged.</li>
-<li><strong>Adding the mapped permeability field.</strong> The column changes by 1% (0.65 m). The digitized field resolves layers about 1 m thick.</li>
-<li><strong>All six wells.</strong> Observed oil reaches every well, from x = 11 m to 74 m. The model holds oil between wells 017 and 014, none at 018 and little at 013. <a href="docs.html#wells">Six cored wells</a>.</li>
+<li><strong>Before calibration.</strong> The base model drains the unsaturated zone and holds the oil in one lens at the water table: 0.64 m of oil at borehole 015, 70% of the 0.92 m observed, with 0.04 mean saturation above the water table against 0.12 observed.</li>
+<li><strong>Calibrated model.</strong> Residual oil holds 0.05 saturation in the pores the oil drained through. At 015 the column is 0.93 m, the peak 0.56 at 423.45 m (observed 0.59 at 423.4 m) and the mean saturation above 424.2 m 0.12. 0.26 m of oil sits below 424.2 m and 0.68 m above, against 0.27 and 0.67 m observed.</li>
+<li><strong>Adding the mapped permeability field.</strong> Oil above the water table follows the coarse layers, giving the alternating saturations seen in the cores. The column rises to 0.97 m and the peak falls to 0.48.</li>
+<li><strong>Adding oil entrapment and a fluctuating water table.</strong> The lens smears over the 0.5 m band the water table moves through and oil is trapped below it. The peak falls to 0.33 at 423.15 m, below the observed peak, and the column is 0.95 m.</li>
+<li><strong>All six wells.</strong> Observed oil reaches every well, from x = 11 m to 74 m. The calibrated runs hold the oil at wells 016 and 015, inside the 30 to 52 m spill footprint. <a href="docs.html#wells">Six cored wells</a>.</li>
 <li><strong>Sensitivity.</strong> Permeability, spill volume and oil viscosity rank first, each changing at least one result by 80 to 120%. The retention curve shape follows at 53%. <a href="docs.html#sensitivity">Sensitivity</a>.</li>
 </ul>
 
 <h2 id="discussion">Discussion and conclusions</h2>
 <p>The misfits follow from the model's assumptions, not from the numerics. <a href="docs.html#divergence">Full discussion</a>.</p>
 <ol>
-<li><strong>Oil above the water table drains in uniform sand.</strong> It keeps a nonzero relative permeability. Its drainage time, oil stored over the gravity-driven oil flux, is 4 years at S<sub>o</sub> = 0.12 and 65 years at 0.04, so after 10 years the model settles at a few percent. The observed 0.1 to 0.3 a decade later requires immobile oil: residual ganglia left by a draining front, or oil perched on fine layers whose entry pressure it cannot exceed. The separate lenses in Panel 1 have the form of perched oil.</li>
-<li><strong>The lens is too concentrated.</strong> The base model's water table is fixed. A moving water table spreads and traps oil.</li>
-<li><strong>The oil body is too narrow and the column too short.</strong> Both point to the release assumptions. The spill volume per meter of section stands in for a release that spread in three dimensions, and the 30% column shortfall is within its uncertainty.</li>
+<li><strong>Oil above the water table needs a retention mechanism.</strong> In uniform sand it keeps a nonzero relative permeability. Its drainage time, oil stored over the gravity-driven oil flux, is 4 years at S<sub>o</sub> = 0.12 and 65 years at 0.04, so after 10 years the base model settles at a few percent. A residual saturation of 0.05 reproduces the observed 0.12 mean, and with the mapped permeability field it gives the alternating saturations of the cores. The separate lenses in Panel 1 also have the form of oil perched on fine layers, which the model does not represent.</li>
+<li><strong>The calibration is not unique.</strong> Spill volume, permeability and oil viscosity trade off against each other, and the calibrated permeability is half the Panel 2 value. Matching one borehole fixes their combination, not each value.</li>
+<li><strong>The oil body is too narrow.</strong> The calibrated runs hold oil only at wells 016 and 015, inside the spill footprint, while oil was cored at all six wells. This points to the release assumptions: the spill volume per meter of section stands in for a release that spread in three dimensions over a footprint that is not known.</li>
+<li><strong>A moving water table lowers the peak below the observed one.</strong> With a 0.5 m seasonal fluctuation the peak falls to 0.33 against 0.59 observed, so the fluctuation at the site was smaller or the entrapped saturation lower than assumed.</li>
 <li><strong>Processes that cannot explain it.</strong> Dissolution, volatilization and biodegradation remove oil at the site (Essaid et al., 2011)<sup class="cite"><a href="docs.html#ref-7" data-ref="[7] Essaid, H.I., Bekins, B.A., Herkelrath, W.N., and Delin, G.N. (2011). Crude oil at the Bemidji site: 25 years of monitoring, modeling, and understanding. Ground Water, 49(5), 706-726." aria-label="Reference 7: Essaid, H.I., Bekins, B.A., Herkelrath, W.N., and Delin, G.N. (2011). Crude oil at the Bemidji site: 25 years of monitoring, modeling, and understanding. Ground Water, 49(5), 706-726.">7</a></sup>, which would widen the gap above the water table. The published interfacial tensions (Huyakorn et al., 1994)<sup class="cite"><a href="docs.html#ref-9" data-ref="[9] Huyakorn, P.S., Wu, Y.S., and Park, N.S. (1994). An improved sharp-interface model for assessing NAPL contamination and remediation of groundwater systems. Journal of Contaminant Hydrology, 16(3), 203-234. Table 6, Bemidji parameters." aria-label="Reference 9: Huyakorn, P.S., Wu, Y.S., and Park, N.S. (1994). An improved sharp-interface model for assessing NAPL contamination and remediation of groundwater systems. Journal of Contaminant Hydrology, 16(3), 203-234. Table 6, Bemidji parameters.">9</a></sup> weaken capillary retention and widen it too.</li>
 </ol>
 <h3 id="further">Further work</h3>
 <ul>
-<li>Residual oil that forms on drainage, with separate values against air and against water.</li>
+<li>Residual oil that forms on drainage, with separate values against air and against water, and a published value for the site oil.</li>
 <li>Thin fine-grained layers represented explicitly, and a layered domain with a sloped ground surface. A user permeability field (CSV upload) in place of the case study field.</li>
-<li>Calibration of spill volume, permeability and oil viscosity against borehole 015, then validation at all six wells. A published oil viscosity.</li>
+<li>Calibration against all six wells at once, with the spill footprint as a parameter. A published oil viscosity and a measured water table record.</li>
 <li>Capillary scanning curves for full hysteresis. Dissolution and dissolved-phase transport. Recharge, pumping and a recovery well for remediation scenarios.</li>
 <li>A second case study (a laboratory tank experiment), automated tests on every push, and independent review of the code.</li>
 </ul>

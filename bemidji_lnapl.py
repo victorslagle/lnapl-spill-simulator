@@ -54,10 +54,10 @@ DEFAULTS = {
     "Lx": 100.0, "z_bot": 420.0, "z_top": 430.0,
     "nx": 50, "nz": 50,
     # porous medium
-    "k": 2.8e-12, "kx_kz": 1.0, "phi": 0.38,
+    "k": 1.4e-12, "kx_kz": 1.0, "phi": 0.38,   # k, mu_o, S_or calibrated 2026-12-18 (docs Section 9.6), was 2.8e-12, 5e-3, 0.15
     "alpha_vg": 6.26, "n_vg": 3.12, "S_wr": 0.0,
     # fluids
-    "rho_w": 1000.0, "mu_w": 1.0e-3, "rho_o": 850.0, "mu_o": 5.0e-3,
+    "rho_w": 1000.0, "mu_w": 1.0e-3, "rho_o": 850.0, "mu_o": 8.0e-3,
     "beta_ow": 2.65,
     # water table (BC1)
     "wt_z0": 423.40, "wt_grad": 0.0017,
@@ -66,7 +66,7 @@ DEFAULTS = {
     # time
     "t_end_yr": 10.0,
     # tiers
-    "S_or": 0.15,            # Tier 1
+    "S_or": 0.05,            # Tier 1, on in the calibrated case study
     "S_trmax": 0.20,         # Tier 2
     "wt_amp": 0.5, "wt_period_d": 365.0,   # Tier 3
     # observation

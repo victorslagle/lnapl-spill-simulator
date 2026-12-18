@@ -18,7 +18,11 @@ ax = fig.add_axes([0.13, bottom, 0.40, top - bottom], facecolor="#FAF9F6")
 ax.fill_betweenx(o[:, 0], 0, o[:, 1], color="#D55E00", alpha=0.35, step="mid", label="Observed")
 ax.plot(u[:, 1], u[:, 0], color="#009E73", lw=1.2, label="USGS uniform simulation")
 pr = ref["profile_obs"]
-ax.plot(pr["So"], pr["z"], color="#0072B2", lw=1.6, label="This model, base, 50 × 50")
+ax.plot(pr["So"], pr["z"], color="#5F5E5A", lw=1.0, ls=":", label="Base model, before calibration")
+cal = {c["id"]: c for c in json.load(open(os.path.join(H, "data", "batch_calibrated.json")))["cases"]}
+for cid, col, ls, lab in [("cal_base_anim", "#0072B2", "-", "Calibrated model"), ("cal_het_anim", "#E69F00", "--", "+ heterogeneous permeability"),
+                          ("cal_ef_anim", "#CC79A7", "-.", "+ entrapment and fluctuation")]:
+    p = cal[cid]["profile_obs"]; ax.plot(p["So"], p["z"], color=col, ls=ls, lw=1.5, label=lab)
 ax.set_xlim(0, 1); ax.set_ylim(420, 430)
 ax.set_xlabel("Oil saturation, $S_o$ (-)", labelpad=2); ax.set_ylabel("Elevation (m above sea level)")
 ax.legend(frameon=False, fontsize=7.5, loc="upper left", bbox_to_anchor=(1.02, 1.0))

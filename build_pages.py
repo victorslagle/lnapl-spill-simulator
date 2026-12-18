@@ -27,6 +27,7 @@ def build_model():
         obs[k] = [[round(a, 3), round(b, 3)] for a, b in obs[k]]
     rep = {'/*__SOLVER__*/': solver,
            '__DEFAULTS__': json.dumps(jload('defaults.json')),
+           '__CACHE_DEFAULTS__': json.dumps(jload('sensitivity/cache_defaults.json')),
            '__KFIELD__': json.dumps(jload('data/panel2_logk_grid.json'), separators=(',', ':')),
            '__REFRUN__': json.dumps(ref, separators=(',', ':')),
            '__PROFILES__': json.dumps(obs, separators=(',', ':')),
