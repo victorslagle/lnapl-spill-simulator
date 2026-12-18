@@ -246,7 +246,7 @@ button:disabled{opacity:.5;cursor:default}
 
 <details class="card batch" id="batchCard">
   <summary><h2 style="display:inline">Batch runs</h2></summary>
-  <p class="bdesc">Runs a list of cases one after another in this browser and saves one summary file (profiles, metrics, mass balance, final fields). Keep this page open while it runs. Switching browser tabs is fine, opening another page here stops it.</p>
+  <p class="bdesc">Runs a list of cases one after another in this browser and saves one summary file (profiles, metrics, mass balance, final fields). Keep this page open while it runs. While it runs, the other pages open in a new browser tab. Closing or reloading this page aborts the batch.</p>
   <div class="brow">
     <label>Case list <select id="batchList"></select></label>
     <label class="bfile">or load a list file (.json) <input type="file" id="batchFile" accept=".json,application/json"></label>
@@ -570,12 +570,16 @@ function cancel(){
 // ---------- run status bar, completion and failure notices, warning before leaving during a run ----------
 const RunUI = (function(){
   const bar = document.createElement('div'); bar.id = 'runBarBottom'; bar.setAttribute('role', 'status'); bar.setAttribute('aria-live', 'polite'); bar.hidden = true;
-  bar.innerHTML = '<span class="rbspin" aria-hidden="true"></span><span id="rbText"></span><span class="rbtrack"><span id="rbFill"></span></span><span class="rbnote">Leaving this page stops the run</span>';
+  bar.innerHTML = '<span class="rbspin" aria-hidden="true"></span><span id="rbText"></span><span class="rbtrack"><span id="rbFill"></span></span><span class="rbnote">Other pages open in a new tab while this runs. Closing or reloading this page aborts the simulation.</span>';
   const toast = document.createElement('div'); toast.id = 'runToast'; toast.setAttribute('role', 'alert'); toast.hidden = true;
   document.body.append(bar, toast);
   let active = 0, shownAt = 0, timer = null, label = '';
   const leave = e => { if (active) { e.preventDefault(); e.returnValue = ''; } };
   addEventListener('beforeunload', leave);
+  // while a run is active, links to the other pages open in a new browser tab so the run continues here
+  document.addEventListener('click', e => { if (!active) return; const a = e.target.closest('a[href]'); if (!a || a.target === '_blank') return;
+    const u = new URL(a.href, location.href); if (u.pathname === location.pathname || !/\.html$/.test(u.pathname)) return;
+    e.preventDefault(); window.open(u.href, '_blank', 'noopener'); }, true);
   const notify = (ok, title, detail) => { clearTimeout(timer);
     toast.className = ok ? 'ok' : 'bad';
     toast.innerHTML = `<span class="tic" aria-hidden="true">${ok ? '✓' : '✕'}</span><span><strong>${esc(title)}</strong>${detail ? '<br>' + esc(detail) : ''}</span><button type="button" aria-label="Close">✕</button>`;
@@ -674,8 +678,9 @@ const CALC = {
 // solver functions on the main thread too, so the test cases call the same code as the worker
 { const sc = document.createElement('script'); sc.textContent = $('solverSrc').textContent; document.head.appendChild(sc); }
 
-const APP_VERSION = 'v1.37, 2026-12-15';
+const APP_VERSION = 'v1.38, 2026-12-18';
 const REVISIONS = [
+  ['v1.38','2026-12-18','Changed: while a run is active, the other pages open in a new browser tab so the run continues, and the status bar says that closing or reloading the page aborts the simulation. United States map outlined around the national border and coast. Added: changelog (CHANGELOG.md and Documentation Section 10) and version tags with GitHub releases.', 'Runs continue while browsing, map outline, changelog'],
   ['v1.37','2026-12-15','Added: status bar at the bottom of the page during runs, completion and failure notices, a warning before leaving the page during a run. Case study: 50 × 200 grid check and Fine grid heterogeneous run from a browser batch.', 'Run status bar and notices'],
   ['v1.36','2026-12-15','Added: batch runs (case lists run in the browser, one summary file), input check against published site values, six cored wells comparison. Changed: porosity and oil density sourced from published values. Fixed: heterogeneous permeability disabled when the domain lies outside the case study field.', 'Batch runs, input check, six wells'],
   ['v1.35','2026-12-15','Changed: grid and time guidance moved to i notes, base model listed with the processes, parameter columns balanced (Fluid properties with Spill, Domain with Water table). Fixed: Figures 6 and 7 on identical frame times (base model rerun at the fluctuation run frame times).', 'Balanced parameter columns, synced animations'],

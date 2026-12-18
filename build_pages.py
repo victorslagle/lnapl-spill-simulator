@@ -1,5 +1,5 @@
 """Assemble self-contained HTML pages from templates, solver_core.js, data and images."""
-import json, base64, os, re
+import re, json, base64, os, re
 H = os.path.dirname(os.path.abspath(__file__))
 def b64(name):
     with open(os.path.join(H, 'assets', name), 'rb') as f:
@@ -49,6 +49,33 @@ def v4_text():
     return (f"Maximum oil saturation difference {v['field']:.1e} over the final field and {v['profile']:.1e} on the 015 profile "
             f"(tolerance 0.01). Python {v['py_steps']} steps, browser {v['js_steps']} steps.")
 
+def revisions():
+    # version history from the model page's REVISIONS list: (version, date, notes)
+    t = open(os.path.join(H, 'model_template.html')).read()
+    a = t.index('const REVISIONS = ['); b = t.index('\n];', a)
+    return [(v, d, n.replace("\\'", "'")) for v, d, n in re.findall(r"\['(v[\d.]+)',\s*'(\d{4}-\d{2}-\d{2})',\s*'((?:[^'\\]|\\.)*)'", t[a:b])]
+
+
+def semver(v):
+    p = v.lstrip('v').split('.'); p += ['0'] * (3 - len(p)); return 'v' + '.'.join(p[:3])
+
+
+def write_changelog():
+    L = ['# Changelog', '', 'All notable changes to the LNAPL Spill Simulator. Versions follow semantic versioning (MAJOR.MINOR.PATCH): '
+         'MINOR for new features and model changes, PATCH for fixes. Each version from v1.29.0 on has a git tag and a GitHub release.', '']
+    for v, d, n in revisions():
+        L += [f'## {semver(v)} ({d})', '', n, '']
+    open(os.path.join(H, 'CHANGELOG.md'), 'w').write('\n'.join(L))
+
+
+def changelog_html():
+    import html as h
+    rows = ''.join(f'<tr><td>{semver(v)}</td><td>{d}</td><td>{h.escape(n)}</td></tr>' for v, d, n in revisions())
+    return ('<h2 id="changelog">10 Changelog</h2>\n<p>Versions follow semantic versioning (MAJOR.MINOR.PATCH). Releases from v1.29.0 on are tagged on '
+            '<a href="https://github.com/victorslagle/lnapl-spill-simulator/releases" target="_blank" rel="noopener">GitHub</a>, with the same notes in CHANGELOG.md.</p>\n'
+            '<div class="scroll"><table class="stack"><thead><tr><th>Version</th><th>Date</th><th>Changes</th></tr></thead><tbody>' + rows + '</tbody></table></div>\n')
+
+
 def build_docs():
     p = os.path.join(H, 'docs_template.html')
     if not os.path.exists(p): return
@@ -70,6 +97,7 @@ def build_docs():
     for k in ['levels', 'run', 'step']:
         t = t.replace('__FLOW_%s__' % k.upper(), open(os.path.join(H, 'figures', 'inline_algo_%s.svg' % k)).read())
     t = number_figures(t)
+    t = t.replace('</main>', changelog_html() + '</main>', 1)
     t = make_toc(t)
     import cite, nav; t = nav.add_nav(cite.apply(t, ''), 'docs.html')
     open(os.path.join(H, 'docs.html'), 'w').write(t)
@@ -159,4 +187,5 @@ if __name__ == '__main__':
     build_model(); build_docs()
     build_results()
     build_improvements()
+    write_changelog()
     build_memo()

@@ -13,21 +13,22 @@ const HALO = c => ` paint-order="stroke" stroke="${c.bg==='none'?'var(--bg)':c.b
 const star = (x, y, r, fill, stroke) => { const p = []; for (let i = 0; i < 10; i++) { const a = -Math.PI/2 + i*Math.PI/5, rr = i%2 ? r*0.45 : r; p.push((x+rr*Math.cos(a)).toFixed(1)+','+(y+rr*Math.sin(a)).toFixed(1)); } return `<polygon points="${p.join(' ')}" fill="${fill}" stroke="${stroke}" stroke-width="1"/>`; };
 
 function usMap(mode){
-  const c = pal(mode), W = 975, H = 680, T = 66;
+  const c = pal(mode), W = 975, H = 704, T = 66;
   // states-albers is pre-projected to 975 x 610 (geoAlbersUsa, scale 1300)
   const path = d3.geoPath(), proj = d3.geoAlbersUsa().scale(1300).translate([487.5, 305]);
   const st = topo.feature(states, states.objects.states).features;
-  const mn = st.find(f => f.id === '27'), mesh = topo.mesh(states, states.objects.states, (a,b)=>a!==b);
+  const mn = st.find(f => f.id === '27'), mesh = topo.mesh(states, states.objects.states, (a,b)=>a!==b), outline = topo.mesh(states, states.objects.states, (a,b)=>a===b);
   const [sx, sy] = proj(SITE), b = path.bounds(mn);
   const o = [`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="100%" role="img" ${font}><title>United States with Minnesota highlighted</title><desc>Map of the 48 contiguous states, Alaska and Hawaii, with Minnesota shaded and the Bemidji research site marked in its north-central part.</desc>`];
   if (c.bg !== 'none') o.push(`<rect width="${W}" height="${H}" fill="${c.bg}"/>`);
   o.push(`<g transform="translate(0,${T})">`);
   for (const f of st) o.push(`<path d="${path(f)}" fill="${f.id==='27'?c.hl:c.land}" stroke="${f.id==='27'?c.hls:'none'}" stroke-width="${f.id==='27'?1.6:0}"/>`);
   o.push(`<path d="${path(mesh)}" fill="none" stroke="${c.line}" stroke-width="0.7"/>`);
+  o.push(`<path d="${path(outline)}" fill="none" stroke="${c.ink}" stroke-width="1.4" stroke-linejoin="round"/>`);   // national perimeter and coastline
   o.push(`<rect x="${(b[0][0]-6).toFixed(1)}" y="${(b[0][1]-6).toFixed(1)}" width="${(b[1][0]-b[0][0]+12).toFixed(1)}" height="${(b[1][1]-b[0][1]+12).toFixed(1)}" fill="none" stroke="${c.hls}" stroke-width="1.2" stroke-dasharray="5 3"/>`);
   o.push(star(sx, sy, 8, c.site, c.bg==='none'?'var(--bg)':c.bg));
-  o.push(`<text${HALO(c)} x="${(b[1][0]+12).toFixed(1)}" y="${(b[0][1]+20).toFixed(1)}" font-size="30" font-weight="bold" fill="${c.hls}">Minnesota</text>`);
-  o.push(star(b[1][0]+20, b[0][1]+41, 8, c.site, 'none') + `<text${HALO(c)} x="${(b[1][0]+32).toFixed(1)}" y="${(b[0][1]+48).toFixed(1)}" font-size="22" fill="${c.ink}">Bemidji research site</text>`);
+  o.push(`<text${HALO(c)} x="${(b[1][0]+52).toFixed(1)}" y="${(b[0][1]+4).toFixed(1)}" font-size="30" font-weight="bold" fill="${c.hls}">Minnesota</text>`);
+  o.push(star(b[1][0]+60, b[0][1]+25, 8, c.site, 'none') + `<text${HALO(c)} x="${(b[1][0]+72).toFixed(1)}" y="${(b[0][1]+32).toFixed(1)}" font-size="22" fill="${c.ink}">Bemidji research site</text>`);
   o.push('</g>');
   o.push(`<text${HALO(c)} x="20" y="34" font-size="30" font-weight="bold" fill="${c.ink}">United States</text><text${HALO(c)} x="20" y="66" font-size="22" fill="${c.mut}">Minnesota shaded, box shows the next map</text>`);
   o.push(`<text${HALO(c)} x="20" y="${H-10}" font-size="17" fill="${c.mut}">Albers equal-area (U.S.). Boundaries: U.S. Census Bureau cartographic files via us-atlas.</text></svg>`);
