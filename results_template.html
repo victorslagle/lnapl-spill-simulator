@@ -247,7 +247,7 @@ figcaption em{color:var(--ink)}
 <figure><img src="__FIG_V2__" alt="Buckley-Leverett verification: numerical water saturation and analytic front"><figcaption><em>Figure 4: Buckley-Leverett Verification (V2).</em> Numerical water saturation (solid) and the analytic Welge front (dashed) at the time the front reaches mid-column.</figcaption></figure>
 
 <h2 id="divergence">Why the model departs from the observations</h2>
-<p>The base model differs from borehole 015 in three ways: too little oil above the water table (mean S<sub>o</sub> 0.04 against 0.12), a lens that is too concentrated (peak 0.71 against 0.59) and a column that is too short (0.64 m against 0.92 m). Each follows from an assumption of the governing equations rather than from the numerics, which the verification checks bound to a few percent.</p>
+<p>The base model differs from borehole 015 in three ways: too little oil above the water table (mean S<sub>o</sub> 0.04 against 0.12), a lens that is too concentrated (peak 0.77 against 0.59) and a column that is too short (0.64 m against 0.92 m). Each follows from an assumption of the governing equations rather than from the numerics, which the verification checks bound to a few percent.</p>
 
 <h3>Oil above the water table drains in uniform sand</h3>
 <p>With uniform properties and no residual, oil behind the infiltration front keeps a nonzero relative permeability, so it drains for as long as the run lasts. At unit gradient the downward oil flux is</p>
@@ -268,7 +268,7 @@ figcaption em{color:var(--ink)}
 </ul>
 
 <h3>The lens is too concentrated</h3>
-<p>The base model holds the water table fixed, so oil collects in one band where its pressure head balances the capillary relation [2.4.4] and reaches high saturation (0.71). A water table that rises and falls redistributes the oil over the band it moves through, and where water returns the Land model[[cite:L68]] [5.1.2] traps part of it below the water table. The entrapment and fluctuation runs show this trade-off: the column grows to 0.75 to 0.86 m while the peak falls to 0.37 to 0.62, the direction reported for the USGS hysteresis simulations[[cite:E93]]. Oil observed below 423 m in Figure 8 is consistent with past water table positions lower than the present one.</p>
+<p>The base model holds the water table fixed, so oil collects in one band where its pressure head balances the capillary relation [2.4.4] and reaches high saturation (0.77 at 0.1 m cells). A water table that rises and falls redistributes the oil over the band it moves through, and where water returns the Land model[[cite:L68]] [5.1.2] traps part of it below the water table. The entrapment and fluctuation runs show this trade-off: the column grows to 0.75 to 0.86 m while the peak falls to 0.37 to 0.62, the direction reported for the USGS hysteresis simulations[[cite:E93]]. Oil observed below 423 m in Figure 8 is consistent with past water table positions lower than the present one.</p>
 
 <h3>The column is too short</h3>
 <p>For a lens of length L the column at its center scales with the volume per unit width [C.9]:</p>
