@@ -190,7 +190,7 @@ details.intro summary{cursor:pointer;font-size:18px;font-weight:600;list-style-p
 <style>
 #chkChip[aria-expanded=true]{background:var(--panel)}
 #chkChip{font-weight:bold}
-.psetrow{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:0 0 8px}.psetrow.end{justify-content:flex-end;margin:12px 0 0}.psetrow{margin:0 0 12px}
+.psetrow{display:flex;justify-content:space-between;align-items:center;gap:10px 18px;margin:0 0 8px}.psetrow.end{justify-content:flex-end;margin:12px 0 0}.psetrow{margin:0 0 12px}
 .psetrow .btnlike,.psetrow summary,.psetrow button{font:15px 'Times New Roman',Georgia,serif;min-height:40px;padding:8px 14px;border-radius:4px;box-sizing:border-box}
 button.blue{background:#0072B2;border-color:#0072B2;color:#fff}button.blue:hover{background:#005A8C}
 #chkChip.ok{border-color:#009E73;color:#009E73}#chkChip.bad{border-color:#D55E00;color:#D55E00}
@@ -421,7 +421,7 @@ button.blue{background:#0072B2;border-color:#0072B2;color:#fff}button.blue:hover
 </details>
 
 <div class="phead">
-  <h2 style="display:flex;align-items:center;gap:12px;flex-wrap:wrap">Model parameters <label class="chk" style="font-size:14px;font-weight:400" title="Show the Bemidji observations, published profiles and case study tags"><input type="checkbox" id="caseChk" checked> Show case study data</label></h2>
+  <h2 style="display:flex;align-items:center;gap:12px;flex-wrap:wrap">Model parameters</h2>
   <div class="pkey">
   <div class="cs-only"><p><strong>Source of each case study default:</strong></p>
   <ul>
@@ -448,7 +448,7 @@ button.blue{background:#0072B2;border-color:#0072B2;color:#fff}button.blue:hover
   <p style="font-size:14px;margin:2px 0 8px"><a href="docs.html#parameters">How the parameters are used</a></p>
 </div>
 <div class="pbox">
-<div class="psetrow"><label class="btnlike" title="Load a settings file exported from this page (CSV, TSV, TXT or JSON)">Import settings<input type="file" id="impSet" accept=".csv,.tsv,.txt,.json" hidden></label><button type="button" id="resetBtn" class="blue" title="Restore every parameter and process to the Bemidji case study values">Restore all defaults</button></div>
+<div class="psetrow"><label class="btnlike" title="Load a settings file exported from this page (CSV, TSV, TXT or JSON)">Import settings<input type="file" id="impSet" accept=".csv,.tsv,.txt,.json" hidden></label><label class="chk" style="font-size:15px;font-weight:400;margin-right:auto" title="Show the Bemidji observations, published profiles and case study tags"><input type="checkbox" id="caseChk" checked> Show case study data</label><button type="button" id="resetBtn" class="blue" title="Restore every parameter and process to the Bemidji case study values">Restore all defaults</button></div>
 <section class="controls" id="controls" aria-label="Model parameters"></section>
 <div class="psetrow end"><details class="menu" id="expSetMenu"><summary title="Download the full setup (every parameter, unit and process switch) to share or reproduce a run">Export settings ▾</summary><div class="mlist">
 <button type="button" data-set="csv">CSV (spreadsheet)</button><button type="button" data-set="tsv">TSV (tab separated)</button><button type="button" data-set="txt">Text (key = value)</button><button type="button" data-set="json">JSON</button><button type="button" data-set="link">Copy share link</button></div></details></div>
@@ -514,7 +514,8 @@ ul.assume{margin:4px 0 0 18px;padding:0}ul.assume li{margin:2px 0}
 figure{margin:0}
 figure img{width:100%;height:auto;border:1px solid var(--line);border-radius:4px;background:#fff}
 figcaption{font-size:13px;color:var(--muted);margin-top:6px}
-.snapbar{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
+.snapbar{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0;align-items:center}
+#fieldbar{border-top:1px solid var(--line);padding-top:8px;margin-top:8px}
 .snapbar button{min-height:34px;padding:4px 10px;font-size:14px}
 .snapbar button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 svg text{font-family:'Times New Roman',Georgia,serif;fill:var(--ink)}
@@ -524,8 +525,8 @@ svg text{font-family:'Times New Roman',Georgia,serif;fill:var(--ink)}
 <section class="pair">
   <div class="card" data-livefs>
     <h2>Simulated cross-section <span class="exp"><details class="menu"><summary>Download ▾</summary><div class="mlist"><button type="button" data-fig="xsec" data-fmt="png">Image, PNG</button><button type="button" data-fig="xsec" data-fmt="jpg">Image, JPEG</button><button type="button" data-fig="xsec" data-fmt="svg">Vector, SVG</button><button type="button" data-field="csv">Field data, CSV</button><button type="button" data-field="tsv">Field data, TSV</button><button type="button" data-field="json">Field data, JSON</button></div></details></span></h2>
-    <div class="snapbar" id="animbar"><span class="muted" style="font-size:13.5px">Precomputed animations (case study, uncalibrated):</span> <button data-a="c23" title="Oil entrapment and water table fluctuation on, 50 by 50 grid, about 80 frames">Entrapment + fluctuating water table</button> <button data-a="core_fine" title="Base model, 50 by 100 grid (0.1 m cells), about 65 frames">Base model, fine vertical grid</button></div>
-    <div class="snapbar" id="fieldbar"></div>
+    <div class="snapbar" id="animbar"><span class="muted" style="font-size:13.5px">Precomputed animations (case study, uncalibrated):</span> <button data-a="core_fine" title="Base model, 50 by 100 grid (0.1 m cells), about 65 frames">Base model, fine vertical grid</button> <button data-a="c23" title="Oil entrapment and water table fluctuation on, 50 by 50 grid, about 80 frames">Entrapment + fluctuating water table</button></div>
+    <div class="snapbar" id="fieldbar"><span class="muted" style="font-size:13.5px">Field:</span></div>
     <div class="snapbar" id="snapbar"></div>
     <svg id="xsec" width="100%" height="560" role="img" aria-label="Simulated oil saturation cross-section"></svg>
     <p class="xctx" id="xctx"></p>
@@ -1368,7 +1369,7 @@ const CALC = {
 
 const APP_VERSION = 'v1.39.0, 2026-12-18';
 const REVISIONS = [
-  ['v1.39.0','2026-12-18','Changed: Import settings, Restore all defaults and Export settings moved into the parameters section, Checks beside the run status, Model notes removed (its content is in the Documentation, the Memo and the changelog). Three tabs (Home, Documentation, Memo). The case study page became Documentation Section 9, Model calibration and validation, and its results moved to the Memo. The Improvements page items moved to the Memo further work and GitHub issues. Old links forward to the new locations. Added: site search in the tab bar, a calibration case list and animated cases in the batch runner.'],
+  ['v1.39.0','2026-12-18','Changed: Import settings, Restore all defaults and Export settings moved into the parameters section, Show case study data beside Import settings, Checks beside the run status, a divider and Field label between the animation and field buttons, animated batch cases saved in the precomputed animation format, Model notes removed (its content is in the Documentation, the Memo and the changelog). Three tabs (Home, Documentation, Memo). The case study page became Documentation Section 9, Model calibration and validation, and its results moved to the Memo. The Improvements page items moved to the Memo further work and GitHub issues. Old links forward to the new locations. Added: site search in the tab bar, a calibration case list and animated cases in the batch runner.'],
   ['v1.38.1','2026-12-18','Changed: Memo tab holds the technical memorandum (cover letter, attachments, introduction, method, results, discussion and conclusions) with figures at the side. Fixed: case study discussion quotes the Fine grid peak oil saturation (0.77).', 'Technical memorandum'],
   ['v1.38','2026-12-18','Changed: while a run is active, the other pages open in a new browser tab so the run continues, and the status bar says that closing or reloading the page aborts the simulation. United States map outlined around the national border and coast. Added: changelog (CHANGELOG.md and Documentation Section 10) and version tags with GitHub releases.', 'Runs continue while browsing, map outline, changelog'],
   ['v1.37','2026-12-15','Added: status bar at the bottom of the page during runs, completion and failure notices, a warning before leaving the page during a run. Case study: 50 × 200 grid check and Fine grid heterogeneous run from a browser batch.', 'Run status bar and notices'],
@@ -1499,8 +1500,9 @@ let cur = null, curLabel = '', snapIdx = 0, field = 'So';
 const kept = []; const KEEPC = ['--c4','--c5','--c6'];
 let LASTROWS = [];
 const FIELDS = [['So','Oil saturation S<sub>o</sub>'],['Sw','Water saturation S<sub>w</sub>'],['S_tr','Trapped oil S<sub>tr</sub> (needs oil entrapment)']];
-$('fieldbar').innerHTML = FIELDS.map(([k,l])=>`<button data-f="${k}" aria-pressed="${k===field}">${l}</button>`).join('');
-$('fieldbar').onclick = e=>{ const b=e.target.closest('button'); if(!b) return; field=b.dataset.f; [...$('fieldbar').children].forEach(x=>x.setAttribute('aria-pressed', x===b)); drawX(); };
+$('fieldbar').insertAdjacentHTML('beforeend', FIELDS.map(([k,l])=>`<button data-f="${k}" aria-pressed="${k===field}">${l}</button>`)
+  .join(''));
+$('fieldbar').onclick = e=>{ const b=e.target.closest('button'); if(!b) return; field=b.dataset.f; $('fieldbar').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed', x===b)); drawX(); };
 $('snapbar').onclick = e=>{ const b=e.target.closest('button[data-i]'); if(!b) return; snapIdx=+b.dataset.i; drawSnapbar(); drawX(); drawCtx(); };
 
 function show(r, label){ cur = r; curLabel = label; snapIdx = r.snapshots.length-1; drawSnapbar(); drawAll(); }
@@ -2267,7 +2269,9 @@ const BATCH_LISTS = {
         ok({wall_s: (performance.now()-t0)/1000, grid: {nx: r.grid.nx, nz: r.grid.nz, dx: r.grid.dx, dz: r.grid.dz}, stats: r.stats, mass_balance: r.mass_balance,
           profile_obs: po, metrics: {oil_column_m: col, peak_So: pk, peak_z_m: pz},
           final: {t_yr: last.t_yr, So: q8(last.So), S_tr: q8(last.S_tr), wt: last.wt},
-          frames: anim ? r.snapshots.map(s => ({t_yr: s.t_yr, So: q8(s.So), wt: s.wt})) : undefined}); } };
+          run: anim ? Object.assign({}, r, {snapshots: r.snapshots.map((s, k) => k === r.snapshots.length-1
+            ? {t_yr: s.t_yr, So: Array.from(s.So), Sw: s.Sw && Array.from(s.Sw), S_tr: s.S_tr && Array.from(s.S_tr), wt: s.wt && Array.from(s.wt)}
+            : {q: 1, t_yr: s.t_yr, So: q8(s.So), Sw: s.Sw ? q8(s.Sw) : null, S_tr: s.S_tr ? q8(s.S_tr) : q8(new Float64Array(s.So.length)), wt: s.wt && Array.from(s.wt, v => v == null ? null : +v.toFixed(3))})}) : undefined}); } };
     bw.postMessage({cmd: 'run', p, tiers, kField: tiers.includes(4) ? KF : null, outT: anim ? animTimes(p, tiers) : null}); });
   $('batchStart').onclick = async () => {
     if (bw) bw.terminate(); bw = new Worker(workerURL); stop = false;

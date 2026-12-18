@@ -33,6 +33,7 @@ def build_model():
            '__IMG_P1__': b64('usgs_panel1_oil_section.jpg'),
            '__IMG_P4__': b64('usgs_panel4_profiles.jpg'), '__IMG_SITE__': b64('site_1979_aerial.jpg'),
            '__MAP_US__': open(os.path.join(H, 'figures', 'inline_map_us.svg')).read(),
+           '__ANIM_BUTTONS__': ' '.join(f'<button data-a="{e["id"]}" title="{e["title"]}">{e["label"]}</button>' for e in jload('animations/anim_list.json')),
            '__MAP_MN__': open(os.path.join(H, 'figures', 'inline_map_mn.svg')).read()}
     for k, v in rep.items():
         assert k in t, k

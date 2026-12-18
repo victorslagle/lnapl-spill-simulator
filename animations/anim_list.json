@@ -1,0 +1,4 @@
+[
+ {"id": "core_fine", "label": "Base model, fine vertical grid", "title": "Base model, 50 by 100 grid (0.1 m cells), about 65 frames"},
+ {"id": "c23", "label": "Entrapment + fluctuating water table", "title": "Oil entrapment and water table fluctuation on, 50 by 50 grid, about 80 frames"}
+]
