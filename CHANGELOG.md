@@ -4,7 +4,7 @@ All notable changes to the LNAPL Spill Simulator. Versions follow semantic versi
 
 ## v1.39.0 (2026-12-18)
 
-Changed: three tabs (Home, Documentation, Memo). The case study page became Documentation Section 9, Model calibration and validation, and its results moved to the Memo. The Improvements page items moved to the Memo further work and GitHub issues. Old links forward to the new locations. Added: site search in the tab bar, a calibration case list and animated cases in the batch runner.
+Changed: Import settings, Restore all defaults and Export settings moved into the parameters section, Checks beside the run status, Model notes removed (its content is in the Documentation, the Memo and the changelog). Three tabs (Home, Documentation, Memo). The case study page became Documentation Section 9, Model calibration and validation, and its results moved to the Memo. The Improvements page items moved to the Memo further work and GitHub issues. Old links forward to the new locations. Added: site search in the tab bar, a calibration case list and animated cases in the batch runner.
 
 ## v1.38.1 (2026-12-18)
 

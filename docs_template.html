@@ -348,6 +348,9 @@ figcaption em{color:var(--ink)}
 <li><strong>Prescribed water table fluctuation.</strong> The side heads follow a sine with a set amplitude and period, not recharge or a measured hydrograph.</li>
 <li><strong>Heterogeneous permeability uses one mapped field.</strong> The option reads the case study permeability field and is available only for a domain inside it. Other sites have no heterogeneous option yet.</li>
 <li><strong>Uniform fluid properties.</strong> Density, viscosity and interfacial tension are constants, with no weathering of the oil over time.</li>
+<li><strong>Browser run time.</strong> Fine grids, the fluctuating water table and animation frames take minutes in the browser. The batch runner runs case lists in the background and saves one result file.</li>
+<li><strong>Peak elevation resolution.</strong> The peak is reported at cell centers, so it moves in steps of the cell height.</li>
+<li><strong>Cached cases.</strong> Sensitivity cases load instantly but show the final state only, with no time history.</li>
 <li><strong>Grid resolution.</strong> Capillary fringes and oil lenses a few tenths of a meter thick need cells about 0.1 m tall. Coarser grids smear the peak saturation (Section 3.1).</li>
 </ul>
 <p>Limitations specific to the case study inputs (digitized resolution, the representative retention curve, the unknown fluctuation history) are in <a href="#divergence">Section 9.10</a>.</p>

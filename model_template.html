@@ -24,11 +24,11 @@ h2{font-size:18px;font-weight:600;margin:0 0 6px}
 .menu{position:relative;display:inline-block}.menu summary{list-style:none;cursor:pointer;border:1px solid var(--inpb);border-radius:4px;padding:3px 10px;font-size:13.5px;font-weight:400;background:var(--bg);min-height:28px;display:inline-flex;align-items:center}
 .menu summary::-webkit-details-marker{display:none}.menu .mlist{position:absolute;right:0;z-index:40;background:var(--bg);border:1px solid var(--line);border-radius:5px;box-shadow:0 3px 10px rgba(0,0,0,.18);padding:4px;display:flex;flex-direction:column;min-width:190px}
 .menu .mlist button{text-align:left;border:0;background:none;font-size:14px;padding:5px 9px;min-height:0}.menu .mlist button:hover{background:var(--panel)}
-#expSetMenu .mlist{left:0;right:auto}.btnlike{border:1px solid var(--inpb);border-radius:4px;padding:3px 10px;font-size:13.5px;font-weight:400;cursor:pointer;background:var(--bg);min-height:28px;display:inline-flex;align-items:center}
+#expSetMenu .mlist{right:0;left:auto}.btnlike{border:1px solid var(--inpb);border-radius:4px;padding:3px 10px;font-size:13.5px;font-weight:400;cursor:pointer;background:var(--bg);min-height:28px;display:inline-flex;align-items:center}
 .exp{margin-left:auto;display:inline-flex;gap:6px}.exp button{font-size:12.5px;min-height:26px;padding:2px 8px;font-weight:normal}
 :focus-visible{outline:3px solid #0072B2;outline-offset:2px}
 @media (prefers-reduced-motion: reduce){*{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
-@media print{:root{color-scheme:light!important}body{background:#fff}.runbar,.topbar,#tpanel,#animbar,#fieldbar,#snapbar,.exp,.themebtn,#copySet,#loadSet,#resetTop,.ibtn,.rst,.slw input,.pset,.chk{display:none!important}
+@media print{:root{color-scheme:light!important}body{background:#fff}.runbar,.psetrow,#tpanel,#animbar,#fieldbar,#snapbar,.exp,.themebtn,#copySet,#loadSet,.ibtn,.rst,.slw input,.pset,.chk{display:none!important}
   .card,.grp,figure{break-inside:avoid}.pair{grid-template-columns:minmax(0,1fr)!important}a{color:#000}details.intro{display:none}}
 .themebtn{font-size:13.5px;min-height:30px;padding:3px 10px;margin-left:10px}
 .ainote{border:1px solid #E69F00;border-left:5px solid #E69F00;background:light-dark(#FFF6E5,#2E2614);color:var(--ink,#2C2C2A);border-radius:5px;padding:8px 12px;margin:8px 0 12px;font-size:14.5px;line-height:1.45}
@@ -45,7 +45,8 @@ h2{font-size:18px;font-weight:600;margin:0 0 6px}
 <div class="ainote" role="note"><strong>AI-assisted code, validation in progress.</strong> This simulator and its documentation were written with AI assistance (Claude, Anthropic) and reviewed by the author, Victor Slagle. The verification checks pass, but the model has not been independently validated. Check results against independent calculations or field data before relying on them. <a href="docs.html#verification">Verification status</a>.</div>
 
 <style>
-.controls{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:14px 18px;margin-bottom:14px;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:14px 16px;align-items:start}
+.pbox{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:14px 18px;margin-bottom:14px}
+.controls{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:14px 16px;align-items:start}
 .pcol{display:flex;flex-direction:column;gap:14px;min-width:0}
 @media(max-width:1250px){.controls{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:820px){.controls{grid-template-columns:repeat(2,minmax(0,1fr))}}
@@ -121,12 +122,12 @@ details.intro summary{cursor:pointer;font-size:18px;font-weight:600;list-style-p
 .introgrid h3{font-size:14px;text-transform:uppercase;letter-spacing:.03em;color:var(--muted);margin:0 0 6px}
 </style>
 <style>
-.topbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 12px}
-.topbar button{min-height:34px;padding:4px 12px;font-size:14px}
-.topbar button[aria-expanded=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+#chkChip[aria-expanded=true]{background:var(--panel)}
 #chkChip{font-weight:bold}
+.psetrow{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:0 0 8px}.psetrow.end{justify-content:flex-end;margin:12px 0 0}.psetrow{margin:0 0 12px}
+.psetrow .btnlike,.psetrow summary,.psetrow button{font:15px 'Times New Roman',Georgia,serif;min-height:40px;padding:8px 14px;border-radius:4px;box-sizing:border-box}
+button.blue{background:#0072B2;border-color:#0072B2;color:#fff}button.blue:hover{background:#005A8C}
 #chkChip.ok{border-color:#009E73;color:#009E73}#chkChip.bad{border-color:#D55E00;color:#D55E00}
-#ver{font-size:13px;color:var(--muted);margin-left:auto}
 #tpanel{display:none;background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:12px 18px;margin:0 0 14px;font-size:15px}
 #tpanel h2{display:flex;justify-content:space-between;align-items:center}
 #tpanel table{border-collapse:collapse;width:100%;font-size:14px}
@@ -142,10 +143,6 @@ details.intro summary{cursor:pointer;font-size:18px;font-weight:600;list-style-p
 .mathbox .f{font-size:16px;margin:4px 0 8px}
 .pass{color:#009E73;font-weight:bold}.fail{color:#D55E00;font-weight:bold}
 </style>
-<nav class="topbar" aria-label="Reference panels">
-  <button type="button" data-p="notes" aria-expanded="false">Model notes: assumptions, known issues, calculations, planned work, revisions</button>
-  <span id="ver"></span>
-</nav>
 <section id="tpanel" aria-live="polite"></section>
 
 <details class="intro" id="intro2" open>
@@ -183,16 +180,14 @@ details.intro summary{cursor:pointer;font-size:18px;font-weight:600;list-style-p
         <li>Hover over a blue <span class="ibtn" style="cursor:default">i</span> to see what a parameter does. Click it to pin the note, which links to the documentation.</li>
         <li>Quick runs start on their own. Longer runs wait for <strong>Run simulation</strong>, with an estimated run time. Use the <strong>Grid</strong> presets for a fast preview or a finer check, and set any simulated time from 0.5 to 50 years.</li>
         <li>Switch on added physical processes to see what each one changes. <strong>Keep for comparison</strong> overlays earlier runs on the profile.</li>
-        <li>The ↺ arrow restores one value. <strong>Copy settings</strong> saves the current setup as a code you can load later.</li>
+        <li>The ↺ arrow restores one value. <strong>Export settings</strong> saves the current setup as a file or share link, and <strong>Import settings</strong> loads one.</li>
       </ol>
       <p style="margin-top:8px"><a href="docs.html">Documentation</a> covers the equations, numerics, limitations and the <a href="docs.html#calibration-validation">calibration and validation</a> against the Bemidji observations. The <a href="memo.html">Memo</a> presents the case study results and conclusions.</p>
     
 </details>
 
 <div class="phead">
-  <h2 style="display:flex;align-items:center;gap:12px;flex-wrap:wrap">Model parameters <details class="menu" id="expSetMenu"><summary title="Download the full setup (every parameter, unit and process switch) to share or reproduce a run">Export settings ▾</summary><div class="mlist">
-<button type="button" data-set="csv">CSV (spreadsheet)</button><button type="button" data-set="tsv">TSV (tab separated)</button><button type="button" data-set="txt">Text (key = value)</button><button type="button" data-set="json">JSON</button><button type="button" data-set="link">Copy share link</button></div></details>
-<label class="btnlike" title="Load a settings file exported from this page (CSV, TSV, TXT or JSON)">Import settings<input type="file" id="impSet" accept=".csv,.tsv,.txt,.json" hidden></label><button type="button" id="resetTop" style="font-size:13.5px;min-height:30px;padding:3px 10px" title="Restore every parameter and process to the Bemidji case study values">Restore all defaults</button><span class="chkwrap"><button type="button" data-p="checks" id="chkChip" aria-expanded="false">Checks: running</button></span><label class="chk" style="font-size:14px;font-weight:400" title="Show the Bemidji observations, published profiles and case study tags"><input type="checkbox" id="caseChk" checked> Show case study data</label></h2>
+  <h2 style="display:flex;align-items:center;gap:12px;flex-wrap:wrap">Model parameters <label class="chk" style="font-size:14px;font-weight:400" title="Show the Bemidji observations, published profiles and case study tags"><input type="checkbox" id="caseChk" checked> Show case study data</label></h2>
   <div class="pkey">
   <div class="cs-only"><p><strong>Source of each case study default:</strong></p>
   <ul>
@@ -218,7 +213,12 @@ details.intro summary{cursor:pointer;font-size:18px;font-weight:600;list-style-p
   </div>
   <p style="font-size:14px;margin:2px 0 8px"><a href="docs.html#parameters">How the parameters are used</a></p>
 </div>
+<div class="pbox">
+<div class="psetrow"><label class="btnlike" title="Load a settings file exported from this page (CSV, TSV, TXT or JSON)">Import settings<input type="file" id="impSet" accept=".csv,.tsv,.txt,.json" hidden></label><button type="button" id="resetBtn" class="blue" title="Restore every parameter and process to the Bemidji case study values">Restore all defaults</button></div>
 <section class="controls" id="controls" aria-label="Model parameters"></section>
+<div class="psetrow end"><details class="menu" id="expSetMenu"><summary title="Download the full setup (every parameter, unit and process switch) to share or reproduce a run">Export settings ▾</summary><div class="mlist">
+<button type="button" data-set="csv">CSV (spreadsheet)</button><button type="button" data-set="tsv">TSV (tab separated)</button><button type="button" data-set="txt">Text (key = value)</button><button type="button" data-set="json">JSON</button><button type="button" data-set="link">Copy share link</button></div></details></div>
+</div>
 <div id="infoPop" role="tooltip"></div>
 
 <style>
@@ -236,11 +236,11 @@ button:disabled{opacity:.5;cursor:default}
   <button class="primary" id="runBtn">Run simulation</button>
   <button id="cancelBtn" disabled>Cancel</button>
   <div class="prog" id="prog"><div></div></div>
+  <button type="button" data-p="checks" id="chkChip" aria-expanded="false">Checks: running</button>
   <span id="status" role="status" aria-live="polite">Showing the Python reference run (base model defaults).</span>
   <label class="chk"><input type="checkbox" id="autoRun" checked> Auto-run quick cases</label>
   <label class="chk" title="Save about 60 frames during the run so it can be played and downloaded as a GIF"><input type="checkbox" id="animRun"> Animate this run</label>
   <button id="keepBtn" title="Keep this run's profile on the plot for comparison">Keep for comparison</button>
-  <button id="resetBtn" title="Restore every parameter and mechanism to its default">Restore all defaults</button>
 </div>
 
 
@@ -680,7 +680,7 @@ const CALC = {
 
 const APP_VERSION = 'v1.39.0, 2026-12-18';
 const REVISIONS = [
-  ['v1.39.0','2026-12-18','Changed: three tabs (Home, Documentation, Memo). The case study page became Documentation Section 9, Model calibration and validation, and its results moved to the Memo. The Improvements page items moved to the Memo further work and GitHub issues. Old links forward to the new locations. Added: site search in the tab bar, a calibration case list and animated cases in the batch runner.'],
+  ['v1.39.0','2026-12-18','Changed: Import settings, Restore all defaults and Export settings moved into the parameters section, Checks beside the run status, Model notes removed (its content is in the Documentation, the Memo and the changelog). Three tabs (Home, Documentation, Memo). The case study page became Documentation Section 9, Model calibration and validation, and its results moved to the Memo. The Improvements page items moved to the Memo further work and GitHub issues. Old links forward to the new locations. Added: site search in the tab bar, a calibration case list and animated cases in the batch runner.'],
   ['v1.38.1','2026-12-18','Changed: Memo tab holds the technical memorandum (cover letter, attachments, introduction, method, results, discussion and conclusions) with figures at the side. Fixed: case study discussion quotes the Fine grid peak oil saturation (0.77).', 'Technical memorandum'],
   ['v1.38','2026-12-18','Changed: while a run is active, the other pages open in a new browser tab so the run continues, and the status bar says that closing or reloading the page aborts the simulation. United States map outlined around the national border and coast. Added: changelog (CHANGELOG.md and Documentation Section 10) and version tags with GitHub releases.', 'Runs continue while browsing, map outline, changelog'],
   ['v1.37','2026-12-15','Added: status bar at the bottom of the page during runs, completion and failure notices, a warning before leaving the page during a run. Case study: 50 × 200 grid check and Fine grid heterogeneous run from a browser batch.', 'Run status bar and notices'],
@@ -724,27 +724,6 @@ const REVISIONS = [
   ['v1.1','2026-12-12','Added: restore arrow on each changed input, Restore all defaults. Changed: question marks replaced by info icons, run time estimate recalibrated.', 'Restore arrows and Restore all defaults'],
   ['v1.0','2026-12-12','First release: in-browser solver in a worker, cross-section, borehole 015 profile with metrics, oil mass history, USGS Panel 1 and 4 comparisons, preview grid, sensitivity cache.', 'First release'],
 ];
-const PLANNED = [
-  ['Validate results', 'Compare the model with every independent observation available: the borehole 015 oil profile (Panel 4), the observed cross-section (Panel 1) and the trapped oil below the water table. Report the misfit for each and state which differences come from the 2D and uniform-property assumptions.'],
-  ['Calibrate', 'Fit infiltrated oil volume first, then permeability, then α, to the 015 oil column (0.92 m) and peak oil saturation (0.59 at 423.4 m). Order follows the sensitivity ranking.'],
-  ['Command-line runner', 'Add a command-line runner to bemidji_lnapl.py that reads a parameter file, runs, and writes a compact JSON (snapshots, profile, mass history, run statistics) this page can load. For Fine grid runs, all four added processes, animation frames, sensitivity reruns after calibration and calibration sweeps.'],
-  ['Residual oil model', 'Options: separate residuals above the water table (about 0.05, oil against air) and below it (0.15, oil against water), a residual that grows with the highest oil saturation reached, both, or recalibrating the spill volume with residual oil on. At defaults S_or 0.05 lets 3.7 of 8 m³/m reach the water table, 0.10 lets 1.5.'],
-  ['Cached showcase runs', 'Choose a few high-value cases, freeze the solver and plotting code, then precompute all six snapshots and stamp each with a code fingerprint so a later change marks them stale.'],
-  ['Spill animation', 'Show the spill evolving over time in the cross-section: a play control on cached runs, and an option to animate the current run, with a run time warning. The cross-section plays in the page with a GIF export. Open: animating the profile and mass history alongside, and which cases are cached.'],
-  ['Run time check', 'Confirm the water table fluctuation run time estimate against a full browser run with all four processes.'],
-  ['Property check', 'Check the assumed oil density, viscosity and porosity against published Bemidji values.'],
-];
-const KNOWN_ISSUES = [
-  ['Long runs are slow in the browser', 'Fine grids, all four added processes, animation frames, sensitivity reruns and calibration sweeps take minutes to hours. The Python reference script runs them faster on a local machine.'],
-  ['Case study: residual oil holds all oil above the water table at defaults', 'With residual oil on, the unsaturated zone can retain 6.6 m × 0.38 × 0.15 = 0.38 m of oil, more than the 0.36 m spilled over the footprint, so none reaches the water table. Causes: one S_or (0.15, a below-water-table value) is used above the water table too, and it applies from the first moment oil enters a cell. Fix not chosen yet (see Planned work).'],
-  ['Water table fluctuation is slow at the full grid','The moving water table keeps time steps short, so a 50 by 50 run takes several minutes. Use the Preview grid preset.'],
-  ['Flat ground surface','The ground surface is flat at the ground elevation. In the case study the real surface rises to about 432 m east of well 015, outside the spill footprint.'],
-  ['No capillary scanning curves','Oil entrapment traps oil (Land) but keeps one retention curve. The wetting curve (α_w = 1.3α) is not modeled.'],
-  ['Cached cases show the final state only','Sensitivity cases load instantly but have no time history or intermediate snapshots. Run the case for those.'],
-  ['Peak elevation resolution','Peak elevation is reported at cell centers, so it moves in steps of the cell height (0.2 m on the default grid).'],
-  ['Case study oil properties are assumptions','Oil density, viscosity and porosity are typical values (tag A), not measured at the Bemidji site.'],
-];
-$('ver').textContent = APP_VERSION;
 
 function runChecks(){
   const L = window.LNAPL, out = [];
@@ -809,38 +788,22 @@ function mathHTML(key, ri){
 let openPanel = null;
 function showPanel(k){
   const P = $('tpanel'); openPanel = k;
-  document.querySelectorAll('.topbar button').forEach(b => b.setAttribute('aria-expanded', b.dataset.p === k));
+  $('chkChip').setAttribute('aria-expanded', k === 'checks');
   const close = `<button type="button" id="pclose">Close</button>`;
   const esc2 = t => String(t).replace(/[&<>]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
   let h = '';
-  if (k === 'notes') h = `<h2>Model notes ${close}</h2><div class="ngrid">
-    <div><h3>Assumptions</h3><ul>
-      <li>2D vertical section, unit width, spill entered as m³ per m.</li>
-      <li>Air at atmospheric pressure, incompressible fluids and matrix.</li>
-      <li>No dissolution, volatilization or biodegradation.</li>
-      <li>Flat ground surface, fixed side water heads, no-flow base.</li>
-      <li>Colors are saturation as a fraction of pore volume.</li></ul></div>
-    <div><h3>Known issues</h3><ul>${KNOWN_ISSUES.slice(0,5).map(r=>`<li title="${esc2(r[1])}">${r[0]}</li>`).join('')}</ul>
-      <details><summary>Details</summary><ul>${KNOWN_ISSUES.map(r=>`<li><strong>${r[0]}.</strong> ${esc2(r[1])}</li>`).join('')}</ul></details></div>
-    <div><h3>Calculations</h3><ul><li>Click any number with a dotted underline (profile table, run summary) to see its formula, inputs, steps and units here.</li>
-      <li>Solver equations: <a href="docs.html#equations">documentation</a>.</li></ul><div id="mathout"></div></div>
-    <div><h3>Planned work</h3><ul>${PLANNED.map(r=>`<li title="${esc2(r[1])}">${r[0]}</li>`).join('')}</ul>
-      <details><summary>Details</summary><ul>${PLANNED.map(r=>`<li><strong>${r[0]}.</strong> ${esc2(r[1])}</li>`).join('')}</ul></details></div>
-    <div><h3>Revisions</h3><ul>${REVISIONS.slice(0,3).map(r=>`<li><strong>${r[0]}</strong> ${esc2(r[3])}</li>`).join('')}</ul>
-      <details><summary>All revisions</summary><ul>${REVISIONS.map(r=>`<li><strong>${r[0]}</strong> (${r[1]}) ${esc2(r[2])}</li>`).join('')}</ul></details></div>
-  </div>`;
+  if (k === 'calc') h = `<h2>Calculation ${close}</h2><div id="mathout"></div><p style="font-size:14px">Solver equations: <a href="docs.html#equations">Documentation Section 2</a>.</p>`;
   if (k === 'checks') h = `<h2>Checks and test cases ${close}</h2><p>Run on load and after every result. T rows run hand-calculated cases through the same functions the solver uses. C rows check the result on screen.</p>
     <table><tr><th>Check</th><th>Result</th><th>Detail</th></tr>${CHECKS.map(c=>`<tr><td>${c.name}</td><td class="${c.ok?'pass':'fail'}">${c.ok?'PASS':'FAIL'}</td><td>${esc2(c.detail)}</td></tr>`).join('')}</table>`;
   P.innerHTML = h; P.style.display = 'block';
-  $('pclose').onclick = () => { P.style.display = 'none'; openPanel = null; document.querySelectorAll('.topbar button').forEach(b => b.setAttribute('aria-expanded', false)); };
+  $('pclose').onclick = () => { P.style.display = 'none'; openPanel = null; $('chkChip').setAttribute('aria-expanded', false); };
 }
-document.addEventListener('click', e => { const b = e.target.closest('.topbar button[data-p], #chkChip'); if (!b) return;
-  if (openPanel === b.dataset.p) { $('pclose').click(); return; }
-  // the panel opens next to the button that asked for it: checks under the parameters header, notes under the top bar
-  const host = b.id === 'chkChip' ? document.querySelector('.phead') : document.querySelector('.topbar'); host.after($('tpanel'));
-  showPanel(b.dataset.p); });
+document.addEventListener('click', e => { const b = e.target.closest('#chkChip'); if (!b) return;
+  if (openPanel === 'checks') { $('pclose').click(); return; }
+  document.querySelector('.runbar').after($('tpanel')); showPanel('checks'); });
 document.addEventListener('click', e => { const c = e.target.closest('.calc'); if (!c) return;
-  document.querySelector('.topbar').after($('tpanel')); showPanel('notes'); $('mathout').innerHTML = mathHTML(c.dataset.m, +c.dataset.r); $('tpanel').scrollIntoView({behavior:'smooth', block:'start'}); });
+  // the formula opens under the card holding the clicked number
+  (c.closest('.card, .runbar, section') || document.querySelector('.runbar')).after($('tpanel')); showPanel('calc'); $('mathout').innerHTML = mathHTML(c.dataset.m, +c.dataset.r); $('tpanel').scrollIntoView({behavior:'smooth', block:'start'}); });
 
 // ---------- plotting ----------
 const WELLS = [['018',11.1],['017',22.4],['016',33.4],['015',47.3],['014',65.1],['013',73.8]];
@@ -1490,7 +1453,6 @@ function drawFacts(){
 $('keepBtn').onclick = ()=>{ if (!cur) return; if (kept.length>=3) kept.shift();
   const pr = cur.profile_obs; const p = cur.params;
   kept.push({label:`${curLabel.replace('Browser run, ','')}, Vs ${(+p.V_spill).toFixed(1)}, k ${(p.k/1e-12).toFixed(1)}e-12`, z:pr.z.slice(), So:pr.So.slice(), dz:cur.grid.dz}); drawP(); };
-$('resetTop').addEventListener('click', ()=>$('resetBtn').click());
 // ---------- case study display: global switch, a Hide per panel, alignment with the plots ----------
 let CASE = true;
 const hidden = {fig1:false, fig2:false};
