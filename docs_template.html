@@ -371,7 +371,7 @@ figcaption em{color:var(--ink)}
 <tr><td><code>sensitivity/</code></td><td>Case list, runner and analysis for the sensitivity study</td></tr>
 <tr><td><code>data/</code></td><td>Digitized poster data: profiles (Panel 4), curves (Panel 3), permeability grid (Panel 2), six wells (Panel 1), batch results</td></tr>
 <tr><td><code>build_pages.py</code>, <code>nav.py</code>, <code>cite.py</code></td><td>Build the pages from the templates, the shared tab bar and search, the numbered references</td></tr>
-<tr><td><code>wells_compare.py</code>, <code>analyze_batch.py</code>, <code>batch_to_anim.py</code></td><td>Compare runs with Panel 1 at the six wells, summarize batch result files, turn an animated batch case into a precomputed animation (listed in <code>animations/anim_list.json</code>)</td></tr>
+<tr><td><code>wells_compare.py</code>, <code>analyze_batch.py</code>, <code>batch_to_anim.py</code>, <code>score_calibration.py</code></td><td>Compare runs with Panel 1 at the six wells, summarize batch result files, score calibration runs against boreholes 015 and the six wells, turn an animated batch case into a precomputed animation (listed in <code>animations/anim_list.json</code>)</td></tr>
 <tr><td><code>CHANGELOG.md</code></td><td>Version history, also on the GitHub releases page</td></tr>
 <tr><td><code>project_log.md</code></td><td>Decisions, registers, style guide, change log</td></tr>
 </tbody></table>
@@ -485,7 +485,21 @@ figcaption em{color:var(--ink)}
 
 <h3 id="calibration">9.6 Calibration targets</h3>
 <p>The profile at borehole 015 is summarized by four numbers, shown under the profile plot: integrated oil <span class="m">\int S_o\,dz</span> over 420 to 430 m, peak oil saturation, peak elevation, and mean oil saturation above 424.2 m (the unsaturated zone). Observed: 0.92 m, 0.59, 423.4 m, 0.12. Essaid uniform simulation: 0.61 m, 0.83, 423.8 m, 0.00. Base model default: 0.66 m, 0.71, 423.5 m, 0.04. Multiplying <span class="m">\int S_o\,dz</span> by porosity gives oil volume per unit area.</p>
-<p>The spill volume per meter of width is not known, so it is a calibration parameter (A1, A8). The suggested sequence: match the integrated oil at 015 with <span class="m">V_s</span>, then the peak shape with α and β<sub>ow</sub>, then test whether residual oil or oil entrapment and water table fluctuation account for the unsaturated-zone oil without breaking the lens.</p>
+<p>The spill volume per meter of width is not known, so it is a calibration parameter (A1, A8). Permeability and oil viscosity, the other two parameters ranked first by the sensitivity analysis, were varied with it.</p>
+<h4 id="calruns">Calibration runs</h4>
+<p>Set 1 (27 runs, base model, 50 × 100): V<sub>s</sub> 6, 8 or 10 m³/m, k 1.4, 2.8 or 5.6 × 10<sup>−12</sup> m², μ<sub>o</sub> 3, 5 or 8 mPa·s. No combination matches the profile. Every run holds the oil in a lens 0.5 to 0.9 m thick at the water table, so matching the oil column raises the peak to 0.84. The base model drains the unsaturated zone, where the observed profile holds about 70% of the oil.</p>
+<p>Set 2 (24 runs, residual oil on, μ<sub>o</sub> 8 mPa·s): V<sub>s</sub> 6, 8, 10 or 12 m³/m, S<sub>or</sub> 0.05, 0.10 or 0.15, k 1.4 or 2.8 × 10<sup>−12</sup> m². V<sub>s</sub> = 8 m³/m, S<sub>or</sub> = 0.05, k = 1.4 × 10<sup>−12</sup> m² matches all four targets.</p>
+<div class="scroll"><table class="stack"><thead><tr><th>Run</th><th>Oil column (m)</th><th>Peak S<sub>o</sub></th><th>Peak elevation (m)</th><th>Mean S<sub>o</sub> above 424.2 m</th><th>RMS error, profile</th></tr></thead><tbody>
+<tr><td>Observed, borehole 015</td><td>0.92</td><td>0.59</td><td>423.4</td><td>0.12</td><td></td></tr>
+<tr><td>Base model, defaults (V<sub>s</sub> 8, k 2.8, μ<sub>o</sub> 5)</td><td>0.64</td><td>0.77</td><td>423.45</td><td>0.04</td><td>0.13</td></tr>
+<tr><td>Set 1 best profile fit (V<sub>s</sub> 6, k 1.4, μ<sub>o</sub> 8)</td><td>0.67</td><td>0.65</td><td>423.45</td><td>0.07</td><td>0.10</td></tr>
+<tr><td>Set 1 oil column match (V<sub>s</sub> 10, k 1.4, μ<sub>o</sub> 8)</td><td>0.96</td><td>0.84</td><td>423.45</td><td>0.07</td><td>0.15</td></tr>
+<tr><td><strong>Calibrated</strong> (residual oil, V<sub>s</sub> 8, S<sub>or</sub> 0.05, k 1.4, μ<sub>o</sub> 8)</td><td><strong>0.93</strong></td><td><strong>0.56</strong></td><td><strong>423.45</strong></td><td><strong>0.12</strong></td><td><strong>0.085</strong></td></tr>
+<tr><td>Same, k 2.8</td><td>0.89</td><td>0.67</td><td>423.45</td><td>0.10</td><td>0.096</td></tr>
+<tr><td>Same, S<sub>or</sub> 0.10</td><td>0.96</td><td>0.19</td><td>424.65</td><td>0.17</td><td>0.12</td></tr>
+</tbody></table></div>
+<p>Below 424.2 m the calibrated run holds 0.26 m of oil and above it 0.68 m, against 0.27 and 0.67 m observed. A residual saturation of 0.05 is in the range reported for oil held against air. The calibrated permeability is half the Panel 2 value and the viscosity is at the top of the tested range, so both are calibration values, not site measurements. At the six cored wells the calibrated oil body is too narrow: oil reaches well 016 with about twice the observed column and does not reach wells 014 and 017, where Panel 1 shows thin oil. Band agreement across the six wells is 0.81, against 0.92 to 0.98 for the base model runs, which hold less oil above the water table.</p>
+<p>Run files: <code>data/batch_calibration1.json</code>, <code>data/batch_calibration2.json</code>. Scoring: <code>score_calibration.py</code>.</p>
 
 <h3 id="sensitivity">9.7 Sensitivity</h3>
 <p>One-at-a-time runs over each parameter's plausible range rank permeability, spill volume and oil viscosity first: each changes at least one result by 80 to 120%. The retention curve shape n follows at 53%, then porosity, anisotropy, α and oil density at 15 to 50%. Water table gradient, β<sub>ow</sub>, residual water and release duration change results by less than 15%. 15 of 18 tested directions agree with theory.</p>

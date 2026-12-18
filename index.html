@@ -103,7 +103,7 @@ figure:has(> .fsbtn) > h2,[data-livefs] > h2{padding-right:40px}
 <header style="display:flex;flex-wrap:wrap;gap:8px 20px;align-items:baseline;justify-content:space-between">
   <div>
     <h1>LNAPL Spill Simulator</h1>
-<p class="revdate"><em>Last revised 18 December 2026, v1.39.0</em></p>
+<p class="revdate"><em>Last revised 18 December 2026, v1.40.0</em></p>
     <p class="sub">Light nonaqueous phase liquid (LNAPL) infiltration and spreading in a 2D vertical cross-section, oil and water flowing with air at atmospheric pressure, solved in your browser. Shading = oil saturation. Defaults are the Bemidji, Minnesota case study.</p>
   </div>
 
@@ -164,7 +164,7 @@ label.tier.off{opacity:.55}
 .rbspin{width:14px;height:14px;border:2px solid var(--line);border-top-color:#0072B2;border-radius:50%;animation:rbs 0.9s linear infinite}@keyframes rbs{to{transform:rotate(360deg)}}
 @media(prefers-reduced-motion:reduce){.rbspin{animation:none;border-top-color:#0072B2}}
 .rbtrack{flex:1;max-width:320px;height:6px;background:var(--line);border-radius:3px;overflow:hidden}#rbFill{display:block;height:100%;width:0;background:#0072B2}
-.rbnote{color:var(--muted);font-size:13px;margin-left:auto}
+.rbnote{color:var(--muted);font-size:13px;margin-left:auto}#rbEta{font-variant-numeric:tabular-nums;white-space:nowrap}
 #runToast{position:fixed;left:50%;transform:translateX(-50%);bottom:56px;z-index:95;display:flex;gap:10px;align-items:flex-start;max-width:min(560px,92vw);padding:10px 14px;border-radius:6px;background:var(--bg);border:1px solid var(--line);box-shadow:0 4px 14px rgba(0,0,0,.18);font-size:14px}
 #runToast .tic{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:50%;color:#fff;font-weight:700;flex:none}
 #runToast.ok .tic{background:#009E73}#runToast.bad .tic{background:#D55E00}#runToast.bad{border-color:#D55E00}
@@ -410,7 +410,7 @@ button.blue{background:#0072B2;border-color:#0072B2;color:#fff}button.blue:hover
   
       <ol>
         <li>The parameters start at the Bemidji case study values. To model your own problem, set the soil, fluid, spill and water table parameters for your site. <strong>Restore all defaults</strong> reloads the case study. Turn off <strong>Show case study data</strong> to hide the observations, or use <strong>Hide</strong> on each one.</li>
-        <li>Batch runs (below the run bar) runs a list of cases one after another and saves one summary file.</li>
+        <li><strong>Model calibration and validation runs</strong> (below the run bar) runs a list of cases one after another and saves one result file.</li>
         <li>Hover over a blue <span class="ibtn" style="cursor:default">i</span> to see what a parameter does. Click it to pin the note, which links to the documentation.</li>
         <li>Quick runs start on their own. Longer runs wait for <strong>Run simulation</strong>, with an estimated run time. Use the <strong>Grid</strong> presets for a fast preview or a finer check, and set any simulated time from 0.5 to 50 years.</li>
         <li>Switch on added physical processes to see what each one changes. <strong>Keep for comparison</strong> overlays earlier runs on the profile.</li>
@@ -479,8 +479,8 @@ button:disabled{opacity:.5;cursor:default}
 
 
 <details class="card batch" id="batchCard">
-  <summary><h2 style="display:inline">Batch runs</h2></summary>
-  <p class="bdesc">Runs a list of cases one after another in this browser and saves one summary file (profiles, metrics, mass balance, final fields). Keep this page open while it runs. While it runs, the other pages open in a new browser tab. Closing or reloading this page aborts the batch.</p>
+  <summary><h2 style="display:inline">Model calibration and validation runs</h2></summary>
+  <p class="bdesc">Runs a list of cases one after another in this browser and saves one result file (profiles, metrics, mass balance, final fields, and frames for animated cases). These files are the calibration and validation runs in <a href="docs.html#calibration-validation">Documentation Section 9</a>. Keep this page open while it runs. While it runs, the other pages open in a new browser tab. Closing or reloading this page aborts the batch.</p>
   <div class="brow">
     <label>Case list <select id="batchList"></select></label>
     <label class="bfile">or load a list file (.json) <input type="file" id="batchFile" accept=".json,application/json"></label>
@@ -525,7 +525,7 @@ svg text{font-family:'Times New Roman',Georgia,serif;fill:var(--ink)}
 <section class="pair">
   <div class="card" data-livefs>
     <h2>Simulated cross-section <span class="exp"><details class="menu"><summary>Download ▾</summary><div class="mlist"><button type="button" data-fig="xsec" data-fmt="png">Image, PNG</button><button type="button" data-fig="xsec" data-fmt="jpg">Image, JPEG</button><button type="button" data-fig="xsec" data-fmt="svg">Vector, SVG</button><button type="button" data-field="csv">Field data, CSV</button><button type="button" data-field="tsv">Field data, TSV</button><button type="button" data-field="json">Field data, JSON</button></div></details></span></h2>
-    <div class="snapbar" id="animbar"><span class="muted" style="font-size:13.5px">Precomputed animations (case study, uncalibrated):</span> <button data-a="core_fine" title="Base model, 50 by 100 grid (0.1 m cells), about 65 frames">Base model, fine vertical grid</button> <button data-a="c23" title="Oil entrapment and water table fluctuation on, 50 by 50 grid, about 80 frames">Entrapment + fluctuating water table</button></div>
+    <div class="snapbar" id="animbar"><span class="muted" style="font-size:13.5px">Precomputed animations (case study, uncalibrated):</span> <button data-a="core_fine" title="Base model, 50 by 100 grid (0.1 m cells), about 65 frames">Base model, fine vertical grid</button> <button data-a="c23" title="Oil entrapment and water table fluctuation on, 50 by 50 grid, about 80 frames">Entrapment + fluctuating water table</button> <button data-a="het_fine" title="Heterogeneous permeability (Panel 2 field), 50 by 100 grid, about 60 frames">Heterogeneous permeability</button></div>
     <div class="snapbar" id="fieldbar"><span class="muted" style="font-size:13.5px">Field:</span></div>
     <div class="snapbar" id="snapbar"></div>
     <svg id="xsec" width="100%" height="560" role="img" aria-label="Simulated oil saturation cross-section"></svg>
@@ -1197,8 +1197,9 @@ function estimate(p, tiers){
   // and the water table fluctuation factor roughly doubles from 25 to 50 cells deep (seasonal cycles resolved by more cells)
   if (tiers.includes(1)) iters *= 1.27;
   if (tiers.includes(2) && !tiers.includes(3)) iters *= 1.3;
-  if (tiers.includes(3)) iters *= 40 * Math.pow(Math.max(p.wt_amp, 0.05)/0.5, 1.1) * Math.pow(365/p.wt_period_d, 0.7) * Math.max(1, p.nz/25);
-  if (tiers.includes(4)) iters *= 1.77;
+  // fluctuation factor refit to the 2026-12-18 browser batch: x40 at 25 cells deep, x17 at 100 (it was assumed to grow with depth, which overestimated 50 x 100 runs eightfold)
+  if (tiers.includes(3)) iters *= 40 * Math.pow(Math.max(p.wt_amp, 0.05)/0.5, 1.1) * Math.pow(365/p.wt_period_d, 0.7) * Math.pow(25/p.nz, 0.6);
+  if (tiers.includes(4)) iters *= 1.77 * 1.6;   // the variable permeability field also costs about 1.6x more per iteration (more linear solver work)
   if ($('animRun') && $('animRun').checked) iters *= 1.15;   // forced output times shorten some steps
   iters *= Math.pow(10/p.t_spill_d, 0.15);
   return msPerCellIter * N * iters * corr / 1000;   // seconds
@@ -1259,7 +1260,7 @@ function cancel(){
 // ---------- run status bar, completion and failure notices, warning before leaving during a run ----------
 const RunUI = (function(){
   const bar = document.createElement('div'); bar.id = 'runBarBottom'; bar.setAttribute('role', 'status'); bar.setAttribute('aria-live', 'polite'); bar.hidden = true;
-  bar.innerHTML = '<span class="rbspin" aria-hidden="true"></span><span id="rbText"></span><span class="rbtrack"><span id="rbFill"></span></span><span class="rbnote">Other pages open in a new tab while this runs. Closing or reloading this page aborts the simulation.</span>';
+  bar.innerHTML = '<span class="rbspin" aria-hidden="true"></span><span id="rbText"></span><span class="rbtrack"><span id="rbFill"></span></span><span id="rbEta"></span><span class="rbnote">Other pages open in a new tab while this runs. Closing or reloading this page aborts the simulation.</span>';
   const toast = document.createElement('div'); toast.id = 'runToast'; toast.setAttribute('role', 'alert'); toast.hidden = true;
   document.body.append(bar, toast);
   let active = 0, shownAt = 0, timer = null, label = '';
@@ -1275,9 +1276,10 @@ const RunUI = (function(){
     toast.hidden = false; toast.querySelector('button').onclick = () => { toast.hidden = true; };
     if (ok) timer = setTimeout(() => { toast.hidden = true; }, 8000); };
   return {
-    start(l){ active++; label = l; shownAt = performance.now(); $('rbText').textContent = l; $('rbFill').style.width = '0%';
+    start(l){ active++; label = l; shownAt = performance.now(); $('rbText').textContent = l; $('rbFill').style.width = '0%'; $('rbEta').textContent = '';
       setTimeout(() => { if (active) bar.hidden = false; }, 1500); },
-    progress(text, f){ if (!active) return; $('rbText').textContent = `${label}: ${text}`; if (f != null) $('rbFill').style.width = (100*f).toFixed(1) + '%'; },
+    progress(text, f, left){ if (!active) return; $('rbText').textContent = `${label}: ${text}`; if (f != null) $('rbFill').style.width = (100*f).toFixed(1) + '%';
+      $('rbEta').textContent = left == null ? 'estimating time left' : `about ${fmtT(left)} left`; },
     end(ok, title, detail){ active = Math.max(0, active - 1); if (active) return; bar.hidden = true;
       if (!ok || performance.now() - shownAt > 4000) notify(ok, title, detail); },
     stop(){ active = Math.max(0, active - 1); if (!active) bar.hidden = true; }
@@ -1290,7 +1292,7 @@ function onMsg(e){
     $('prog').firstElementChild.style.width = (100*m.f).toFixed(1)+'%';
     const el = (performance.now()-runStart)/1000, left = m.f>0.02 ? el*(1-m.f)/m.f : null;
     $('status').textContent = `Running: ${(100*m.f).toFixed(0)}% of simulated time, ${m.n} steps${left!==null?`, about ${fmtT(left)} left`:''}.`;
-    RunUI.progress(`${(100*m.f).toFixed(0)}%${left!==null?`, about ${fmtT(left)} left`:''}`, m.f);
+    RunUI.progress(`${(100*m.f).toFixed(0)}% of simulated time`, m.f, left);
     return;
   }
   running = false; $('runBtn').disabled=false; $('cancelBtn').disabled=true; $('prog').style.display='none';
@@ -1367,8 +1369,9 @@ const CALC = {
 // solver functions on the main thread too, so the test cases call the same code as the worker
 { const sc = document.createElement('script'); sc.textContent = $('solverSrc').textContent; document.head.appendChild(sc); }
 
-const APP_VERSION = 'v1.39.0, 2026-12-18';
+const APP_VERSION = 'v1.40.0, 2026-12-18';
 const REVISIONS = [
+  ['v1.40.0','2026-12-18','Added: calibration (Documentation Section 9.6, 51 browser runs): residual oil on, spill volume 8 m³/m, residual oil 0.05, permeability 1.4 × 10⁻¹² m², oil viscosity 8 mPa·s match the borehole 015 oil column, peak and unsaturated-zone oil. Heterogeneous permeability animation. Calibration set 2 and Calibrated runs lists. Time left in the bottom status bar. Changed: Batch runs renamed Model calibration and validation runs, a loaded list file shows as the selected list and the list is locked during a run, the status bar shows progress of the whole batch, the run time estimate for water table fluctuation refit to browser runs (it overestimated fine grids about eightfold).'],
   ['v1.39.0','2026-12-18','Changed: Import settings, Restore all defaults and Export settings moved into the parameters section, Show case study data beside Import settings, Checks beside the run status, a divider and Field label between the animation and field buttons, animated batch cases saved in the precomputed animation format, Model notes removed (its content is in the Documentation, the Memo and the changelog). Three tabs (Home, Documentation, Memo). The case study page became Documentation Section 9, Model calibration and validation, and its results moved to the Memo. The Improvements page items moved to the Memo further work and GitHub issues. Old links forward to the new locations. Added: site search in the tab bar, a calibration case list and animated cases in the batch runner.'],
   ['v1.38.1','2026-12-18','Changed: Memo tab holds the technical memorandum (cover letter, attachments, introduction, method, results, discussion and conclusions) with figures at the side. Fixed: case study discussion quotes the Fine grid peak oil saturation (0.77).', 'Technical memorandum'],
   ['v1.38','2026-12-18','Changed: while a run is active, the other pages open in a new browser tab so the run continues, and the status bar says that closing or reloading the page aborts the simulation. United States map outlined around the national border and coast. Added: changelog (CHANGELOG.md and Documentation Section 10) and version tags with GitHub releases.', 'Runs continue while browsing, map outline, changelog'],
@@ -2239,6 +2242,35 @@ const BATCH_LISTS = {
     {id: 'cal_V10_k5.6e-12_mu0.003', label: 'V 10, k 5.6e-12, μo 0.003', set: {nx: 50, nz: 100, V_spill: 10, k: 5.6e-12, mu_o: 0.003}, tiers: []},
     {id: 'cal_V10_k5.6e-12_mu0.005', label: 'V 10, k 5.6e-12, μo 0.005', set: {nx: 50, nz: 100, V_spill: 10, k: 5.6e-12, mu_o: 0.005}, tiers: []},
     {id: 'cal_V10_k5.6e-12_mu0.008', label: 'V 10, k 5.6e-12, μo 0.008', set: {nx: 50, nz: 100, V_spill: 10, k: 5.6e-12, mu_o: 0.008}, tiers: []}]},
+  calib2: {name: "Calibration set 2: residual oil, spill volume, residual saturation, permeability (24 runs, Fine)", cases: [
+    {id: "cal2_V6_Sor0.05_k1.4e-12", label: "Residual oil, V 6, Sor 0.05, k 1.4e-12, μo 0.008", set: {nx: 50, nz: 100, V_spill: 6, S_or: 0.05, k: 1.4e-12, mu_o: 0.008}, tiers: [1]},
+    {id: "cal2_V6_Sor0.10_k1.4e-12", label: "Residual oil, V 6, Sor 0.10, k 1.4e-12, μo 0.008", set: {nx: 50, nz: 100, V_spill: 6, S_or: 0.1, k: 1.4e-12, mu_o: 0.008}, tiers: [1]},
+    {id: "cal2_V6_Sor0.15_k1.4e-12", label: "Residual oil, V 6, Sor 0.15, k 1.4e-12, μo 0.008", set: {nx: 50, nz: 100, V_spill: 6, S_or: 0.15, k: 1.4e-12, mu_o: 0.008}, tiers: [1]},
+    {id: "cal2_V8_Sor0.05_k1.4e-12", label: "Residual oil, V 8, Sor 0.05, k 1.4e-12, μo 0.008", set: {nx: 50, nz: 100, V_spill: 8, S_or: 0.05, k: 1.4e-12, mu_o: 0.008}, tiers: [1]},
+    {id: "cal2_V8_Sor0.10_k1.4e-12", label: "Residual oil, V 8, Sor 0.10, k 1.4e-12, μo 0.008", set: {nx: 50, nz: 100, V_spill: 8, S_or: 0.1, k: 1.4e-12, mu_o: 0.008}, tiers: [1]},
+    {id: "cal2_V8_Sor0.15_k1.4e-12", label: "Residual oil, V 8, Sor 0.15, k 1.4e-12, μo 0.008", set: {nx: 50, nz: 100, V_spill: 8, S_or: 0.15, k: 1.4e-12, mu_o: 0.008}, tiers: [1]},
+    {id: "cal2_V10_Sor0.05_k1.4e-12", label: "Residual oil, V 10, Sor 0.05, k 1.4e-12, μo 0.008", set: {nx: 50, nz: 100, V_spill: 10, S_or: 0.05, k: 1.4e-12, mu_o: 0.008}, tiers: [1]},
+    {id: "cal2_V10_Sor0.10_k1.4e-12", label: "Residual oil, V 10, Sor 0.10, k 1.4e-12, μo 0.008", set: {nx: 50, nz: 100, V_spill: 10, S_or: 0.1, k: 1.4e-12, mu_o: 0.008}, tiers: [1]},
+    {id: "cal2_V10_Sor0.15_k1.4e-12", label: "Residual oil, V 10, Sor 0.15, k 1.4e-12, μo 0.008", set: {nx: 50, nz: 100, V_spill: 10, S_or: 0.15, k: 1.4e-12, mu_o: 0.008}, tiers: [1]},
+    {id: "cal2_V12_Sor0.05_k1.4e-12", label: "Residual oil, V 12, Sor 0.05, k 1.4e-12, μo 0.008", set: {nx: 50, nz: 100, V_spill: 12, S_or: 0.05, k: 1.4e-12, mu_o: 0.008}, tiers: [1]},
+    {id: "cal2_V12_Sor0.10_k1.4e-12", label: "Residual oil, V 12, Sor 0.10, k 1.4e-12, μo 0.008", set: {nx: 50, nz: 100, V_spill: 12, S_or: 0.1, k: 1.4e-12, mu_o: 0.008}, tiers: [1]},
+    {id: "cal2_V12_Sor0.15_k1.4e-12", label: "Residual oil, V 12, Sor 0.15, k 1.4e-12, μo 0.008", set: {nx: 50, nz: 100, V_spill: 12, S_or: 0.15, k: 1.4e-12, mu_o: 0.008}, tiers: [1]},
+    {id: "cal2_V6_Sor0.05_k2.8e-12", label: "Residual oil, V 6, Sor 0.05, k 2.8e-12, μo 0.008", set: {nx: 50, nz: 100, V_spill: 6, S_or: 0.05, k: 2.8e-12, mu_o: 0.008}, tiers: [1]},
+    {id: "cal2_V6_Sor0.10_k2.8e-12", label: "Residual oil, V 6, Sor 0.10, k 2.8e-12, μo 0.008", set: {nx: 50, nz: 100, V_spill: 6, S_or: 0.1, k: 2.8e-12, mu_o: 0.008}, tiers: [1]},
+    {id: "cal2_V6_Sor0.15_k2.8e-12", label: "Residual oil, V 6, Sor 0.15, k 2.8e-12, μo 0.008", set: {nx: 50, nz: 100, V_spill: 6, S_or: 0.15, k: 2.8e-12, mu_o: 0.008}, tiers: [1]},
+    {id: "cal2_V8_Sor0.05_k2.8e-12", label: "Residual oil, V 8, Sor 0.05, k 2.8e-12, μo 0.008", set: {nx: 50, nz: 100, V_spill: 8, S_or: 0.05, k: 2.8e-12, mu_o: 0.008}, tiers: [1]},
+    {id: "cal2_V8_Sor0.10_k2.8e-12", label: "Residual oil, V 8, Sor 0.10, k 2.8e-12, μo 0.008", set: {nx: 50, nz: 100, V_spill: 8, S_or: 0.1, k: 2.8e-12, mu_o: 0.008}, tiers: [1]},
+    {id: "cal2_V8_Sor0.15_k2.8e-12", label: "Residual oil, V 8, Sor 0.15, k 2.8e-12, μo 0.008", set: {nx: 50, nz: 100, V_spill: 8, S_or: 0.15, k: 2.8e-12, mu_o: 0.008}, tiers: [1]},
+    {id: "cal2_V10_Sor0.05_k2.8e-12", label: "Residual oil, V 10, Sor 0.05, k 2.8e-12, μo 0.008", set: {nx: 50, nz: 100, V_spill: 10, S_or: 0.05, k: 2.8e-12, mu_o: 0.008}, tiers: [1]},
+    {id: "cal2_V10_Sor0.10_k2.8e-12", label: "Residual oil, V 10, Sor 0.10, k 2.8e-12, μo 0.008", set: {nx: 50, nz: 100, V_spill: 10, S_or: 0.1, k: 2.8e-12, mu_o: 0.008}, tiers: [1]},
+    {id: "cal2_V10_Sor0.15_k2.8e-12", label: "Residual oil, V 10, Sor 0.15, k 2.8e-12, μo 0.008", set: {nx: 50, nz: 100, V_spill: 10, S_or: 0.15, k: 2.8e-12, mu_o: 0.008}, tiers: [1]},
+    {id: "cal2_V12_Sor0.05_k2.8e-12", label: "Residual oil, V 12, Sor 0.05, k 2.8e-12, μo 0.008", set: {nx: 50, nz: 100, V_spill: 12, S_or: 0.05, k: 2.8e-12, mu_o: 0.008}, tiers: [1]},
+    {id: "cal2_V12_Sor0.10_k2.8e-12", label: "Residual oil, V 12, Sor 0.10, k 2.8e-12, μo 0.008", set: {nx: 50, nz: 100, V_spill: 12, S_or: 0.1, k: 2.8e-12, mu_o: 0.008}, tiers: [1]},
+    {id: "cal2_V12_Sor0.15_k2.8e-12", label: "Residual oil, V 12, Sor 0.15, k 2.8e-12, μo 0.008", set: {nx: 50, nz: 100, V_spill: 12, S_or: 0.15, k: 2.8e-12, mu_o: 0.008}, tiers: [1]}]},
+  calibrated: {name: 'Calibrated runs with animation, Fine', cases: [
+    {id: 'cal_base_anim', label: 'Calibrated: residual oil, Fine 50×100, animated', set: {nx: 50, nz: 100, V_spill: 8, S_or: 0.05, k: 1.4e-12, mu_o: 0.008}, tiers: [1], anim: true},
+    {id: 'cal_het_anim', label: 'Calibrated + heterogeneous permeability, Fine, animated', set: {nx: 50, nz: 100, V_spill: 8, S_or: 0.05, k: 1.4e-12, mu_o: 0.008}, tiers: [1, 4], anim: true},
+    {id: 'cal_ef_anim', label: 'Calibrated + entrapment + fluctuation, Fine, animated', set: {nx: 50, nz: 100, V_spill: 8, S_or: 0.05, k: 1.4e-12, mu_o: 0.008}, tiers: [1, 2, 3], anim: true}]},
   het_anim: {name: 'Heterogeneous permeability with animation, Fine', cases: [
     {id: 'het_fine_anim', label: 'Heterogeneous permeability, Fine 50×100, animated', set: {nx: 50, nz: 100}, tiers: [4], anim: true},
     {id: 'het_ef_fine_anim', label: 'Heterogeneous permeability, entrapment, fluctuation, Fine, animated', set: {nx: 50, nz: 100}, tiers: [2, 3, 4], anim: true}]},
@@ -2255,14 +2287,25 @@ const BATCH_LISTS = {
   const draw = () => { $('batchRows').innerHTML = list.cases.map((c, i) => { const p = caseP(c), e = estimate(p, c.tiers || []), r = out && out.cases[i];
     return `<tr><td>${esc(c.label || c.id)}</td><td>${p.nx}×${p.nz}</td><td>${(c.tiers||[]).length ? c.tiers.join(', ') : '0'}</td><td>${e ? fmtT(e) : ''}</td>`
       + `<td id="bst${i}">${r ? (r.error ? 'failed' : 'done, ' + fmtT(r.wall_s)) : 'waiting'}</td><td>${r && r.metrics ? r.metrics.oil_column_m.toFixed(3) : ''}</td><td>${r && r.mass_balance ? r.mass_balance.oil_error_frac.toExponential(1) : ''}</td></tr>`; }).join(''); };
-  sel.onchange = () => { list = BATCH_LISTS[sel.value]; out = null; draw(); };
+  const lockList = on => { sel.disabled = on; $('batchFile').disabled = on; };
+  sel.onchange = () => { list = sel.value === 'loaded' ? loaded : BATCH_LISTS[sel.value]; out = null; draw(); };
+  let loaded = null;
   $('batchFile').onchange = async e => { const f = e.target.files[0]; if (!f) return;
     try { const j = JSON.parse(await f.text()); if (!Array.isArray(j.cases)) throw new Error('no cases array');
-      list = {name: j.name || f.name, cases: j.cases.map((c, i) => ({id: c.id || 'case' + (i+1), label: c.label || c.id, set: c.set || {}, tiers: c.tiers || [], anim: !!c.anim}))}; out = null; draw();
+      loaded = list = {name: j.name || f.name, cases: j.cases.map((c, i) => ({id: c.id || 'case' + (i+1), label: c.label || c.id, set: c.set || {}, tiers: c.tiers || [], anim: !!c.anim}))}; out = null;
+      sel.querySelector('option[value=loaded]')?.remove(); sel.insertAdjacentHTML('beforeend', `<option value="loaded">Loaded: ${esc(list.name)}</option>`); sel.value = 'loaded'; e.target.value = ''; draw();
     } catch(err) { $('status').className = 'warn'; $('status').textContent = 'Case list not read: ' + err.message; } };
+  // overall progress: estimated run times of the remaining cases, scaled by actual / estimated for the finished cases
+  let ests = [];
+  const overall = (i, f, el) => { const done = out.cases.filter(c => c.wall_s && !c.error), ed = done.reduce((s, c) => s + (ests[out.cases.indexOf(c)] || 0), 0);
+    const r = ed > 0 ? done.reduce((s, c) => s + c.wall_s, 0) / ed : 1, tdone = out.cases.reduce((s, c) => s + (c.wall_s || 0), 0);
+    const cur = f > 0.05 ? el*(1-f)/f : Math.max(ests[i]*r - el, 0.2*ests[i]*r), rest = ests.slice(i+1).reduce((s, e) => s + e*r, 0), left = cur + rest;
+    return {f: (tdone + el) / (tdone + el + left), left: (f > 0.02 || i > 0) ? left : null}; };
   const runOne = (p, tiers, i, anim) => new Promise(ok => { const t0 = performance.now();
     bw.onmessage = e => { const m = e.data;
-      if (m.type === 'prog') { $('bst' + i).textContent = `running ${(100*m.f).toFixed(0)}%`; RunUI.progress(`case ${i+1} of ${list.cases.length}, ${(100*m.f).toFixed(0)}%`, (i + m.f)/list.cases.length); return; }
+      if (m.type === 'prog') { $('bst' + i).textContent = `running ${(100*m.f).toFixed(0)}%`;
+        const el = (performance.now()-t0)/1000, o = overall(i, m.f, el);
+        RunUI.progress(`${list.name}, case ${i+1} of ${list.cases.length}, ${(100*o.f).toFixed(0)}% of the batch`, o.f, o.left); return; }
       if (m.type === 'err') { ok({error: m.msg, wall_s: (performance.now()-t0)/1000}); return; }
       if (m.type === 'done') { const r = m.r, po = r.profile_obs, dz = r.grid.dz, last = r.snapshots[r.snapshots.length-1];
         let col = 0, pk = 0, pz = null; po.So.forEach((v, j) => { col += v*dz; if (v > pk) { pk = v; pz = po.z[j]; } });
@@ -2276,7 +2319,8 @@ const BATCH_LISTS = {
   $('batchStart').onclick = async () => {
     if (bw) bw.terminate(); bw = new Worker(workerURL); stop = false;
     out = {format: 'lnapl-batch-1', app: APP_VERSION, list: list.name, started: new Date().toISOString(), user_agent: navigator.userAgent, cases: []};
-    $('batchStart').disabled = true; $('batchStop').disabled = false; $('batchSave').disabled = true; draw(); RunUI.start('Batch running');
+    ests = list.cases.map(c => estimate(caseP(c), c.tiers || []) || 60);
+    lockList(true); $('batchStart').disabled = true; $('batchStop').disabled = false; $('batchSave').disabled = true; draw(); RunUI.start('Batch running');
     for (let i = 0; i < list.cases.length && !stop; i++) { const c = list.cases[i], p = caseP(c), tiers = (c.tiers || []).slice().sort();
       if (tiers.includes(4) && !(p.Lx <= KF.x_m[1] && p.z_bot >= KF.z_m[0] && p.z_top <= KF.z_m[1])) { out.cases.push({id: c.id, label: c.label, tiers, params: p, error: 'domain outside the case study permeability field'}); draw(); continue; }
       const r = await runOne(p, tiers, i, !!c.anim); if (stop) break;
@@ -2285,8 +2329,8 @@ const BATCH_LISTS = {
     if (!stop) { const bad = out.cases.filter(c => c.error);
       RunUI.end(!bad.length, bad.length ? `Batch finished with ${bad.length} failed case${bad.length > 1 ? 's' : ''}` : 'Batch complete',
         bad.length ? bad.map(c => `${c.id}: ${c.error}`).join('. ') : `${out.cases.length} cases. Download the summary file.`); }
-    $('batchStart').disabled = false; $('batchStop').disabled = true; $('batchSave').disabled = !out.cases.length; };
-  $('batchStop').onclick = () => { if (!stop) RunUI.stop(); stop = true; if (bw) { bw.terminate(); bw = null; } $('batchStart').disabled = false; $('batchStop').disabled = true; $('batchSave').disabled = !(out && out.cases.length); draw(); };
+    lockList(false); $('batchStart').disabled = false; $('batchStop').disabled = true; $('batchSave').disabled = !out.cases.length; };
+  $('batchStop').onclick = () => { if (!stop) RunUI.stop(); stop = true; lockList(false); if (bw) { bw.terminate(); bw = null; } $('batchStart').disabled = false; $('batchStop').disabled = true; $('batchSave').disabled = !(out && out.cases.length); draw(); };
   $('batchSave').onclick = () => { if (!out) return; const stamp = new Date().toISOString().slice(0,16).replace(/[:T]/g,'');
     saveFile(`lnapl_batch_${stamp}.json`, new Blob([JSON.stringify(out)], {type: 'application/json'})); };
   $('batchCard').addEventListener('toggle', draw); setTimeout(draw, 1500);
