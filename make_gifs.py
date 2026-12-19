@@ -38,8 +38,11 @@ def main():
         f = os.path.join(H, 'animations', NAMES.get(aid, 'bemidji_' + aid) + '.gif')
         fr = [x.convert('RGB') for x in ImageSequence.Iterator(Image.open(f))]
         idx = [int(np.argmin(np.abs(np.log(src) - np.log(t)))) for t in tgt]
-        out = [fr[i].quantize(colors=255, method=Image.Quantize.MEDIANCUT) for i in idx]
-        out[0].save(f, save_all=True, append_images=out[1:], duration=[160] * (len(out) - 1) + [2500], loop=0)
+        out = []
+        for k, i in enumerate(idx):   # a corner pixel alternates between two near-identical colors so repeated frames are not merged
+            q = fr[i].quantize(colors=254, method=Image.Quantize.MEDIANCUT)
+            q.putpalette(q.getpalette()[:254 * 3] + [250, 249, 246, 250, 249, 245]); q.putpixel((0, 0), 254 + k % 2); out.append(q)
+        out[0].save(f, save_all=True, append_images=out[1:], duration=[160] * (len(out) - 1) + [2500], loop=0, disposal=1)
 
 
 if __name__ == '__main__':

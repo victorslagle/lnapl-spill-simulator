@@ -14,7 +14,7 @@ Open the live site, or open `index.html` from a downloaded copy (it also works f
 
 ## Build
 
-Edit the `*_template.html` files, never the built pages, then run `python build_pages.py`. The build steps for figures, maps and data files are in Documentation Section 8.
+Edit the `*_template.html` files, never the built pages, then run `python build_pages.py`. The build steps for figures, maps and data files are in Documentation Section 6.
 
 ## Repository
 

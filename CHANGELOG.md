@@ -2,6 +2,10 @@
 
 All notable changes to the LNAPL Spill Simulator. Versions follow semantic versioning (MAJOR.MINOR.PATCH): MINOR for new features and model changes, PATCH for fixes. Each version from v1.29.0 on has a git tag and a GitHub release.
 
+## v1.45.0 (2026-12-18)
+
+Changed: Documentation simplified from 10 to 8 sections. Numerical method and numerical solution merged (Section 3), function reference and files merged (Section 6), calibration and validation reorganized into data and inputs, calibration, borehole 015, six wells (validation), verification and grid, departures (Section 7). Equations renumbered with their sections. Removed: the sensitivity analysis section, now further work around the calibrated and measured parameters.
+
 ## v1.44.0 (2026-12-18)
 
 Changed: Documentation sections are dropdowns, closed by default, opened by any link into them, with Open all and Close all. Documentation and Memo use the full page width like Home. Stale references to the pre-calibration defaults updated. Download summary renamed Download results. Added: make_gifs.py.

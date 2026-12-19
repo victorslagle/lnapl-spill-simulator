@@ -85,8 +85,8 @@ h2{clear:none}
 </div>
 
 <h2 id="attachments">Attachments</h2>
-<p><strong>A. Figures and tables.</strong> A1 oil saturation over 10 years for the four calibrated runs, A2 borehole 015 profiles beside the 1993 USGS simulations, A3 the six cored wells, A4 sensitivity ranking, A5 verification and validation checks. A1 is in the Results section below, A2 to A5 in <a href="docs.html#calibration-validation">Documentation Section 9</a>.</p>
-<p><strong>B. Software.</strong> The repository at <a href="https://github.com/victorslagle/lnapl-spill-simulator" target="_blank" rel="noopener">github.com/victorslagle/lnapl-spill-simulator</a>, release v1.44.0, also submitted as a zip. Main contents:</p>
+<p><strong>A. Figures and tables.</strong> A1 oil saturation over 10 years for the four calibrated runs, A2 borehole 015 profiles beside the 1993 USGS simulations, A3 the six cored wells, A4 verification and validation checks. A1 and A2 are in the Results section below, A3 and A4 in <a href="docs.html#calibration-validation">Documentation Section 7</a>.</p>
+<p><strong>B. Software.</strong> The repository at <a href="https://github.com/victorslagle/lnapl-spill-simulator" target="_blank" rel="noopener">github.com/victorslagle/lnapl-spill-simulator</a>, release v1.45.0, also submitted as a zip. Main contents:</p>
 <ul class="files">
 <li><code>index.html</code> the simulator (open in a browser), with <code>docs.html</code> and this memo
   <ul><li><code>solver_core.js</code> the solver, run in a background worker of the page</li></ul></li>
@@ -149,7 +149,7 @@ h2{clear:none}
 <li><strong>All processes together.</strong> The column at 015 is 0.97 m and the peak 0.33, at 425.05 m on a coarse layer above the water table. The borehole 015 error rises to 0.11 from 0.085 for the calibrated model alone, so the added processes do not improve the fit to the calibration standard.</li>
 <li><strong>Against the USGS simulations.</strong> The USGS runs use the measured site properties. Unfitted, the base model and the USGS uniform run are comparable at borehole 015 (RMS error 0.13 and 0.15): both drain the oil above the water table and over-concentrate the lens. The calibrated runs fit 015 more closely (0.085 to 0.11), but they were fitted to it, with permeability half the Panel 2 value. At the six wells, data not used in the fit, they reach 2 of 6 wells against 5 before calibration. The USGS heterogeneous runs reproduce the separate lenses below the water table, which no run of this model does. <a href="docs.html#borehole">Borehole 015 comparison</a>.</li>
 <li><strong>All six wells.</strong> Observed oil reaches every well, from x = 11 m to 74 m. Every calibrated run holds the oil at wells 016 and 015, inside the 30 to 52 m spill footprint. <a href="docs.html#panel1table">Panel 1 comparison</a>.</li>
-<li><strong>Sensitivity.</strong> Permeability, spill volume and oil viscosity rank first, each changing at least one result by 80 to 120%. The retention curve shape follows at 53%. <a href="docs.html#sensitivity">Sensitivity</a>.</li>
+<li><strong>Sensitivity.</strong> Before calibration, permeability, spill volume and oil viscosity ranked first, each changing at least one result by 80 to 120%, so those three were calibrated. <a href="docs.html#calibration">Calibration</a>.</li>
 </ul>
 <div class="profrow">
 <figure class="pf usgs"><img src="figures/fig_profile_015_usgs.png" alt="The three USGS simulations at borehole 015, redrawn"><figcaption><em>Figure 5: 1993 USGS Simulations at Borehole 015.</em> Digitized from Panel 4 (Essaid et al., 1993).</figcaption></figure>
@@ -170,6 +170,7 @@ h2{clear:none}
 <ul>
 <li>Residual oil that forms on drainage, with separate values against air and against water, and a published value for the site oil.</li>
 <li>Thin fine-grained layers represented explicitly, and a layered domain with a sloped ground surface. A user permeability field (CSV upload) in place of the case study field.</li>
+<li>Sensitivity analysis around the calibrated parameters and around the measured USGS parameters.</li>
 <li>Calibration against all six wells at once, with the spill footprint as a parameter. A published oil viscosity and a measured water table record.</li>
 <li>Capillary scanning curves for full hysteresis. Dissolution and dissolved-phase transport. Recharge, pumping and a recovery well for remediation scenarios.</li>
 <li>A second case study (a laboratory tank experiment), automated tests on every push, and independent review of the code.</li>
