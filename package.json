@@ -1,6 +1,6 @@
 {
   "name": "lnapl-spill-simulator",
-  "version": "1.45.0",
+  "version": "1.45.1",
   "private": true,
   "description": "Build tools for the LNAPL Spill Simulator pages (location maps, sensitivity runs under node).",
   "scripts": {
