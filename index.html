@@ -73,8 +73,8 @@ ol.refs li:target{background:rgba(0,114,178,.12);border-radius:3px}
 .toc .toch{font-weight:700;font-size:15px;cursor:pointer;margin-bottom:6px}.toc ul{list-style:none;margin:0;padding:0}.toc ul ul{margin:2px 0 6px 12px;font-size:13.5px}
 .toc li{margin:2px 0}.toc a{text-decoration:none;color:var(--ink,#2C2C2A);display:block;padding:1px 6px;border-left:3px solid transparent;border-radius:2px}
 .toc a:hover{text-decoration:underline}.toc a.cur{border-left-color:#0072B2;background:var(--bg,#FAF9F6);font-weight:600}
-@media(min-width:1100px){main:has(> .docgrid){max-width:none!important;margin:0!important;padding-left:14px!important}
- .docgrid{display:grid;grid-template-columns:240px minmax(0,1040px);gap:36px;align-items:start}
+@media(min-width:1100px){main:has(> .docgrid){max-width:none!important;margin:0!important;padding-left:14px!important;padding-right:clamp(12px,3vw,30px)!important}
+ .docgrid{display:grid;grid-template-columns:240px minmax(0,1fr);gap:36px;align-items:start}
  .toc{position:sticky;top:60px;max-height:calc(100vh - 76px);overflow:auto;margin-top:0}}
 /* full screen figures */
 figure,[data-livefs]{position:relative}
@@ -103,7 +103,7 @@ figure:has(> .fsbtn) > h2,[data-livefs] > h2{padding-right:40px}
 <header style="display:flex;flex-wrap:wrap;gap:8px 20px;align-items:baseline;justify-content:space-between">
   <div>
     <h1>LNAPL Spill Simulator</h1>
-<p class="revdate"><em>Last revised 18 December 2026, v1.43.1</em></p>
+<p class="revdate"><em>Last revised 18 December 2026, v1.44.0</em></p>
     <p class="sub">Light nonaqueous phase liquid (LNAPL) infiltration and spreading in a 2D vertical cross-section, oil and water flowing with air at atmospheric pressure, solved in your browser. Shading = oil saturation. Defaults are the Bemidji, Minnesota case study.</p>
   </div>
 
@@ -490,7 +490,7 @@ button.stop:not(:disabled){background:#D55E00;border-color:#D55E00;color:#fff;fo
     <label class="bfile">or load a list file (.json) <input type="file" id="batchFile" accept=".json,application/json"></label>
     <button class="primary" id="batchStart">Start batch</button>
     <button id="batchStop" class="stop" disabled>Stop</button>
-    <button id="batchSave" disabled>Download summary</button>
+    <button id="batchSave" disabled>Download results</button>
   </div>
   <p id="batchSaved" class="bsaved" hidden></p>
   <div class="scroll"><table class="btable"><thead><tr><th>Case</th><th>Grid</th><th>Processes</th><th>Estimate</th><th>Status</th><th>Oil column at x<sub>obs</sub> (m)</th><th><button type="button" class="bsort" data-sort="rmse" title="Sort by the borehole 015 error">Borehole 015 RMS error</button><br><small>calibration standard</small></th><th><button type="button" class="bsort" data-sort="wells" title="Sort by the number of cored wells reached">Wells with oil</button><br><small>of 6, validation</small></th><th>Mass error</th></tr></thead><tbody id="batchRows"></tbody></table></div>
@@ -1379,8 +1379,9 @@ const CALC = {
 // solver functions on the main thread too, so the test cases call the same code as the worker
 { const sc = document.createElement('script'); sc.textContent = $('solverSrc').textContent; document.head.appendChild(sc); }
 
-const APP_VERSION = 'v1.43.1, 2026-12-18';
+const APP_VERSION = 'v1.44.0, 2026-12-18';
 const REVISIONS = [
+  ['v1.44.0','2026-12-18','Changed: Documentation sections are dropdowns, closed by default, opened by any link into them, with Open all and Close all. Documentation and Memo use the full page width like Home. Stale references to the pre-calibration defaults updated. Download summary renamed Download results. Added: make_gifs.py.'],
   ['v1.43.1','2026-12-18','Changed: Memo uses the full page width, animations in a 2 × 2 grid at the right, borehole 015 figures side by side under a title per figure (1993 USGS simulations, this model).'],
   ['v1.43.0','2026-12-18','Added: the two heterogeneous USGS simulations in Panel 4 digitized. Borehole 015 profiles laid out like Panel 4, one panel per run, for this model and the USGS runs (Documentation Section 9.4), with the fitted and unfitted runs separated. Changed: Memo animations stacked at the right.'],
   ['v1.42.0','2026-12-18','Added: All processes animation (calibrated, all four processes). Saved results: a built-in list that has been run shows its results and a download link without running it. Borehole 015 RMS error (calibration standard) and wells with oil (validation) columns in the calibration runs table, sortable, best run highlighted. Panel 1 comparison table (Documentation Section 9.5).'],

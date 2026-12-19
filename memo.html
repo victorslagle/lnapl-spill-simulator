@@ -48,7 +48,6 @@ ol.refs{font-size:15px}
 .gifstack{float:right;clear:right;width:min(640px,52%);margin:0 0 12px 24px;display:grid;grid-template-columns:1fr 1fr;gap:10px}.gifstack .mside{float:none;width:auto;margin:0}
 .profrow{clear:both;display:grid;grid-template-columns:1230fr 1500fr;gap:16px;align-items:start;margin:14px 0}.profrow figure{margin:0}.profrow img{width:100%;height:auto}.profrow figcaption{font-size:14px;margin-top:4px}
 @media(max-width:860px){.profrow{grid-template-columns:1fr}}
-@media(min-width:1100px){main .docgrid{grid-template-columns:240px minmax(0,1500px)}}
 figure.wide{margin:12px 0;clear:none;display:flow-root;overflow:hidden}figure.wide img{width:100%;height:auto}figure.wide figcaption{font-size:14px;margin-top:4px}
 @media(max-width:860px){.gifstack{float:none;width:auto;margin:12px 0}}
 .evorow{clear:both;display:grid;grid-template-columns:1fr 1fr;gap:12px;align-items:start;margin:12px 0}
@@ -105,8 +104,8 @@ ol.refs li:target{background:rgba(0,114,178,.12);border-radius:3px}
 .toc .toch{font-weight:700;font-size:15px;cursor:pointer;margin-bottom:6px}.toc ul{list-style:none;margin:0;padding:0}.toc ul ul{margin:2px 0 6px 12px;font-size:13.5px}
 .toc li{margin:2px 0}.toc a{text-decoration:none;color:var(--ink,#2C2C2A);display:block;padding:1px 6px;border-left:3px solid transparent;border-radius:2px}
 .toc a:hover{text-decoration:underline}.toc a.cur{border-left-color:#0072B2;background:var(--bg,#FAF9F6);font-weight:600}
-@media(min-width:1100px){main:has(> .docgrid){max-width:none!important;margin:0!important;padding-left:14px!important}
- .docgrid{display:grid;grid-template-columns:240px minmax(0,1040px);gap:36px;align-items:start}
+@media(min-width:1100px){main:has(> .docgrid){max-width:none!important;margin:0!important;padding-left:14px!important;padding-right:clamp(12px,3vw,30px)!important}
+ .docgrid{display:grid;grid-template-columns:240px minmax(0,1fr);gap:36px;align-items:start}
  .toc{position:sticky;top:60px;max-height:calc(100vh - 76px);overflow:auto;margin-top:0}}
 /* full screen figures */
 figure,[data-livefs]{position:relative}
@@ -135,7 +134,7 @@ figure:has(> .fsbtn) > h2,[data-livefs] > h2{padding-right:40px}
 <div id="page">
 <main><div class="docgrid"><aside class="toc" aria-label="Contents"><details open><summary class="toch">Contents</summary><ul><li><a href="#letter">Cover letter</a></li><li><a href="#attachments">Attachments</a></li><li><a href="#introduction">Introduction</a></li><li><a href="#method">Method</a></li><li><a href="#results">Results</a></li><li><a href="#discussion">Discussion and conclusions</a></li></ul></details></aside><div class="doccontent">
 <h1>LNAPL Spill Simulator: Technical Memorandum</h1>
-<p class="revdate"><em>Last revised 18 December 2026, v1.43.1</em></p>
+<p class="revdate"><em>Last revised 18 December 2026, v1.44.0</em></p>
 <div class="ainote" role="note"><strong>AI-assisted code, validation in progress.</strong> This simulator and its documentation were written with AI assistance (Claude, Anthropic) and reviewed by the author, Victor Slagle. The verification checks pass, but the model has not been independently validated. Check results against independent calculations or field data before relying on them. <a href="docs.html#verification">Verification status</a>.</div>
 <dl class="memohead">
 <dt>To</dt><dd>Reviewer</dd>
@@ -153,7 +152,7 @@ figure:has(> .fsbtn) > h2,[data-livefs] > h2{padding-right:40px}
 
 <h2 id="attachments">Attachments</h2>
 <p><strong>A. Figures and tables.</strong> A1 oil saturation over 10 years for the four calibrated runs, A2 borehole 015 profiles beside the 1993 USGS simulations, A3 the six cored wells, A4 sensitivity ranking, A5 verification and validation checks. A1 is in the Results section below, A2 to A5 in <a href="docs.html#calibration-validation">Documentation Section 9</a>.</p>
-<p><strong>B. Software.</strong> The repository at <a href="https://github.com/victorslagle/lnapl-spill-simulator" target="_blank" rel="noopener">github.com/victorslagle/lnapl-spill-simulator</a>, release v1.43.1, also submitted as a zip. Main contents:</p>
+<p><strong>B. Software.</strong> The repository at <a href="https://github.com/victorslagle/lnapl-spill-simulator" target="_blank" rel="noopener">github.com/victorslagle/lnapl-spill-simulator</a>, release v1.44.0, also submitted as a zip. Main contents:</p>
 <ul class="files">
 <li><code>index.html</code> the simulator (open in a browser), with <code>docs.html</code> and this memo
   <ul><li><code>solver_core.js</code> the solver, run in a background worker of the page</li></ul></li>

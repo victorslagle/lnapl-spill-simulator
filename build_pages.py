@@ -108,8 +108,35 @@ def build_docs():
     t = number_figures(t)
     t = make_toc(t)
     import cite, nav; t = nav.add_nav(cite.apply(t, ''), 'docs.html')
+    t = collapse_sections(t)
     open(os.path.join(H, 'docs.html'), 'w').write(t)
     print('docs.html', len(t) // 1024, 'KB')
+
+def collapse_sections(t):
+    # each h2 section of the Documentation becomes a closed dropdown; a link to anything inside opens it
+    import re
+    a = t.index('<h2 ', t.index('class="docgrid"')); e = t.index('</div></div></main>')
+    body = t[a:e]; parts = re.split(r'(?=<h2 )', body)
+    out = []
+    for p in parts:
+        if not p.strip(): continue
+        m = re.match(r'(<h2 [^>]*>.*?</h2>)(.*)', p, re.S)
+        out.append(f'<details class="dsec"><summary>{m.group(1)}</summary>\n<div class="dsecb">{m.group(2)}</div></details>\n')
+    css = ('<style>.dsec{border-top:1px solid var(--line,#D8D5C9)}.dsec>summary{list-style:none;cursor:pointer}.dsec>summary::-webkit-details-marker{display:none}'
+           '.dsec>summary h2{display:inline-block;margin:14px 0;border:0}.dsec>summary h2::before{content:"\\25B8  ";color:var(--muted,#5F5E5A);font-size:.8em}'
+           '.dsec[open]>summary h2::before{content:"\\25BE  "}.dsec>summary:hover h2{color:#0072B2}.secbtns{display:flex;gap:8px;margin:10px 0 4px}'
+           '.secbtns button{font:inherit;font-size:14px;padding:3px 10px;border:1px solid var(--line,#D8D5C9);border-radius:4px;background:var(--bg,#FAF9F6);color:inherit;cursor:pointer}'
+           '@media print{.dsec>.dsecb{display:block!important}.secbtns{display:none}}</style>')
+    js = ('<script>(function(){const op=el=>{for(let d=el&&el.closest("details.dsec");d;d=d.parentElement&&d.parentElement.closest("details.dsec"))d.open=true;};'
+          'const go=()=>{const id=decodeURIComponent(location.hash.slice(1));const el=id&&document.getElementById(id);if(el){op(el);setTimeout(()=>el.scrollIntoView(),0);}};'
+          'addEventListener("hashchange",go);go();'
+          'document.addEventListener("click",e=>{const a=e.target.closest("a[href^=\\"#\\"]");if(!a)return;const el=document.getElementById(decodeURIComponent(a.getAttribute("href").slice(1)));if(el)op(el);});'
+          'addEventListener("beforeprint",()=>document.querySelectorAll("details.dsec").forEach(d=>d.open=true));'
+          'document.getElementById("secOpen").onclick=()=>document.querySelectorAll("details.dsec").forEach(d=>d.open=true);'
+          'document.getElementById("secClose").onclick=()=>document.querySelectorAll("details.dsec").forEach(d=>d.open=false);})();</script>')
+    btns = '<div class="secbtns"><button type="button" id="secOpen">Open all sections</button><button type="button" id="secClose">Close all sections</button></div>\n'
+    return t[:a] + css + btns + ''.join(out) + js + t[e:]
+
 
 def make_toc(t, sub=True):
     # vertical table of contents in a sticky left column, built from the h2 (and numbered h3) headings

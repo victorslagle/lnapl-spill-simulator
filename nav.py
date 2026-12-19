@@ -32,8 +32,8 @@ CSS = """
 .toc .toch{font-weight:700;font-size:15px;cursor:pointer;margin-bottom:6px}.toc ul{list-style:none;margin:0;padding:0}.toc ul ul{margin:2px 0 6px 12px;font-size:13.5px}
 .toc li{margin:2px 0}.toc a{text-decoration:none;color:var(--ink,#2C2C2A);display:block;padding:1px 6px;border-left:3px solid transparent;border-radius:2px}
 .toc a:hover{text-decoration:underline}.toc a.cur{border-left-color:#0072B2;background:var(--bg,#FAF9F6);font-weight:600}
-@media(min-width:1100px){main:has(> .docgrid){max-width:none!important;margin:0!important;padding-left:14px!important}
- .docgrid{display:grid;grid-template-columns:240px minmax(0,1040px);gap:36px;align-items:start}
+@media(min-width:1100px){main:has(> .docgrid){max-width:none!important;margin:0!important;padding-left:14px!important;padding-right:clamp(12px,3vw,30px)!important}
+ .docgrid{display:grid;grid-template-columns:240px minmax(0,1fr);gap:36px;align-items:start}
  .toc{position:sticky;top:60px;max-height:calc(100vh - 76px);overflow:auto;margin-top:0}}
 /* full screen figures */
 figure,[data-livefs]{position:relative}

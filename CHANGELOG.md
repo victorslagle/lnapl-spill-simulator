@@ -2,6 +2,10 @@
 
 All notable changes to the LNAPL Spill Simulator. Versions follow semantic versioning (MAJOR.MINOR.PATCH): MINOR for new features and model changes, PATCH for fixes. Each version from v1.29.0 on has a git tag and a GitHub release.
 
+## v1.44.0 (2026-12-18)
+
+Changed: Documentation sections are dropdowns, closed by default, opened by any link into them, with Open all and Close all. Documentation and Memo use the full page width like Home. Stale references to the pre-calibration defaults updated. Download summary renamed Download results. Added: make_gifs.py.
+
 ## v1.43.1 (2026-12-18)
 
 Changed: Memo uses the full page width, animations in a 2 × 2 grid at the right, borehole 015 figures side by side under a title per figure (1993 USGS simulations, this model).

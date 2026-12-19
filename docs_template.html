@@ -60,8 +60,7 @@ table .grp td{font-weight:bold;background:var(--panel);font-size:13.5px}table tr
 <main>
 <h1>LNAPL Spill Simulator: Documentation</h1>
 <div class="ainote" role="note"><strong>AI-assisted code, validation in progress.</strong> This simulator and its documentation were written with AI assistance (Claude, Anthropic) and reviewed by the author, Victor Slagle. The verification checks pass, but the model has not been independently validated. Check results against independent calculations or field data before relying on them. <a href="#verification">Verification status</a>.</div>
-<p class="sub">Theory, numerical method and code structure of the simulator.</p>
-<div class="callout"><strong>Summary.</strong> The LNAPL Spill Simulator solves water and oil flow in a 2D vertical cross-section with air held at atmospheric pressure, using three-phase capillary scaling. It is checked against a case study, the 1979 Bemidji, Minnesota crude oil spill, whose hydraulic properties come from digitizing the USGS posters. With uniform properties and no hysteresis it closely reproduces the published uniform-property simulation at borehole 015. Optional mechanisms add residual oil, entrapment, a fluctuating water table and the measured permeability field, to test which of them explain the oil the uniform model leaves out.</div>
+<div class="callout"><strong>Summary.</strong> The LNAPL Spill Simulator solves water and oil flow in a 2D vertical cross-section with air held at atmospheric pressure, using three-phase capillary scaling. It is checked against a case study, the 1979 Bemidji, Minnesota crude oil spill, whose hydraulic properties come from digitizing the USGS posters. Before calibration, with uniform properties and no hysteresis, it reproduces the published uniform-property simulation at borehole 015. Calibrated with residual oil, it matches the oil column, peak and unsaturated-zone oil at that borehole, and its oil body is narrower than observed across the six cored wells. Optional processes add residual oil, oil entrapment, a fluctuating water table and the measured permeability field.</div>
 <nav class="scroll" aria-label="Sections"><a href="#purpose">Purpose</a><a href="#equations">Equations</a><a href="#course">Notation</a><a href="#numerics">Numerics</a><a href="#code">Numerical solution</a><a href="#algorithm">Algorithm</a><a href="#tiers">Added processes</a><a href="#limitations">Limitations</a><a href="#reference">Function reference</a><a href="#files">Files</a><a href="#references">References</a></nav>
 
 <h2 id="purpose">1 Purpose and scope</h2>
@@ -370,11 +369,14 @@ table .grp td{font-weight:bold;background:var(--panel);font-size:13.5px}table tr
 <tr><td><code>sensitivity_cache.json</code></td><td>Precomputed sensitivity runs, read by the model page so matching settings show instantly</td></tr>
 <tr><td><code>bemidji_lnapl.py</code></td><td>Python reference solver, verification V1 to V3, figures, writes <code>defaults.json</code> and <code>reference_run.json</code></td></tr>
 <tr><td><code>solver_core.js</code></td><td>JavaScript port used by the model page (also runs under node)</td></tr>
-<tr><td><code>animations/</code></td><td>Precomputed animations (<code>anim_*.json</code>), GIFs, and the scripts that make them (<code>run_frames.js</code>, <code>make_anim.js</code>)</td></tr>
+<tr><td><code>animations/</code></td><td>Precomputed animations (<code>anim_*.json</code>) and the Memo GIFs</td></tr>
 <tr><td><code>sensitivity/</code></td><td>Case list, runner and analysis for the sensitivity study</td></tr>
 <tr><td><code>data/</code></td><td>Digitized poster data: profiles (Panel 4), curves (Panel 3), permeability grid (Panel 2), six wells (Panel 1), batch results</td></tr>
 <tr><td><code>build_pages.py</code>, <code>nav.py</code>, <code>cite.py</code></td><td>Build the pages from the templates, the shared tab bar and search, the numbered references</td></tr>
-<tr><td><code>wells_compare.py</code>, <code>analyze_batch.py</code>, <code>batch_to_anim.py</code>, <code>score_calibration.py</code>, <code>make_saved_results.py</code></td><td>Saved results of the built-in lists (<code>data/saved/</code>) and the Panel 1 comparison table. Compare runs with Panel 1 at the six wells, summarize batch result files, score calibration runs against boreholes 015 and the six wells, turn an animated batch case into a precomputed animation (listed in <code>animations/anim_list.json</code>)</td></tr>
+<tr><td><code>wells_compare.py</code>, <code>score_calibration.py</code>, <code>analyze_batch.py</code></td><td>Compare runs with Panel 1 at the six wells, score calibration runs against borehole 015 and the six wells, summarize batch result files</td></tr>
+<tr><td><code>make_saved_results.py</code></td><td>Saved results of the built-in lists (<code>data/saved/</code>) and the Panel 1 comparison table</td></tr>
+<tr><td><code>batch_to_anim.py</code>, <code>make_gifs.py</code></td><td>Turn an animated batch case into a precomputed animation (listed in <code>animations/anim_list.json</code>), make the Memo GIFs from the page's Make GIF</td></tr>
+<tr><td><code>make_profile_fig.py</code>, <code>digitize_panel4_sims.py</code></td><td>Borehole 015 figures laid out like Panel 4, digitize the USGS simulations in Panel 4</td></tr>
 <tr><td><code>CHANGELOG.md</code></td><td>Version history, also on the GitHub releases page</td></tr>
 <tr><td><code>project_log.md</code></td><td>Decisions, registers, style guide, change log</td></tr>
 </tbody></table>
@@ -411,11 +413,11 @@ table .grp td{font-weight:bold;background:var(--panel);font-size:13.5px}table tr
 <h4>Properties</h4>
 <ul>
 <li>Uniform permeability, porosity and retention parameters, isotropic by default (k<sub>x</sub>/k<sub>z</sub> = 1). Heterogeneous permeability replaces uniform k with the Panel 2 field [5.1.4].</li>
-<li>Oil viscosity 5 mPa·s is an assumed value. Porosity and oil density match published site values (Input check).</li>
+<li>Oil viscosity 8 mPa·s is a calibrated value (5 mPa·s assumed before calibration). Porosity and oil density match published site values (Input check).</li>
 </ul>
 <h4>Spill, boundaries and start</h4>
 <ul>
-<li>8 m³ of oil per meter of width enters the top over x = 30 to 52 m during 10 days. The volume is not calibrated.</li>
+<li>8 m³ of oil per meter of width enters the top over x = 30 to 52 m during 10 days. The volume is calibrated (Section 9.6).</li>
 <li>Left and right sides hold the water head on a regional gradient of 0.0017, rising and falling 0.5 m a year in water table fluctuation [5.1.3]. No oil crosses any boundary. The bottom is no-flow, and the top is no-flow except for the spill.</li>
 <li>The run starts with hydrostatic water and no oil [2.4.9].</li>
 </ul>
@@ -453,7 +455,7 @@ table .grp td{font-weight:bold;background:var(--panel);font-size:13.5px}table tr
 <div class="scroll"><table class="stack symhead"><thead><tr><th>Input</th><th>Used</th><th>Published</th><th>Source</th></tr></thead><tbody>
 <tr><td>Porosity n</td><td>0.38</td><td>0.38, north pool core mean</td><td>Dillard et al. (1997)[[cite:D97]], as used by Ng et al.[[cite:NG15]]</td></tr>
 <tr><td>Oil density ρ<sub>o</sub></td><td>850 kg/m³</td><td>854 kg/m³</td><td>Essaid et al. (1993)[[cite:E93]]</td></tr>
-<tr><td>Oil viscosity μ<sub>o</sub></td><td>5 mPa·s</td><td>Not found in an accessible source</td><td>Huyakorn et al. (1994)[[cite:H94]] list a value whose exponent is illegible in the available copy</td></tr>
+<tr><td>Oil viscosity μ<sub>o</sub></td><td>8 mPa·s, calibrated (5 assumed before)</td><td>Not found in an accessible source</td><td>Huyakorn et al. (1994)[[cite:H94]] list a value whose exponent is illegible in the available copy</td></tr>
 <tr><td>Scaling β<sub>ow</sub></td><td>2.65</td><td>2.74 from σ<sub>aw</sub> = 0.0728 and σ<sub>ow</sub> = 0.0266 N/m</td><td>Huyakorn et al. (1994)[[cite:H94]]</td></tr>
 <tr><td>Scaling β<sub>ao</sub></td><td>1.61 (closure [2.4.8])</td><td>2.77 from σ<sub>aw</sub> = 0.0728 and σ<sub>ao</sub> = 0.0263 N/m</td><td>Huyakorn et al. (1994)[[cite:H94]]</td></tr>
 </tbody></table></div>
@@ -568,7 +570,7 @@ __PANEL1_TABLE__
 <tr><td>H9 Lens size</td><td>Volume conservation</td><td>31.7 m equivalent</td><td>52 m, 61% shape</td><td>consistent</td></tr>
 </tbody></table></div>
 <h4>Validation against the field data</h4>
-<p>The model is compared with borehole 015 (Panel 4) and the observed cross-section (Panel 1) in the <a href="#borehole">borehole 015 comparison</a>. The base model puts the lens at the observed elevation (peak 423.5 m against 423.4 m) with 70% of the observed oil column (0.64 m against 0.92 m at 50 × 100 cells, 0.66 m at 50 × 50), matching the USGS uniform simulation (0.61 m). It does not reproduce the oil above the water table (mean S<sub>o</sub> 0.04 against 0.12). The model is uncalibrated, so these differences test the assumptions (uniform properties, no hysteresis) rather than the code.</p>
+<p>The model is compared with borehole 015 (Panel 4) and the observed cross-section (Panel 1) in the <a href="#borehole">borehole 015 comparison</a>. The base model puts the lens at the observed elevation (peak 423.5 m against 423.4 m) with 70% of the observed oil column (0.64 m against 0.92 m at 50 × 100 cells, 0.66 m at 50 × 50), matching the USGS uniform simulation (0.61 m). It does not reproduce the oil above the water table (mean S<sub>o</sub> 0.04 against 0.12). Before calibration, these differences test the assumptions (uniform properties, no hysteresis) rather than the code.</p>
 <h4>Automated checks</h4>
 <div class="scroll"><table class="stack" id="vtable"><thead><tr><th>Check</th><th>What it tests</th><th>Result</th><th>Status</th></tr></thead><tbody></tbody></table></div>
 <figure><img src="__FIG_V2__" alt="Buckley-Leverett verification: numerical water saturation and analytic front"><figcaption><em>Figure 4: Buckley-Leverett Verification (V2).</em> Numerical water saturation (solid) and the analytic Welge front (dashed) at the time the front reaches mid-column.</figcaption></figure>
