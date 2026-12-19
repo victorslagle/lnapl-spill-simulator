@@ -50,7 +50,7 @@ figcaption em{color:var(--ink)}
 .alignrow figure{margin:0;flex:0 0 auto;width:min-content}.alignrow img{height:300px;width:auto;max-width:none}
 @media(max-width:700px){.alignrow img{height:auto}}
 figcaption em{color:var(--ink)}
-.p1t .grp td{font-weight:bold;background:var(--panel);font-size:13.5px}.p1t .best td{background:rgba(0,158,115,.14)}.p1t .obs td{font-style:italic}.p1t td:not(:first-child),.p1t th:not(:first-child){text-align:right}
+.p1t td.yes{font-weight:600}.p1t td.no{color:var(--muted,#5F5E5A)}.p1t .grp td{font-weight:bold;background:var(--panel);font-size:13.5px}.p1t .best td{background:rgba(0,158,115,.14)}.p1t .obs td{font-style:italic}.p1t td:not(:first-child),.p1t th:not(:first-child){text-align:right}
 .tnote{font-size:14px;color:var(--muted)}
 table .grp td{font-weight:bold;background:var(--panel);font-size:13.5px}table tr.best td{background:rgba(0,158,115,.14)}
 </style>
@@ -334,7 +334,8 @@ table .grp td{font-weight:bold;background:var(--panel);font-size:13.5px}table tr
 <p>Panel 1 contours the oil saturation measured in cores from six wells. The contour bands at each well were read from the image, so they show where oil is and roughly how much, not exact saturations.</p>
 <figure><img src="figures/fig_wells.png" alt="Observed oil saturation bands and modeled profiles at wells 018, 017, 016, 015, 014 and 013"><figcaption><em>Figure 9: Oil Saturation at the Six Cored Wells.</em> Gray: observed contour band. Lines: calibrated model profiles at 10 years.</figcaption></figure>
 <h4 id="panel1table">Comparison with Panel 1</h4>
-<p>Observed oil reaches all six wells. The base model before calibration reaches five, and every calibrated run reaches two, the wells inside the spill footprint. The Panel 1 contours are drawn between six wells, so they support where oil is present more than how much.</p>
+__PANEL1_TABLE__
+<p class="tnote">Oil: the run holds more than 0.02 m of oil at the well at 10 years. The Panel 1 contours are drawn between six wells, so they support where oil is present more than how much.</p>
 <p>Observed oil reaches all six wells, from 018 at x = 11 m to 013 at x = 74 m. The calibrated runs hold all their oil at 016 and 015, inside the 30 to 52 m spill footprint. Before calibration, the base model holds the oil between 017 and 014, with none at 018 and little at 013, and more than observed at 017. Oil entrapment with a fluctuating water table shortens the lens further, to 016 and 015. The observed body is wider than the modeled one on both sides of the 30 to 52 m spill footprint, which points to the release geometry (footprint, rate, cleanup) and lateral flow along coarse layers rather than to the retention mechanisms that control the unsaturated-zone oil.</p>
 
 <h3 id="verification">7.5 Verification and grid resolution</h3>
@@ -353,7 +354,7 @@ table .grp td{font-weight:bold;background:var(--panel);font-size:13.5px}table tr
 <tr><td>H9 Lens size</td><td>Volume conservation</td><td>31.7 m equivalent</td><td>52 m, 61% shape</td><td>consistent</td></tr>
 </tbody></table></div>
 <h4>Validation against the field data</h4>
-<p>The model is compared with borehole 015 (Panel 4) and the observed cross-section (Panel 1) in the <a href="#borehole">borehole 015 comparison</a>. The base model puts the lens at the observed elevation (peak 423.5 m against 423.4 m) with 70% of the observed oil column (0.64 m against 0.92 m at 50 × 100 cells, 0.66 m at 50 × 50), matching the USGS uniform simulation (0.61 m). It does not reproduce the oil above the water table (mean S<sub>o</sub> 0.04 against 0.12). Before calibration, these differences test the assumptions (uniform properties, no hysteresis) rather than the code.</p>
+<p>The model is compared with borehole 015 (Panel 4, <a href="#borehole">Section 7.3</a>) and with the six cored wells (Panel 1, <a href="#wells">Section 7.4</a>). Before calibration the base model places the lens at the observed elevation, like the USGS uniform simulation, but holds too little oil above the water table. These differences test the assumptions (uniform properties, no hysteresis) rather than the code.</p>
 <h4>Automated checks</h4>
 <div class="scroll"><table class="stack" id="vtable"><thead><tr><th>Check</th><th>What it tests</th><th>Result</th><th>Status</th></tr></thead><tbody></tbody></table></div>
 <figure><img src="__FIG_V2__" alt="Buckley-Leverett verification: numerical water saturation and analytic front"><figcaption><em>Figure 4: Buckley-Leverett Verification (V2).</em> Numerical water saturation (solid) and the analytic Welge front (dashed) at the time the front reaches mid-column.</figcaption></figure>

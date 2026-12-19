@@ -182,20 +182,18 @@ def number_figures(t):
 
 
 def panel1_table():
-    # six-well table, one row per run, from make_saved_results.py
+    # six-well validation table: oil present (column above 0.02 m) at each well, one row per run, from make_saved_results.py
     j = jload('data/panel1_comparison.json'); W = j['wells']; oc = j['observed_column_m']
     xs = {'018': 11, '017': 22, '016': 33, '015': 47, '014': 65, '013': 74}
-    best = min(r['rmse_015'] for r in j['rows'])
+    mark = lambda v: '<td class="yes">Oil</td>' if v > 0.02 else '<td class="no">None</td>'
     h = ['<div class="scroll"><table class="stack symhead p1t"><thead><tr><th>Run</th>' + ''.join(f'<th>{w}<br><small>x = {xs[w]} m</small></th>' for w in W)
-         + '<th>Wells with oil</th><th>Mean column error (m)</th><th>Borehole 015 RMS error<br><small>calibration standard</small></th></tr></thead><tbody>',
-         '<tr class="obs"><td>Observed (Panel 1 band estimate)</td>' + ''.join(f'<td>{oc[w]:.2f}</td>' for w in W) + '<td>6 of 6</td><td></td><td></td></tr>']
+         + '<th>Wells with oil</th></tr></thead><tbody>',
+         '<tr class="obs"><td>Observed (Panel 1)</td>' + ''.join(mark(oc[w]) for w in W) + '<td>6 of 6</td></tr>']
     grp = None
     for r in j['rows']:
         if r['group'] != grp:
-            grp = r['group']; h.append(f'<tr class="grp"><td colspan="{len(W) + 4}">{grp}</td></tr>')
-        cls = ' class="best"' if r['rmse_015'] == best else ''
-        h.append(f'<tr{cls}><td>{r["label"]}</td>' + ''.join(f'<td>{r["well_columns"][w]:.2f}</td>' for w in W)
-                 + f'<td>{r["wells_with_oil"]}</td><td>{r["mean_column_error"]:.2f}</td><td>{r["rmse_015"]:.3f}</td></tr>')
+            grp = r['group']; h.append(f'<tr class="grp"><td colspan="{len(W) + 2}">{grp}</td></tr>')
+        h.append(f'<tr><td>{r["label"]}</td>' + ''.join(mark(r["well_columns"][w]) for w in W) + f'<td>{r["wells_with_oil"]} of 6</td></tr>')
     h.append('</tbody></table></div>')
     return '\n'.join(h)
 
