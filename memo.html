@@ -196,14 +196,14 @@ figure:has(> .fsbtn) > h2,[data-livefs] > h2{padding-right:40px}
 <figure class="mside"><img data-sync src="data:image/gif;base64,R0lGODlhAQABAAAAACw=" data-src="animations/bemidji_calibrated_ef.gif" width="588" height="584" alt="Calibrated model with oil entrapment and water table fluctuation, oil saturation over 10 years"><figcaption><em>Figure 3:</em> + oil entrapment and a fluctuating water table.</figcaption></figure>
 <figure class="mside"><img data-sync src="data:image/gif;base64,R0lGODlhAQABAAAAACw=" data-src="animations/bemidji_calibrated_all.gif" width="588" height="584" alt="Calibrated model with all processes, oil saturation over 10 years"><figcaption><em>Figure 4:</em> All processes.</figcaption></figure>
 </div>
-<p>The animations run from 1 day to 10 years on the same frame times.</p>
+<p>The animations run from 1 day to 10 years on the same frame times. In every run the oil reaches the water table within weeks of the release, then spreads sideways along it for years while the unsaturated zone slowly drains. The runs differ mainly in how much oil that drainage leaves behind and how the lens at the water table is shaped.</p>
 
 
 
 <ul>
-<li><strong>Before calibration.</strong> The base model, like the USGS simulations, collects the oil in one concentrated lens at the water table and drains the unsaturated zone, leaving the column well short of the observed.</li>
-<li><strong>Calibrated model.</strong> With residual oil the model matches the observed column, peak height and elevation, and the split between oil above and below the water table.</li>
-<li><strong>Added processes.</strong> The permeability field reproduces the alternating saturations of the cores. Entrapment with a seasonal water table pulls the peak well below the observed. Within the digitization uncertainty, none of them improves on the calibrated model.</li>
+<li><strong>Before calibration.</strong> The base model, like the USGS simulations, collects the oil in one concentrated lens at the water table and drains the unsaturated zone, leaving the column well short of the observed. The oil lost from the unsaturated zone ends up in the lens, which is why its peak is too high.</li>
+<li><strong>Calibrated model.</strong> With residual oil the model matches the observed column, peak height and elevation, and the split between oil above and below the water table. Residual oil stops drainage once each pore has given up its mobile oil, so the unsaturated zone keeps a nearly uniform saturation instead of draining toward zero. Less oil reaches the water table, and the lens is thinner and closer to the observed shape.</li>
+<li><strong>Added processes.</strong> The permeability field reproduces the alternating saturations of the cores. Entrapment with a seasonal water table spreads the lens over the band the water table moves through and traps oil below it, which pulls the peak well below the observed. Within the digitization uncertainty, none of them improves on the calibrated model.</li>
 <li><strong>Against the USGS simulations.</strong> Their heterogeneous runs reproduce the separate lenses below the water table, which no run of this model does. <a href="docs.html#borehole">Borehole 015 comparison</a>.</li>
 <li><strong>Six cored wells.</strong> Observed oil reaches all six wells. The calibrated runs hold the oil at the two wells inside the spill footprint, a narrower body than before calibration. <a href="docs.html#panel1table">Panel 1 comparison</a>.</li>
 </ul>
@@ -214,10 +214,12 @@ figure:has(> .fsbtn) > h2,[data-livefs] > h2{padding-right:40px}
 
 
 <h2 id="discussion">Discussion and conclusions</h2>
+<p>Residual oil explains the oil retained above the water table at borehole 015. Heterogeneity, entrapment and water table fluctuation change the shape of the profile but do not improve the overall fit, and the lateral extent of the oil body remains unexplained. These conclusions rest on a calibration target read from a poster image, so they are firmer for the large differences (base against calibrated model) than for the small ones (between added processes).</p>
 <ol>
 <li><strong>Oil above the water table needs a retention mechanism.</strong> In uniform sand it keeps draining: its drainage time is 4 years at S<sub>o</sub> = 0.12 and 65 years at 0.04. A residual saturation of 0.05 holds the observed 0.12. Oil perched on fine layers, which the model does not resolve, is the alternative.</li>
 <li><strong>The fit is not validation.</strong> Spill volume, permeability and oil viscosity trade off, and the calibrated permeability is half the measured Panel 2 value, so it likely compensates for what the model leaves out. The closer fit at 015 is bought with a narrower oil body at the six wells.</li>
-<li><strong>The narrow oil body points to the release.</strong> The volume per meter of section stands in for a three-dimensional release over a footprint that is not known.</li>
+<li><strong>The narrow oil body points to the release.</strong> The volume per meter of section stands in for a three-dimensional release over a footprint that is not known. Oil that sprayed and pooled over a wider area, or that moved laterally along coarse layers early on, would widen the body without changing the profile at 015, which is why one borehole cannot constrain it.</li>
+<li><strong>What the case study means for other spills.</strong> The base model alone predicts where oil collects at the water table but understates how much stays above it. For a site screening, residual oil should be on, with its value treated as uncertain. Where lateral extent matters, the spill footprint and layering need site data rather than defaults.</li>
 <li><strong>Weathering does not explain it.</strong> Dissolution and biodegradation remove oil at the site (Essaid et al., 2011)<sup class="cite"><a href="docs.html#ref-7" data-ref="[7] Essaid, H.I., Bekins, B.A., Herkelrath, W.N., and Delin, G.N. (2011). Crude oil at the Bemidji site: 25 years of monitoring, modeling, and understanding. Ground Water, 49(5), 706-726." aria-label="Reference 7: Essaid, H.I., Bekins, B.A., Herkelrath, W.N., and Delin, G.N. (2011). Crude oil at the Bemidji site: 25 years of monitoring, modeling, and understanding. Ground Water, 49(5), 706-726.">7</a></sup>, which would widen the gap above the water table. <a href="docs.html#divergence">Departures from the observations</a>.</li>
 </ol>
 <h3 id="further">Further work</h3>
