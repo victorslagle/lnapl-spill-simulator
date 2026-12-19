@@ -2,6 +2,10 @@
 
 All notable changes to the LNAPL Spill Simulator. Versions follow semantic versioning (MAJOR.MINOR.PATCH): MINOR for new features and model changes, PATCH for fixes. Each version from v1.29.0 on has a git tag and a GitHub release.
 
+## v1.46.0 (2026-12-18)
+
+Changed: Memo text revised by the author. Method rewritten with Table 1 (calibrated parameters) and Table 2 (borehole 015 at 10 years).
+
 ## v1.45.1 (2026-12-18)
 
 Changed: figure positioning on the Memo tab.

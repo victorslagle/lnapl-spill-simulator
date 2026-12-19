@@ -103,7 +103,7 @@ figure:has(> .fsbtn) > h2,[data-livefs] > h2{padding-right:40px}
 <header style="display:flex;flex-wrap:wrap;gap:8px 20px;align-items:baseline;justify-content:space-between">
   <div>
     <h1>LNAPL Spill Simulator</h1>
-<p class="revdate"><em>Last revised 18 December 2026, v1.45.1</em></p>
+<p class="revdate"><em>Last revised 18 December 2026, v1.46.0</em></p>
     <p class="sub">Light nonaqueous phase liquid (LNAPL) infiltration and spreading in a 2D vertical cross-section, oil and water flowing with air at atmospheric pressure, solved in your browser. Shading = oil saturation. Defaults are the Bemidji, Minnesota case study.</p>
   </div>
 
@@ -415,7 +415,7 @@ button.blue{background:#0072B2;border-color:#0072B2;color:#fff}button.blue:hover
         <li><strong>Model calibration and validation runs</strong> (below the run bar) runs a list of cases one after another and saves one result file.</li>
         <li>Hover over a blue <span class="ibtn" style="cursor:default">i</span> to see what a parameter does. Click it to pin the note, which links to the documentation.</li>
         <li>Quick runs start on their own. Longer runs wait for <strong>Run simulation</strong>, with an estimated run time. Use the <strong>Grid</strong> presets for a fast preview or a finer check, and set any simulated time from 0.5 to 50 years.</li>
-        <li>Switch on added physical processes to see what each one changes. <strong>Keep for comparison</strong> overlays earlier runs on the profile.</li>
+        <li>Turn on added physical processes to see what each one changes. <strong>Keep for comparison</strong> overlays earlier runs on the profile.</li>
         <li>The ↺ arrow restores one value. <strong>Export settings</strong> saves the current setup as a file or share link, and <strong>Import settings</strong> loads one.</li>
       </ol>
       <p style="margin-top:8px"><a href="docs.html">Documentation</a> covers the equations, numerics, limitations and the <a href="docs.html#calibration-validation">calibration and validation</a> against the Bemidji observations. The <a href="memo.html">Memo</a> presents the case study results and conclusions.</p>
@@ -1379,8 +1379,9 @@ const CALC = {
 // solver functions on the main thread too, so the test cases call the same code as the worker
 { const sc = document.createElement('script'); sc.textContent = $('solverSrc').textContent; document.head.appendChild(sc); }
 
-const APP_VERSION = 'v1.45.1, 2026-12-18';
+const APP_VERSION = 'v1.46.0, 2026-12-18';
 const REVISIONS = [
+  ['v1.46.0','2026-12-18','Changed: Memo text revised by the author. Method rewritten with Table 1 (calibrated parameters) and Table 2 (borehole 015 at 10 years).'],
   ['v1.45.1','2026-12-18','Changed: figure positioning on the Memo tab.'],
   ['v1.45.0','2026-12-18','Changed: Documentation simplified from 10 to 8 sections. Numerical method and numerical solution merged (Section 3), function reference and files merged (Section 6), calibration and validation reorganized into data and inputs, calibration, borehole 015, six wells (validation), verification and grid, departures (Section 7). Equations renumbered with their sections. Removed: the sensitivity analysis section, now further work around the calibrated and measured parameters.'],
   ['v1.44.0','2026-12-18','Changed: Documentation sections are dropdowns, closed by default, opened by any link into them, with Open all and Close all. Documentation and Memo use the full page width like Home. Stale references to the pre-calibration defaults updated. Download summary renamed Download results. Added: make_gifs.py.'],
