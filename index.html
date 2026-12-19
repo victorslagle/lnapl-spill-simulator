@@ -427,7 +427,7 @@ button.blue{background:#0072B2;border-color:#0072B2;color:#fff}button.blue:hover
   <div class="pkey">
   <div class="cs-only"><p><strong>Source of each case study default:</strong></p>
   <ul>
-    <li><span class="tag">C</span> calibrated against borehole 015 (<a href="docs.html#calruns">Section 7.2</a>)</li>
+    <li><span class="tag">C</span> calibrated against borehole 015 (<a href="docs.html#calruns">Section 8.2</a>)</li>
     <li><span class="tag">D</span> derived from the case study data by digitizing and fitting</li>
     <li><span class="tag">R</span> reported for the case study</li>
     <li><span class="tag">L</span> literature</li>
@@ -484,7 +484,7 @@ button.stop:not(:disabled){background:#D55E00;border-color:#D55E00;color:#fff;fo
 
 <details class="card batch" id="batchCard">
   <summary><h2 style="display:inline">Model calibration and validation runs</h2></summary>
-  <p class="bdesc">Runs a list of cases one after another in this browser and saves one result file (profiles, metrics, mass balance, final fields, and frames for animated cases). These files are the calibration and validation runs in <a href="docs.html#calibration-validation">Documentation Section 7</a>. Keep this page open while it runs. While it runs, the other pages open in a new browser tab. Closing or reloading this page aborts the batch.</p>
+  <p class="bdesc">Runs a list of cases one after another in this browser and saves one result file (profiles, metrics, mass balance, final fields, and frames for animated cases). These files are the calibration and validation runs in <a href="docs.html#calibration-validation">Documentation Section 8</a>. Keep this page open while it runs. While it runs, the other pages open in a new browser tab. Closing or reloading this page aborts the batch.</p>
   <div class="brow">
     <label>Case list <select id="batchList"></select></label>
     <label class="bfile">or load a list file (.json) <input type="file" id="batchFile" accept=".json,application/json"></label>
@@ -1056,7 +1056,7 @@ svg text{font-family:'Times New Roman',Georgia,serif;fill:var(--ink)}
 {
 const $ = id => document.getElementById(id);
 const DEF = JSON.parse($('dataDefaults').textContent);
-const DEF_TIERS = [1];   // calibrated case study: residual oil on (Documentation Section 7.2)
+const DEF_TIERS = [1];   // calibrated case study: residual oil on (Documentation Section 8.2)
 const SAVED_LISTS = ["calib1", "calib2", "calibrated", "calibrated_all"];   // built-in lists with a saved result file (data/saved)
 const CDEF = JSON.parse($('dataCacheDefaults').textContent);   // defaults the sensitivity cache was computed around
 const KF = JSON.parse($('dataK').textContent);
@@ -1113,7 +1113,7 @@ const CONF = {alpha_vg:'H', n_vg:'H', beta_ow:'H', S_wr:'H', spill_x0:'H', phi:'
   kx_kz:'L', t_spill_d:'L', wt_amp:'L', wt_period_d:'L'};
 const CONFT = {H:'High confidence: fitted to or read from the case study data', M:'Medium confidence: a plausible range is known, the site value is not', L:'Low confidence: calibration value or assumption, the most worth varying'};
 const CONFW = {H:'High', M:'Med', L:'Low'};
-const SRC = {C:'Calibrated against borehole 015 (Documentation Section 7.2)', D:'Derived from the case study data (digitized and fitted)', R:'Reported for the case study', L:'Literature value', A:'Assumption', T:'Theory'};
+const SRC = {C:'Calibrated against borehole 015 (Documentation Section 8.2)', D:'Derived from the case study data (digitized and fitted)', R:'Reported for the case study', L:'Literature value', A:'Assumption', T:'Theory'};
 const esc = t => String(t).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const ib = (d, doc) => d ? `<button type="button" class="ibtn" data-info="${esc(d)}"${doc?` data-doc="${doc}"`:''} aria-label="More information">i</button>` : '';
 const fmtR = v => (Math.abs(v) < 0.01 && v !== 0) ? (+v).toPrecision(2) : Math.abs(v) >= 1000 ? Math.round(v).toLocaleString('en-US') : +(+v).toPrecision(4);

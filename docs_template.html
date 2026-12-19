@@ -62,7 +62,7 @@ table .grp td{font-weight:bold;background:var(--panel);font-size:13.5px}table tr
 <h1>LNAPL Spill Simulator: Documentation</h1>
 <div class="ainote" role="note"><strong>AI-assisted code, validation in progress.</strong> This simulator and its documentation were written with AI assistance (Claude, Anthropic) and reviewed by the author, Victor Slagle. The verification checks pass, but the model has not been independently validated. Check results against independent calculations or field data before relying on them. <a href="#verification">Verification status</a>.</div>
 <div class="callout"><strong>Summary.</strong> The LNAPL Spill Simulator solves water and oil flow in a 2D vertical cross-section with air held at atmospheric pressure, using three-phase capillary scaling. It is checked against a case study, the 1979 Bemidji, Minnesota crude oil spill, whose hydraulic properties come from digitizing the USGS posters. Before calibration, with uniform properties and no hysteresis, it reproduces the published uniform-property simulation at borehole 015. Calibrated with residual oil, it matches the oil column, peak and unsaturated-zone oil at that borehole, and its oil body is narrower than observed across the six cored wells. Optional processes add residual oil, oil entrapment, a fluctuating water table and the measured permeability field.</div>
-<nav class="scroll" aria-label="Sections"><a href="#purpose">Purpose</a><a href="#equations">Equations</a><a href="#numerics">Numerical method</a><a href="#tiers">Added processes</a><a href="#limitations">Limitations</a><a href="#code">Code and files</a><a href="#calibration-validation">Calibration and validation</a><a href="#references">References</a></nav>
+<nav class="scroll" aria-label="Sections"><a href="#purpose">Purpose</a><a href="#equations">Equations</a><a href="#numerics">Numerical method</a><a href="#tiers">Added processes</a><a href="#limitations">Limitations</a><a href="#code">Code and files</a><a href="#verification">Verification</a><a href="#calibration-validation">Calibration and validation</a><a href="#references">References</a></nav>
 
 <h2 id="purpose">1 Purpose and scope</h2>
 <p>The simulator models an LNAPL release at the ground surface for any site whose soil, fluid, spill and water table parameters are entered. The default parameters are the case study used to check it against observations. In 1979 a crude oil pipeline ruptured near Bemidji, Minnesota. Oil infiltrated through about 6 m of glacial outwash sand and spread laterally at the water table. About 10 years later the USGS cored a transect through the north oil pool and measured oil saturation (Panel 1). Essaid et al. (1993) simulated the oil distribution with a 2D multiphase model and found that uniform properties under-predict the oil retained above the water table.</p>
@@ -161,7 +161,7 @@ table .grp td{font-weight:bold;background:var(--panel);font-size:13.5px}table tr
 <tr><td>Initial state [2.3.5], [2.3.6]</td><td>Hydrostatic water profile hanging from the water table, no oil (V1 checks it stays put)</td></tr>
 </tbody></table>
 
-<p><strong>Cell shape.</strong> The default cells are 10 times wider than they are tall (2 m by 0.2 m). In the five-point stencil the truncation error in each direction depends only on that direction's spacing, so each spacing should match how fast the solution changes in that direction: the capillary fringe and oil lens are 0.2 to 0.5 m thick, while the lens changes over tens of meters horizontally. Grid resolution results are in Section 7.5.</p>
+<p><strong>Cell shape.</strong> The default cells are 10 times wider than they are tall (2 m by 0.2 m). In the five-point stencil the truncation error in each direction depends only on that direction's spacing, so each spacing should match how fast the solution changes in that direction: the capillary fringe and oil lens are 0.2 to 0.5 m thick, while the lens changes over tens of meters horizontally. Grid resolution results are in Section 4.4.</p>
 <h3 id="time">3.3 Time: implicit stepping</h3>
 <p><em>Chart A in Section 3.1: steps (3) to (12) are this time loop.</em></p>
 <p>An explicit scheme would be stable only for steps of about 30 s on 0.2 m cells (D = K k<sub>r</sub>/C ≈ 63 m²/d in the capillary fringe), about 10<sup>7</sup> steps for ten years, and below the water table, where C → 0, no explicit step is stable. The model is therefore fully implicit (backward Euler), which is unconditionally stable. Stable is not the same as accurate, so a separate time step control limits the saturation change per step (Section 3.5).</p>
@@ -200,148 +200,9 @@ table .grp td{font-weight:bold;background:var(--panel);font-size:13.5px}table tr
 <li><strong>Animations.</strong> With animation on, a run saves about 60 snapshots, log spaced from 1 day, or with water table fluctuation log spaced over the first 3 months and then every 2 months.</li>
 </ul>
 
-<h2 id="tiers">4 Added physical processes</h2>
-<h3>4.1 Processes and their equations</h3>
-<table class="stack"><thead><tr><th>Process</th><th>Implementation</th><th>Effect</th></tr></thead><tbody>
-<tr><td>0 Capillary-gravity flow (base)</td><td>Water and oil move by Darcy flow under gravity and capillary pressure gradients [2.2.5], with uniform properties, one retention curve (no hysteresis) and a steady water table. No dissolution, so no dissolved-phase transport or diffusion.</td><td>Oil drains through the unsaturated zone and spreads as a lens at the water table</td></tr>
-<tr><td>1 Residual oil</td><td>Only free oil <span class="m">S_o - S_{or}</span> enters [2.5.2], so oil below <span class="m">S_{or}</span> cannot drain [4.1.1]</td><td>Oil held in the unsaturated zone after the front passes</td></tr>
-<tr><td>2 Oil entrapment (hysteresis)</td><td>When a cell's water saturation rises, oil is trapped by the Land model[[cite:L68]], <span class="m">S_{tr} = S_{rev}/[1 - S_{rev}(1 - 1/S_{tr,max})]</span> [4.1.2], with <span class="m">S_{rev}</span> the largest oil saturation the cell has reached. Trapped oil cannot flow. Capillary scanning curves are not modeled.</td><td>Oil trapped where water returns</td></tr>
-<tr><td>3 Water table fluctuation</td><td>Side heads vary as <span class="m">h(t) = h_0 + A\sin(2\pi t/T)</span> [4.1.3]. Turns on oil entrapment.</td><td>A smear zone, with oil trapped below the water table</td></tr>
-<tr><td>4 Heterogeneous permeability</td><td>A mapped log<sub>10</sub> k field, shifted so its geometric mean equals the k setting. α scaled by Miller-Miller similar media, <span class="m">\alpha = (k/k_a)^{1/2}\alpha_a</span> [4.1.4].</td><td>Oil held above fine-grained layers, an irregular profile</td></tr>
-</tbody></table>
-<p>The cross-section on the model page can show oil saturation, water saturation or trapped oil (oil entrapment).</p>
-<h2 id="limitations">5 Limitations</h2>
-<ul>
-<li><strong>Two dimensions.</strong> A vertical section of unit width cannot spread oil in the third direction, so the spill volume per meter of section is an effective value, and oil thickness and lateral extent in the section differ from a 3D release of the same total volume.</li>
-<li><strong>Flat ground surface.</strong> The surface is flat at the ground elevation, so runoff, ponding in low spots and a sloping vadose zone are not represented.</li>
-<li><strong>One residual oil saturation.</strong> The same S<sub>or</sub> applies above and below the water table and from the first moment oil enters a cell. Oil against air usually leaves less residual than oil against water, and residual normally forms only after drainage, so this setting can hold too much oil in the unsaturated zone when the spill is small relative to the vadose zone retention capacity <span class="m">H_{vz}\,n\,S_{or}</span>.</li>
-<li><strong>No capillary scanning curves.</strong> Oil entrapment traps oil when water returns but keeps one retention curve, so drainage and imbibition follow the same capillary relation.</li>
-<li><strong>Immiscible flow only.</strong> No dissolution, volatilization or biodegradation, so oil mass is conserved. Over years these processes remove oil at real sites.</li>
-<li><strong>Prescribed water table fluctuation.</strong> The side heads follow a sine with a set amplitude and period, not recharge or a measured hydrograph.</li>
-<li><strong>Heterogeneous permeability uses one mapped field.</strong> The option reads the case study permeability field and is available only for a domain inside it. Other sites have no heterogeneous option yet.</li>
-<li><strong>Uniform fluid properties.</strong> Density, viscosity and interfacial tension are constants, with no weathering of the oil over time.</li>
-<li><strong>Browser run time.</strong> Fine grids, the fluctuating water table and animation frames take minutes in the browser. The batch runner runs case lists in the background and saves one result file.</li>
-<li><strong>Peak elevation resolution.</strong> The peak is reported at cell centers, so it moves in steps of the cell height.</li>
-<li><strong>Cached cases.</strong> Sensitivity cases load instantly but show the final state only, with no time history.</li>
-<li><strong>Grid resolution.</strong> Capillary fringes and oil lenses a few tenths of a meter thick need cells about 0.1 m tall. Coarser grids smear the peak saturation (Section 3.1).</li>
-</ul>
-<h4 id="assumptions">Case study inputs</h4>
-<ul>
-<li>A 2D section along the north pool transect, 100 m long, 420 to 430 m, unit width, with flat ground at 430 m. The real surface rises to about 432 m east of well 015, outside the spill footprint.</li>
-<li>8 m³ of oil per meter of width enters over x = 30 to 52 m during 10 days. The spill volume per meter of section stands in for a release that spread in three dimensions, so it is calibrated.</li>
-<li>Side water heads on the observed regional gradient (0.0017). The fluctuation history is not known, so water table fluctuation uses an assumed seasonal sine.</li>
-<li>Panel 3 is an example curve, so the fitted α and n<sub>vG</sub> describe a representative core, not the transect average.</li>
-<li>All site values are digitized from the posters: about 0.5 log units for k and about 0.05 m in elevation.</li>
-</ul>
-
-<h2 id="code">6 Code and files</h2>
-<h3 id="reference">6.1 Functions</h3>
-<p>Each piece of the mathematics, where it is computed, and the algorithm step that uses it (Charts A and B, Section 3.1). Python functions are in <code>bemidji_lnapl.py</code>, JavaScript in <code>solver_core.js</code>.</p>
-<div class="scroll"><table class="stack"><thead><tr><th>Component</th><th>Math</th><th>Python</th><th>JavaScript</th><th>Step</th></tr></thead><tbody>
-<tr><td>Hydraulic conductivity</td><td><span class="m">K = k\rho_w g/\mu_w</span> [2.2.3]</td><td><code>Model.__init__</code></td><td><code>buildModel</code></td><td>(1)</td></tr>
-<tr><td>Face conductivity</td><td>harmonic mean [3.2.2]</td><td><code>Model.__init__</code></td><td><code>buildModel</code></td><td>(1)</td></tr>
-<tr><td>Oil-free threshold</td><td><span class="m">\psi_o^*</span> [2.4.9]</td><td><code>psi_o_star</code></td><td><code>psiOStar</code></td><td>(2), (9)</td></tr>
-<tr><td>Saturations</td><td>[2.4.1] to [2.4.8]</td><td><code>saturations</code>, <code>vg</code></td><td><code>sat</code>, <code>vg</code></td><td>(2), (9), (10)</td></tr>
-<tr><td>Spill source</td><td><span class="m">Q_o/V = V_s/(W_s\,t_s\,\Delta z)</span></td><td><code>Model.spill_rate</code></td><td><code>spillRate</code></td><td>(4)</td></tr>
-<tr><td>Side water heads</td><td>BC1, seasonal [4.1.3]</td><td><code>Model.boundary_head</code>, <code>field_bc</code></td><td><code>boundaryHead</code></td><td>(4)</td></tr>
-<tr><td>Storage block</td><td><span class="m">\mathbf{C}</span> [3.4.6]</td><td><code>sat_jacobian</code>, <code>vg_and_deriv</code></td><td><code>satJac</code>, <code>vgd</code></td><td>(6)</td></tr>
-<tr><td>Relative permeability</td><td>[2.5.1], [2.5.2], residual [4.1.1]</td><td><code>kr_water</code>, <code>kr_oil</code></td><td><code>krWater</code>, <code>krOil</code></td><td>(6)</td></tr>
-<tr><td>Upstream weighting</td><td>[3.2.3]</td><td><code>upstream</code></td><td>inside <code>coupledIteration</code></td><td>(7)</td></tr>
-<tr><td>Face fluxes</td><td><span class="m">T_f(h_{nb} - h_c)</span> [3.2.1], [2.2.6], [2.2.7]</td><td><code>assemble_flux</code></td><td>inside <code>coupledIteration</code></td><td>(7)</td></tr>
-<tr><td>Mass-conservative storage</td><td>[3.4.5]</td><td><code>coupled_iteration</code></td><td><code>coupledIteration</code></td><td>(7)</td></tr>
-<tr><td>Linear solve</td><td><span class="m">\mathbf{A}\,\mathbf{u} = \mathbf{b}</span>, 2N unknowns</td><td><code>spla.spsolve</code></td><td><code>bicgstab</code>, <code>ilu0</code></td><td>(8)</td></tr>
-<tr><td>Entrapment</td><td>Land [4.1.2]</td><td><code>land_trapped</code></td><td><code>landTrapped</code></td><td>(11)</td></tr>
-<tr><td>Oil mass balance</td><td>V3, <a href="#verification">Section 7.5</a></td><td><code>run</code>, <code>verify_V3</code></td><td><code>run</code></td><td>(12)</td></tr>
-</tbody></table></div>
-<h3 id="files">6.2 Files</h3>
-<table class="stack"><thead><tr><th>File</th><th>Role</th></tr></thead><tbody>
-<tr><td><code>index.html</code></td><td>Interactive model page</td></tr>
-<tr><td><code>docs.html</code></td><td>This page</td></tr>
-<tr><td><code>memo.html</code></td><td>Technical memorandum: case study results, discussion and conclusions</td></tr>
-<tr><td><code>sensitivity_cache.json</code></td><td>Precomputed sensitivity runs, read by the model page so matching settings show instantly</td></tr>
-<tr><td><code>bemidji_lnapl.py</code></td><td>Python reference solver, verification V1 to V3, figures, writes <code>defaults.json</code> and <code>reference_run.json</code></td></tr>
-<tr><td><code>solver_core.js</code></td><td>JavaScript port used by the model page (also runs under node)</td></tr>
-<tr><td><code>animations/</code></td><td>Precomputed animations (<code>anim_*.json</code>) and the Memo GIFs</td></tr>
-<tr><td><code>sensitivity/</code></td><td>Case list, runner and analysis for the sensitivity study</td></tr>
-<tr><td><code>data/</code></td><td>Digitized poster data: profiles (Panel 4), curves (Panel 3), permeability grid (Panel 2), six wells (Panel 1), batch results</td></tr>
-<tr><td><code>build_pages.py</code>, <code>nav.py</code>, <code>cite.py</code></td><td>Build the pages from the templates, the shared tab bar and search, the numbered references</td></tr>
-<tr><td><code>wells_compare.py</code>, <code>score_calibration.py</code>, <code>analyze_batch.py</code></td><td>Compare runs with Panel 1 at the six wells, score calibration runs against borehole 015 and the six wells, summarize batch result files</td></tr>
-<tr><td><code>make_saved_results.py</code></td><td>Saved results of the built-in lists (<code>data/saved/</code>) and the Panel 1 comparison table</td></tr>
-<tr><td><code>batch_to_anim.py</code>, <code>make_gifs.py</code></td><td>Turn an animated batch case into a precomputed animation (listed in <code>animations/anim_list.json</code>), make the Memo GIFs from the page's Make GIF</td></tr>
-<tr><td><code>make_profile_fig.py</code>, <code>digitize_panel4_sims.py</code></td><td>Borehole 015 figures laid out like Panel 4, digitize the USGS simulations in Panel 4</td></tr>
-<tr><td><code>CHANGELOG.md</code></td><td>Version history, also on the GitHub releases page</td></tr>
-<tr><td><code>project_log.md</code></td><td>Decisions, registers, style guide, change log</td></tr>
-</tbody></table>
-<h3 id="build">6.3 Build</h3>
-<table class="stack"><thead><tr><th>Step</th><th>Command</th></tr></thead><tbody>
-<tr><td>Pages and search index from the templates</td><td><code>python build_pages.py</code></td></tr>
-<tr><td>Flowcharts</td><td><code>python make_flowchart.py</code></td></tr>
-<tr><td>Location maps</td><td><code>npm install</code>, then <code>npm run maps</code></td></tr>
-<tr><td>Borehole profile figure</td><td><code>python make_profile_fig.py</code></td></tr>
-<tr><td>Data as .js for <code>file://</code></td><td><code>python make_datajs.py</code></td></tr>
-<tr><td>Sensitivity runs</td><td><code>npm run sensitivity</code>, then <code>python sensitivity/analyze_sensitivity.py</code></td></tr>
-<tr><td>Python reference and verification</td><td><code>pip install -r requirements.txt</code>, then <code>python bemidji_lnapl.py</code> (<code>--verify</code> for verification only)</td></tr>
-</tbody></table>
-<h2 id="calibration-validation">7 Model calibration and validation: Bemidji case study</h2>
-<p>The simulator's default parameters describe the 1979 crude oil spill near Bemidji, Minnesota. This section documents the data, inputs and checks behind those defaults. Results and conclusions are in the <a href="memo.html">Memo</a>.</p>
-<p>The defaults are calibrated (Section 7.2): residual oil on, k = 1.4 × 10<sup>−12</sup> m², μ<sub>o</sub> = 8 mPa·s, S<sub>or</sub> = 0.05. The grid study (Section 7.5) and the base model results were computed before calibration, with k = 2.8 × 10<sup>−12</sup> m², μ<sub>o</sub> = 5 mPa·s and no residual oil.</p>
-<h3 id="data">7.1 Data and inputs</h3>
-<p>The 1993 paper is not openly accessible. All site data come from four USGS poster panels (Herkelrath, Essaid and Dillard), which are public. Each derived value carries the label <span class="tag">D</span>.</p>
-<table class="stack"><thead><tr><th>Panel</th><th>What was taken</th><th>Result</th></tr></thead><tbody>
-<tr><td>1</td><td>Cross-section of observed oil saturation, wells 018 to 013, land surface, water table</td><td>Model coordinates (015 at x = 47.3 m), spill footprint 30 to 52 m (extent of oil above 424 m), water table 423.40 m at x = 0 falling to 423.26 m at x = 85 m (gradient 0.0017)</td></tr>
-<tr><td>2</td><td>Color map of log<sub>10</sub> k on the 120 m transect</td><td>Each pixel matched to the nearest color bar swatch (91% matched). Mean log<sub>10</sub> k = −11.55, so k = 2.8 × 10<sup>−12</sup> m². Gridded field used in heterogeneous permeability.</td></tr>
-<tr><td>3</td><td>Air-water drying curve and oil-water curves</td><td>van Genuchten fit α = 6.26 1/m, n<sub>vG</sub> = 3.12 (RMSE 0.0014). Oil-water scaling β<sub>ow</sub> = 2.65. Maximum trapped oil S<sub>tr,max</sub> = 0.2 (wetting curves start at S<sub>w</sub> = 0.8).</td></tr>
-<tr><td>4</td><td>Oil saturation profiles at borehole 015</td><td>Observed profile and the three USGS simulations, traced from the bar outlines. The observed profile is the calibration standard.</td></tr>
-</tbody></table>
-<figure><img src="__FIG_FIT__" style="max-width:min(520px,100%)" alt="Digitized Panel 3 capillary curves with fitted van Genuchten curves"><figcaption><em>Figure 1: Fitted Capillary Pressure Curves, Case Study.</em> Panel 3 curves digitized and fitted. The oil-water curve is the air-water curve with capillary head multiplied by β<sub>ow</sub>, [2.4.4], [2.4.5].</figcaption></figure>
-<div class="scroll" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:12px">
-<figure><img src="__IMG_P2__" alt="USGS Panel 2 permeability map"><figcaption><em>Figure 2: Estimated Permeability, Case Study (USGS Panel 2).</em> Estimated permeability along the main transect.</figcaption></figure>
-<figure><img src="__IMG_P3__" alt="USGS Panel 3 capillary pressure scaling curves"><figcaption><em>Figure 3: Capillary Pressure Scaling (USGS Panel 3).</em> Capillary pressure curve scaling and the hysteretic oil-water curves.</figcaption></figure>
-</div>
-
-<h4 id="parameters">Parameters</h4>
-<p>Code names are identical in <code>bemidji_lnapl.py</code>, <code>solver_core.js</code>, <code>defaults.json</code> and the model page. Labels: <span class="tag">C</span> calibrated against borehole 015 (Section 7.2), <span class="tag">D</span> derived from the posters, <span class="tag">R</span> reported on the posters, <span class="tag">L</span> literature, <span class="tag">A</span> assumption, <span class="tag">T</span> theory.</p>
-<div class="scroll"><table class="stack" id="ptable"><thead><tr><th>Symbol</th><th>Code name</th><th>Meaning</th><th>Default</th><th>Units</th><th>Label</th><th>Basis</th></tr></thead><tbody></tbody></table></div>
-
-<h4 id="inputcheck">Input check</h4>
-<div class="scroll"><table class="stack symhead"><thead><tr><th>Input</th><th>Used</th><th>Published</th><th>Source</th></tr></thead><tbody>
-<tr><td>Porosity n</td><td>0.38</td><td>0.38, north pool core mean</td><td>Dillard et al. (1997)[[cite:D97]], as used by Ng et al.[[cite:NG15]]</td></tr>
-<tr><td>Oil density ρ<sub>o</sub></td><td>850 kg/m³</td><td>854 kg/m³</td><td>Essaid et al. (1993)[[cite:E93]]</td></tr>
-<tr><td>Oil viscosity μ<sub>o</sub></td><td>8 mPa·s, calibrated (5 assumed before)</td><td>Not found in an accessible source</td><td>Huyakorn et al. (1994)[[cite:H94]] list a value whose exponent is illegible in the available copy</td></tr>
-<tr><td>Scaling β<sub>ow</sub></td><td>2.65</td><td>2.74 from σ<sub>aw</sub> = 0.0728 and σ<sub>ow</sub> = 0.0266 N/m</td><td>Huyakorn et al. (1994)[[cite:H94]]</td></tr>
-<tr><td>Scaling β<sub>ao</sub></td><td>1.61 (closure [2.4.8])</td><td>2.77 from σ<sub>aw</sub> = 0.0728 and σ<sub>ao</sub> = 0.0263 N/m</td><td>Huyakorn et al. (1994)[[cite:H94]]</td></tr>
-</tbody></table></div>
-<p>Porosity, oil density and β<sub>ow</sub> agree with published values within 4%. The published interfacial tensions give a different air-oil scaling, a limit of the closure [2.4.8].</p>
-
-
-
-<h3 id="calibration">7.2 Calibration</h3>
-<p>Borehole 015 is the calibration standard: its Panel 4 profile is the only one cored at full vertical resolution, so the model is fitted to it, and the six Panel 1 wells (<a href="#panel1table">Section 7.4</a>) are kept for validation. The profile is compared through the oil column, the height and elevation of the peak, and the oil held above the water table.</p>
-<p>The observed profile is read from the Panel 4 image by digitization (pixel measurement), and the image may not represent the core data accurately. The sampling intervals are not stated, and whether the gaps between bars are unsampled or oil-free changes the target for the unsaturated zone by about a third. The calibrated parameters carry this uncertainty: the data separate the base model from the calibrated model, but not the added processes from each other.</p>
-<h4 id="calruns">Calibration runs</h4>
-<p>The spill volume per meter of section is not known, and a sensitivity analysis before calibration ranked it, permeability and oil viscosity first, so those three were varied. No combination of them matched the profile with the base model: every run drains the unsaturated zone and puts the oil in one lens at the water table, so matching the oil column overshoots the peak. With residual oil on, the profile is matched with V<sub>s</sub> = 8 m³/m, S<sub>or</sub> = 0.05, k = 1.4 × 10<sup>−12</sup> m² and μ<sub>o</sub> = 8 mPa·s. The permeability is half the Panel 2 estimate and the viscosity is at the top of the tested range, so both are calibration values that likely compensate for what the model leaves out, not site measurements. Run files: <code>data/batch_calibration1.json</code>, <code>data/batch_calibration2.json</code>.</p>
-
-<h3 id="borehole">7.3 Borehole 015 comparison</h3>
-<p>Borehole 015 is the calibration standard (Section 7.2). Panel 4 shows three USGS simulations beside the observed profile: uniform mean properties, heterogeneity without hysteresis, and heterogeneity with hysteresis (Essaid et al., 1993). The USGS runs use the measured site properties. The calibrated runs were fitted to this profile, so their error here measures the fit. Predictive skill is tested on the six Panel 1 wells (Section 7.4).</p>
-
-<p>Unfitted, the base model and the USGS uniform run fit about equally: both drain the unsaturated zone and over-concentrate the lens. The USGS heterogeneous runs place separate lenses below the water table where the observed profile also has oil, which no run of this model does. The calibrated runs match the unsaturated-zone oil through residual oil and fitted parameters that likely compensate for what the model leaves out.</p>
-<div class="alignrow">
-<figure><img src="figures/fig_profile_015.png" alt="Oil saturation profiles at borehole 015: the four calibrated runs and the observed profile"><figcaption><em>Figure 4: Simulated Oil Saturation Profiles, Borehole 015.</em> Calibrated runs (blue) and the observed profile (orange, gray outline in each panel), laid out like Panel 4.</figcaption></figure>
-<figure><img src="figures/fig_profile_015_usgs.png" alt="The three USGS simulations at borehole 015, digitized and redrawn"><figcaption><em>Figure 5: USGS Simulations, Borehole 015 (digitized from Panel 4).</em> Same axes as the calibrated runs at left.</figcaption></figure>
-<figure><img src="assets/usgs_panel4_profiles.jpg" alt="USGS Panel 4 simulated and observed oil saturation profiles at borehole 015"><figcaption><em>Figure 6: Published Oil Saturation Profiles, Borehole 015 (USGS Panel 4).</em> <a href="https://mn.water.usgs.gov/projects/bemidji/results/panel4.html" target="_blank" rel="noopener">Panel 4</a>.</figcaption></figure>
-</div>
-
-<h3 id="wells">7.4 Six cored wells: validation</h3>
-<p>Panel 1 contours the oil saturation measured in cores from six wells. The contour bands at each well were read from the image, so they show where oil is and roughly how much, not exact saturations.</p>
-<figure><img src="figures/fig_wells.png" alt="Observed oil saturation bands and modeled profiles at wells 018, 017, 016, 015, 014 and 013"><figcaption><em>Figure 9: Oil Saturation at the Six Cored Wells.</em> Gray: observed contour band. Lines: calibrated model profiles at 10 years.</figcaption></figure>
-<h4 id="panel1table">Comparison with Panel 1</h4>
-__PANEL1_TABLE__
-<p class="tnote">Oil: the run holds more than 0.02 m of oil at the well at 10 years. The Panel 1 contours are drawn between six wells, so they support where oil is present more than how much.</p>
-<p>Observed oil reaches all six wells, from 018 at x = 11 m to 013 at x = 74 m. The calibrated runs hold all their oil at 016 and 015, inside the 30 to 52 m spill footprint. Before calibration, the base model holds the oil between 017 and 014, with none at 018 and little at 013, and more than observed at 017. Oil entrapment with a fluctuating water table shortens the lens further, to 016 and 015. The observed body is wider than the modeled one on both sides of the 30 to 52 m spill footprint, which points to the release geometry (footprint, rate, cleanup) and lateral flow along coarse layers rather than to the retention mechanisms that control the unsaturated-zone oil.</p>
-
-<h3 id="verification">7.5 Verification and grid resolution</h3>
+<h2 id="verification">4 Verification</h2>
 <p><strong>Verification</strong> asks whether the code solves [2.2.5] to [2.3.6] correctly. <strong>Validation</strong> asks whether those equations describe the site.</p>
-<h4>Hand calculations from first principles</h4>
+<h3 id="handcalc">4.1 Hand calculations from first principles</h3>
 <p>Each check names the assumption it rests on, works the number by hand with units, and compares it with the model. Model values are from the 10-year base model run before calibration (50 × 50 cells, k = 2.8 × 10<sup>−12</sup> m², μ<sub>o</sub> = 5 mPa·s), the run the checks were built on. They test the code, so they hold for any parameter set.</p>
 <div class="scroll"><table class="stack"><thead><tr><th>Check</th><th>Assumption tested</th><th>Hand</th><th>Model</th><th>Difference</th></tr></thead><tbody>
 <tr><td>H1 Hydrostatic start</td><td>No flow, water table on gradient</td><td>3.2983 m</td><td>3.2983 m</td><td>0</td></tr>
@@ -382,13 +243,13 @@ __PANEL1_TABLE__
 <p>Units: (m³/m)/m = m. The model lens is 52 m long, so its average thickness is 61% of the thickness at 015. A lens that thins toward its edges gives 50% (triangular) to 67% (parabolic), so the shape is consistent.</p>
 </details>
 
-<h4>Validation against the field data</h4>
-<p>The model is compared with borehole 015 (Panel 4, <a href="#borehole">Section 7.3</a>) and with the six cored wells (Panel 1, <a href="#wells">Section 7.4</a>). Before calibration the base model places the lens at the observed elevation, like the USGS uniform simulation, but holds too little oil above the water table. These differences test the assumptions (uniform properties, no hysteresis) rather than the code.</p>
-<h4>Automated checks</h4>
+<h3 id="fieldval">4.2 Validation against the field data</h3>
+<p>The model is compared with borehole 015 (Panel 4, <a href="#borehole">Section 8.3</a>) and with the six cored wells (Panel 1, <a href="#wells">Section 8.4</a>). Before calibration the base model places the lens at the observed elevation, like the USGS uniform simulation, but holds too little oil above the water table. These differences test the assumptions (uniform properties, no hysteresis) rather than the code.</p>
+<h3 id="autochecks">4.3 Automated checks</h3>
 <div class="scroll"><table class="stack" id="vtable"><thead><tr><th>Check</th><th>What it tests</th><th>Result</th><th>Status</th></tr></thead><tbody></tbody></table></div>
 <figure><img src="__FIG_V2__" alt="Buckley-Leverett verification: numerical water saturation and analytic front"><figcaption><em>Figure 4: Buckley-Leverett Verification (V2).</em> Numerical water saturation (solid) and the analytic Welge front (dashed) at the time the front reaches mid-column.</figcaption></figure>
 
-<h4 id="grid">Grid resolution (before calibration)</h4>
+<h3 id="grid">4.4 Grid resolution (before calibration)</h3>
 <p>Vertical cell size controls accuracy. Halving dz changes peak oil saturation by 9.5%, halving dx changes results by 1 to 4%, so the default flat cells (2 m by 0.2 m) are the efficient choice.</p>
 <div class="scroll"><table class="stack"><thead><tr><th>Grid</th><th>dx (m)</th><th>dz (m)</th><th>Oil column (m)</th><th>Peak S<sub>o</sub></th><th>Lens length (m)</th><th>Browser time</th></tr></thead><tbody>
 <tr><td>50 × 50 (Standard)</td><td>2</td><td>0.2</td><td>0.664</td><td>0.705</td><td>52</td><td>14 s</td></tr>
@@ -398,7 +259,146 @@ __PANEL1_TABLE__
 </tbody></table></div>
 <p>From 50 × 100 to 50 × 200 the oil column changes by 0.3% and peak oil saturation by 0.9%, so results reported on the Fine grid are converged in the vertical. The Fine grid run in a browser gives 0.641 m, the same as the reference run. Heterogeneous permeability on the Fine grid gives 0.647 m at borehole 015 (peak 0.765 at 423.55 m), within 1% of the base model. Oil mass error is 2 × 10<sup>−5</sup> or less in all three runs. Browser times are from one desktop browser.</p>
 
-<h3 id="divergence">7.6 Departures from the observations</h3>
+<h2 id="tiers">5 Added physical processes</h2>
+<h3>5.1 Processes and their equations</h3>
+<table class="stack"><thead><tr><th>Process</th><th>Implementation</th><th>Effect</th></tr></thead><tbody>
+<tr><td>0 Capillary-gravity flow (base)</td><td>Water and oil move by Darcy flow under gravity and capillary pressure gradients [2.2.5], with uniform properties, one retention curve (no hysteresis) and a steady water table. No dissolution, so no dissolved-phase transport or diffusion.</td><td>Oil drains through the unsaturated zone and spreads as a lens at the water table</td></tr>
+<tr><td>1 Residual oil</td><td>Only free oil <span class="m">S_o - S_{or}</span> enters [2.5.2], so oil below <span class="m">S_{or}</span> cannot drain [5.1.1]</td><td>Oil held in the unsaturated zone after the front passes</td></tr>
+<tr><td>2 Oil entrapment (hysteresis)</td><td>When a cell's water saturation rises, oil is trapped by the Land model[[cite:L68]], <span class="m">S_{tr} = S_{rev}/[1 - S_{rev}(1 - 1/S_{tr,max})]</span> [5.1.2], with <span class="m">S_{rev}</span> the largest oil saturation the cell has reached. Trapped oil cannot flow. Capillary scanning curves are not modeled.</td><td>Oil trapped where water returns</td></tr>
+<tr><td>3 Water table fluctuation</td><td>Side heads vary as <span class="m">h(t) = h_0 + A\sin(2\pi t/T)</span> [5.1.3]. Turns on oil entrapment.</td><td>A smear zone, with oil trapped below the water table</td></tr>
+<tr><td>4 Heterogeneous permeability</td><td>A mapped log<sub>10</sub> k field, shifted so its geometric mean equals the k setting. α scaled by Miller-Miller similar media, <span class="m">\alpha = (k/k_a)^{1/2}\alpha_a</span> [5.1.4].</td><td>Oil held above fine-grained layers, an irregular profile</td></tr>
+</tbody></table>
+<p>The cross-section on the model page can show oil saturation, water saturation or trapped oil (oil entrapment).</p>
+<h2 id="limitations">6 Limitations</h2>
+<ul>
+<li><strong>Two dimensions.</strong> A vertical section of unit width cannot spread oil in the third direction, so the spill volume per meter of section is an effective value, and oil thickness and lateral extent in the section differ from a 3D release of the same total volume.</li>
+<li><strong>Flat ground surface.</strong> The surface is flat at the ground elevation, so runoff, ponding in low spots and a sloping vadose zone are not represented.</li>
+<li><strong>One residual oil saturation.</strong> The same S<sub>or</sub> applies above and below the water table and from the first moment oil enters a cell. Oil against air usually leaves less residual than oil against water, and residual normally forms only after drainage, so this setting can hold too much oil in the unsaturated zone when the spill is small relative to the vadose zone retention capacity <span class="m">H_{vz}\,n\,S_{or}</span>.</li>
+<li><strong>No capillary scanning curves.</strong> Oil entrapment traps oil when water returns but keeps one retention curve, so drainage and imbibition follow the same capillary relation.</li>
+<li><strong>Immiscible flow only.</strong> No dissolution, volatilization or biodegradation, so oil mass is conserved. Over years these processes remove oil at real sites.</li>
+<li><strong>Prescribed water table fluctuation.</strong> The side heads follow a sine with a set amplitude and period, not recharge or a measured hydrograph.</li>
+<li><strong>Heterogeneous permeability uses one mapped field.</strong> The option reads the case study permeability field and is available only for a domain inside it. Other sites have no heterogeneous option yet.</li>
+<li><strong>Uniform fluid properties.</strong> Density, viscosity and interfacial tension are constants, with no weathering of the oil over time.</li>
+<li><strong>Browser run time.</strong> Fine grids, the fluctuating water table and animation frames take minutes in the browser. The batch runner runs case lists in the background and saves one result file.</li>
+<li><strong>Peak elevation resolution.</strong> The peak is reported at cell centers, so it moves in steps of the cell height.</li>
+<li><strong>Cached cases.</strong> Sensitivity cases load instantly but show the final state only, with no time history.</li>
+<li><strong>Grid resolution.</strong> Capillary fringes and oil lenses a few tenths of a meter thick need cells about 0.1 m tall. Coarser grids smear the peak saturation (Section 3.1).</li>
+</ul>
+<h4 id="assumptions">Case study inputs</h4>
+<ul>
+<li>A 2D section along the north pool transect, 100 m long, 420 to 430 m, unit width, with flat ground at 430 m. The real surface rises to about 432 m east of well 015, outside the spill footprint.</li>
+<li>8 m³ of oil per meter of width enters over x = 30 to 52 m during 10 days. The spill volume per meter of section stands in for a release that spread in three dimensions, so it is calibrated.</li>
+<li>Side water heads on the observed regional gradient (0.0017). The fluctuation history is not known, so water table fluctuation uses an assumed seasonal sine.</li>
+<li>Panel 3 is an example curve, so the fitted α and n<sub>vG</sub> describe a representative core, not the transect average.</li>
+<li>All site values are digitized from the posters: about 0.5 log units for k and about 0.05 m in elevation.</li>
+</ul>
+
+<h2 id="code">7 Code and files</h2>
+<h3 id="reference">7.1 Functions</h3>
+<p>Each piece of the mathematics, where it is computed, and the algorithm step that uses it (Charts A and B, Section 3.1). Python functions are in <code>bemidji_lnapl.py</code>, JavaScript in <code>solver_core.js</code>.</p>
+<div class="scroll"><table class="stack"><thead><tr><th>Component</th><th>Math</th><th>Python</th><th>JavaScript</th><th>Step</th></tr></thead><tbody>
+<tr><td>Hydraulic conductivity</td><td><span class="m">K = k\rho_w g/\mu_w</span> [2.2.3]</td><td><code>Model.__init__</code></td><td><code>buildModel</code></td><td>(1)</td></tr>
+<tr><td>Face conductivity</td><td>harmonic mean [3.2.2]</td><td><code>Model.__init__</code></td><td><code>buildModel</code></td><td>(1)</td></tr>
+<tr><td>Oil-free threshold</td><td><span class="m">\psi_o^*</span> [2.4.9]</td><td><code>psi_o_star</code></td><td><code>psiOStar</code></td><td>(2), (9)</td></tr>
+<tr><td>Saturations</td><td>[2.4.1] to [2.4.8]</td><td><code>saturations</code>, <code>vg</code></td><td><code>sat</code>, <code>vg</code></td><td>(2), (9), (10)</td></tr>
+<tr><td>Spill source</td><td><span class="m">Q_o/V = V_s/(W_s\,t_s\,\Delta z)</span></td><td><code>Model.spill_rate</code></td><td><code>spillRate</code></td><td>(4)</td></tr>
+<tr><td>Side water heads</td><td>BC1, seasonal [5.1.3]</td><td><code>Model.boundary_head</code>, <code>field_bc</code></td><td><code>boundaryHead</code></td><td>(4)</td></tr>
+<tr><td>Storage block</td><td><span class="m">\mathbf{C}</span> [3.4.6]</td><td><code>sat_jacobian</code>, <code>vg_and_deriv</code></td><td><code>satJac</code>, <code>vgd</code></td><td>(6)</td></tr>
+<tr><td>Relative permeability</td><td>[2.5.1], [2.5.2], residual [5.1.1]</td><td><code>kr_water</code>, <code>kr_oil</code></td><td><code>krWater</code>, <code>krOil</code></td><td>(6)</td></tr>
+<tr><td>Upstream weighting</td><td>[3.2.3]</td><td><code>upstream</code></td><td>inside <code>coupledIteration</code></td><td>(7)</td></tr>
+<tr><td>Face fluxes</td><td><span class="m">T_f(h_{nb} - h_c)</span> [3.2.1], [2.2.6], [2.2.7]</td><td><code>assemble_flux</code></td><td>inside <code>coupledIteration</code></td><td>(7)</td></tr>
+<tr><td>Mass-conservative storage</td><td>[3.4.5]</td><td><code>coupled_iteration</code></td><td><code>coupledIteration</code></td><td>(7)</td></tr>
+<tr><td>Linear solve</td><td><span class="m">\mathbf{A}\,\mathbf{u} = \mathbf{b}</span>, 2N unknowns</td><td><code>spla.spsolve</code></td><td><code>bicgstab</code>, <code>ilu0</code></td><td>(8)</td></tr>
+<tr><td>Entrapment</td><td>Land [5.1.2]</td><td><code>land_trapped</code></td><td><code>landTrapped</code></td><td>(11)</td></tr>
+<tr><td>Oil mass balance</td><td>V3, <a href="#verification">Section 4</a></td><td><code>run</code>, <code>verify_V3</code></td><td><code>run</code></td><td>(12)</td></tr>
+</tbody></table></div>
+<h3 id="files">7.2 Files</h3>
+<table class="stack"><thead><tr><th>File</th><th>Role</th></tr></thead><tbody>
+<tr><td><code>index.html</code></td><td>Interactive model page</td></tr>
+<tr><td><code>docs.html</code></td><td>This page</td></tr>
+<tr><td><code>memo.html</code></td><td>Technical memorandum: case study results, discussion and conclusions</td></tr>
+<tr><td><code>sensitivity_cache.json</code></td><td>Precomputed sensitivity runs, read by the model page so matching settings show instantly</td></tr>
+<tr><td><code>bemidji_lnapl.py</code></td><td>Python reference solver, verification V1 to V3, figures, writes <code>defaults.json</code> and <code>reference_run.json</code></td></tr>
+<tr><td><code>solver_core.js</code></td><td>JavaScript port used by the model page (also runs under node)</td></tr>
+<tr><td><code>animations/</code></td><td>Precomputed animations (<code>anim_*.json</code>) and the Memo GIFs</td></tr>
+<tr><td><code>sensitivity/</code></td><td>Case list, runner and analysis for the sensitivity study</td></tr>
+<tr><td><code>data/</code></td><td>Digitized poster data: profiles (Panel 4), curves (Panel 3), permeability grid (Panel 2), six wells (Panel 1), batch results</td></tr>
+<tr><td><code>build_pages.py</code>, <code>nav.py</code>, <code>cite.py</code></td><td>Build the pages from the templates, the shared tab bar and search, the numbered references</td></tr>
+<tr><td><code>wells_compare.py</code>, <code>score_calibration.py</code>, <code>analyze_batch.py</code></td><td>Compare runs with Panel 1 at the six wells, score calibration runs against borehole 015 and the six wells, summarize batch result files</td></tr>
+<tr><td><code>make_saved_results.py</code></td><td>Saved results of the built-in lists (<code>data/saved/</code>) and the Panel 1 comparison table</td></tr>
+<tr><td><code>batch_to_anim.py</code>, <code>make_gifs.py</code></td><td>Turn an animated batch case into a precomputed animation (listed in <code>animations/anim_list.json</code>), make the Memo GIFs from the page's Make GIF</td></tr>
+<tr><td><code>make_profile_fig.py</code>, <code>digitize_panel4_sims.py</code></td><td>Borehole 015 figures laid out like Panel 4, digitize the USGS simulations in Panel 4</td></tr>
+<tr><td><code>CHANGELOG.md</code></td><td>Version history, also on the GitHub releases page</td></tr>
+<tr><td><code>project_log.md</code></td><td>Decisions, registers, style guide, change log</td></tr>
+</tbody></table>
+<h3 id="build">7.3 Build</h3>
+<table class="stack"><thead><tr><th>Step</th><th>Command</th></tr></thead><tbody>
+<tr><td>Pages and search index from the templates</td><td><code>python build_pages.py</code></td></tr>
+<tr><td>Flowcharts</td><td><code>python make_flowchart.py</code></td></tr>
+<tr><td>Location maps</td><td><code>npm install</code>, then <code>npm run maps</code></td></tr>
+<tr><td>Borehole profile figure</td><td><code>python make_profile_fig.py</code></td></tr>
+<tr><td>Data as .js for <code>file://</code></td><td><code>python make_datajs.py</code></td></tr>
+<tr><td>Sensitivity runs</td><td><code>npm run sensitivity</code>, then <code>python sensitivity/analyze_sensitivity.py</code></td></tr>
+<tr><td>Python reference and verification</td><td><code>pip install -r requirements.txt</code>, then <code>python bemidji_lnapl.py</code> (<code>--verify</code> for verification only)</td></tr>
+</tbody></table>
+<h2 id="calibration-validation">8 Model calibration and validation: Bemidji case study</h2>
+<p>The simulator's default parameters describe the 1979 crude oil spill near Bemidji, Minnesota. This section documents the data, inputs and checks behind those defaults. Results and conclusions are in the <a href="memo.html">Memo</a>.</p>
+<p>The defaults are calibrated (Section 8.2): residual oil on, k = 1.4 × 10<sup>−12</sup> m², μ<sub>o</sub> = 8 mPa·s, S<sub>or</sub> = 0.05. The grid study (Section 4.4) and the base model results were computed before calibration, with k = 2.8 × 10<sup>−12</sup> m², μ<sub>o</sub> = 5 mPa·s and no residual oil.</p>
+<h3 id="data">8.1 Data and inputs</h3>
+<p>The 1993 paper is not openly accessible. All site data come from four USGS poster panels (Herkelrath, Essaid and Dillard), which are public. Each derived value carries the label <span class="tag">D</span>.</p>
+<table class="stack"><thead><tr><th>Panel</th><th>What was taken</th><th>Result</th></tr></thead><tbody>
+<tr><td>1</td><td>Cross-section of observed oil saturation, wells 018 to 013, land surface, water table</td><td>Model coordinates (015 at x = 47.3 m), spill footprint 30 to 52 m (extent of oil above 424 m), water table 423.40 m at x = 0 falling to 423.26 m at x = 85 m (gradient 0.0017)</td></tr>
+<tr><td>2</td><td>Color map of log<sub>10</sub> k on the 120 m transect</td><td>Each pixel matched to the nearest color bar swatch (91% matched). Mean log<sub>10</sub> k = −11.55, so k = 2.8 × 10<sup>−12</sup> m². Gridded field used in heterogeneous permeability.</td></tr>
+<tr><td>3</td><td>Air-water drying curve and oil-water curves</td><td>van Genuchten fit α = 6.26 1/m, n<sub>vG</sub> = 3.12 (RMSE 0.0014). Oil-water scaling β<sub>ow</sub> = 2.65. Maximum trapped oil S<sub>tr,max</sub> = 0.2 (wetting curves start at S<sub>w</sub> = 0.8).</td></tr>
+<tr><td>4</td><td>Oil saturation profiles at borehole 015</td><td>Observed profile and the three USGS simulations, traced from the bar outlines. The observed profile is the calibration standard.</td></tr>
+</tbody></table>
+<figure><img src="__FIG_FIT__" style="max-width:min(520px,100%)" alt="Digitized Panel 3 capillary curves with fitted van Genuchten curves"><figcaption><em>Figure 1: Fitted Capillary Pressure Curves, Case Study.</em> Panel 3 curves digitized and fitted. The oil-water curve is the air-water curve with capillary head multiplied by β<sub>ow</sub>, [2.4.4], [2.4.5].</figcaption></figure>
+<div class="scroll" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:12px">
+<figure><img src="__IMG_P2__" alt="USGS Panel 2 permeability map"><figcaption><em>Figure 2: Estimated Permeability, Case Study (USGS Panel 2).</em> Estimated permeability along the main transect.</figcaption></figure>
+<figure><img src="__IMG_P3__" alt="USGS Panel 3 capillary pressure scaling curves"><figcaption><em>Figure 3: Capillary Pressure Scaling (USGS Panel 3).</em> Capillary pressure curve scaling and the hysteretic oil-water curves.</figcaption></figure>
+</div>
+
+<h4 id="parameters">Parameters</h4>
+<p>Code names are identical in <code>bemidji_lnapl.py</code>, <code>solver_core.js</code>, <code>defaults.json</code> and the model page. Labels: <span class="tag">C</span> calibrated against borehole 015 (Section 8.2), <span class="tag">D</span> derived from the posters, <span class="tag">R</span> reported on the posters, <span class="tag">L</span> literature, <span class="tag">A</span> assumption, <span class="tag">T</span> theory.</p>
+<div class="scroll"><table class="stack" id="ptable"><thead><tr><th>Symbol</th><th>Code name</th><th>Meaning</th><th>Default</th><th>Units</th><th>Label</th><th>Basis</th></tr></thead><tbody></tbody></table></div>
+
+<h4 id="inputcheck">Input check</h4>
+<div class="scroll"><table class="stack symhead"><thead><tr><th>Input</th><th>Used</th><th>Published</th><th>Source</th></tr></thead><tbody>
+<tr><td>Porosity n</td><td>0.38</td><td>0.38, north pool core mean</td><td>Dillard et al. (1997)[[cite:D97]], as used by Ng et al.[[cite:NG15]]</td></tr>
+<tr><td>Oil density ρ<sub>o</sub></td><td>850 kg/m³</td><td>854 kg/m³</td><td>Essaid et al. (1993)[[cite:E93]]</td></tr>
+<tr><td>Oil viscosity μ<sub>o</sub></td><td>8 mPa·s, calibrated (5 assumed before)</td><td>Not found in an accessible source</td><td>Huyakorn et al. (1994)[[cite:H94]] list a value whose exponent is illegible in the available copy</td></tr>
+<tr><td>Scaling β<sub>ow</sub></td><td>2.65</td><td>2.74 from σ<sub>aw</sub> = 0.0728 and σ<sub>ow</sub> = 0.0266 N/m</td><td>Huyakorn et al. (1994)[[cite:H94]]</td></tr>
+<tr><td>Scaling β<sub>ao</sub></td><td>1.61 (closure [2.4.8])</td><td>2.77 from σ<sub>aw</sub> = 0.0728 and σ<sub>ao</sub> = 0.0263 N/m</td><td>Huyakorn et al. (1994)[[cite:H94]]</td></tr>
+</tbody></table></div>
+<p>Porosity, oil density and β<sub>ow</sub> agree with published values within 4%. The published interfacial tensions give a different air-oil scaling, a limit of the closure [2.4.8].</p>
+
+
+
+<h3 id="calibration">8.2 Calibration</h3>
+<p>Borehole 015 is the calibration standard: its Panel 4 profile is the only one cored at full vertical resolution, so the model is fitted to it, and the six Panel 1 wells (<a href="#panel1table">Section 8.4</a>) are kept for validation. The profile is compared through the oil column, the height and elevation of the peak, and the oil held above the water table.</p>
+<p>The observed profile is read from the Panel 4 image by digitization (pixel measurement), and the image may not represent the core data accurately. The sampling intervals are not stated, and whether the gaps between bars are unsampled or oil-free changes the target for the unsaturated zone by about a third. The calibrated parameters carry this uncertainty: the data separate the base model from the calibrated model, but not the added processes from each other.</p>
+<h4 id="calruns">Calibration runs</h4>
+<p>The spill volume per meter of section is not known, and a sensitivity analysis before calibration ranked it, permeability and oil viscosity first, so those three were varied. No combination of them matched the profile with the base model: every run drains the unsaturated zone and puts the oil in one lens at the water table, so matching the oil column overshoots the peak. With residual oil on, the profile is matched with V<sub>s</sub> = 8 m³/m, S<sub>or</sub> = 0.05, k = 1.4 × 10<sup>−12</sup> m² and μ<sub>o</sub> = 8 mPa·s. The permeability is half the Panel 2 estimate and the viscosity is at the top of the tested range, so both are calibration values that likely compensate for what the model leaves out, not site measurements. Run files: <code>data/batch_calibration1.json</code>, <code>data/batch_calibration2.json</code>.</p>
+
+<h3 id="borehole">8.3 Borehole 015 comparison</h3>
+<p>Borehole 015 is the calibration standard (Section 8.2). Panel 4 shows three USGS simulations beside the observed profile: uniform mean properties, heterogeneity without hysteresis, and heterogeneity with hysteresis (Essaid et al., 1993). The USGS runs use the measured site properties. The calibrated runs were fitted to this profile, so their error here measures the fit. Predictive skill is tested on the six Panel 1 wells (Section 8.4).</p>
+
+<p>Unfitted, the base model and the USGS uniform run fit about equally: both drain the unsaturated zone and over-concentrate the lens. The USGS heterogeneous runs place separate lenses below the water table where the observed profile also has oil, which no run of this model does. The calibrated runs match the unsaturated-zone oil through residual oil and fitted parameters that likely compensate for what the model leaves out.</p>
+<div class="alignrow">
+<figure><img src="figures/fig_profile_015.png" alt="Oil saturation profiles at borehole 015: the four calibrated runs and the observed profile"><figcaption><em>Figure 4: Simulated Oil Saturation Profiles, Borehole 015.</em> Calibrated runs (blue) and the observed profile (orange, gray outline in each panel), laid out like Panel 4.</figcaption></figure>
+<figure><img src="figures/fig_profile_015_usgs.png" alt="The three USGS simulations at borehole 015, digitized and redrawn"><figcaption><em>Figure 5: USGS Simulations, Borehole 015 (digitized from Panel 4).</em> Same axes as the calibrated runs at left.</figcaption></figure>
+<figure><img src="assets/usgs_panel4_profiles.jpg" alt="USGS Panel 4 simulated and observed oil saturation profiles at borehole 015"><figcaption><em>Figure 6: Published Oil Saturation Profiles, Borehole 015 (USGS Panel 4).</em> <a href="https://mn.water.usgs.gov/projects/bemidji/results/panel4.html" target="_blank" rel="noopener">Panel 4</a>.</figcaption></figure>
+</div>
+
+<h3 id="wells">8.4 Six cored wells: validation</h3>
+<p>Panel 1 contours the oil saturation measured in cores from six wells. The contour bands at each well were read from the image, so they show where oil is and roughly how much, not exact saturations.</p>
+<figure><img src="figures/fig_wells.png" alt="Observed oil saturation bands and modeled profiles at wells 018, 017, 016, 015, 014 and 013"><figcaption><em>Figure 9: Oil Saturation at the Six Cored Wells.</em> Gray: observed contour band. Lines: calibrated model profiles at 10 years.</figcaption></figure>
+<h4 id="panel1table">Comparison with Panel 1</h4>
+__PANEL1_TABLE__
+<p class="tnote">Oil: the run holds more than 0.02 m of oil at the well at 10 years. The Panel 1 contours are drawn between six wells, so they support where oil is present more than how much.</p>
+<p>Observed oil reaches all six wells, from 018 at x = 11 m to 013 at x = 74 m. The calibrated runs hold all their oil at 016 and 015, inside the 30 to 52 m spill footprint. Before calibration, the base model holds the oil between 017 and 014, with none at 018 and little at 013, and more than observed at 017. Oil entrapment with a fluctuating water table shortens the lens further, to 016 and 015. The observed body is wider than the modeled one on both sides of the 30 to 52 m spill footprint, which points to the release geometry (footprint, rate, cleanup) and lateral flow along coarse layers rather than to the retention mechanisms that control the unsaturated-zone oil.</p>
+
+<h3 id="divergence">8.5 Departures from the observations</h3>
 <p>Before calibration the base model differs from borehole 015 in three ways: too little oil above the water table (mean S<sub>o</sub> 0.04 against 0.12), a lens that is too concentrated (peak 0.77 against 0.59) and a column that is too short (0.64 m against 0.92 m). Each follows from an assumption of the governing equations, not from the numerics, which the verification checks bound to a few percent.</p>
 <h4>Oil above the water table drains in uniform sand</h4>
 <p>With uniform properties and no residual, oil behind the infiltration front keeps a nonzero relative permeability, so it drains for as long as the run lasts. At unit gradient the downward oil flux is</p>
@@ -414,7 +414,7 @@ __PANEL1_TABLE__
 <p>Drainage slows sharply as S<sub>o</sub> falls, and after 10 years the unsaturated zone sits near the saturation whose drainage time equals the elapsed time, a few percent. The observed 0.12, with values of 0.1 to 0.3 persisting a decade after the spill, requires oil whose relative permeability is zero. The equations provide three ways to hold it:</p>
 <p>Residual oil (S<sub>or</sub> = 0.05) is the retention mechanism used in the calibration. The other departures, the lens shape, the lateral extent and the processes that do not explain them, are discussed in the <a href="memo.html#discussion">Memo</a>.</p>
 
-<h2 id="references">8 References</h2>
+<h2 id="references">9 References</h2>
 __REFERENCES__
 
 </main>
@@ -427,23 +427,23 @@ const R = [
  ['L_x','Lx','Section length',DEF.Lx,'m','R','Panel 1 coordinates'],
  ['z_{top}, z_{bot}','z_top, z_bot','Ground and base elevation',DEF.z_top+', '+DEF.z_bot,'m','R','Panel 2'],
  ['x_{obs}','x_obs','Observation column',DEF.x_obs,'m','R','Borehole 015, Panel 1'],
- ['k','k','Intrinsic permeability, geometric mean',DEF.k.toExponential(2),'m²','C','Calibrated (Section 7.2). Panel 2 color map: 2.8e-12, mean log10 k = -11.55'],
+ ['k','k','Intrinsic permeability, geometric mean',DEF.k.toExponential(2),'m²','C','Calibrated (Section 8.2). Panel 2 color map: 2.8e-12, mean log10 k = -11.55'],
  ['k_x/k_z','kx_kz','Anisotropy ratio',DEF.kx_kz,'-','A','Isotropic default'],
  ['n','phi','Porosity',DEF.phi,'-','R','North pool core mean[[cite:D97]]'],
  ['\\alpha','alpha_vg','van Genuchten alpha (air-water)',DEF.alpha_vg,'1/m','D','Panel 3 fit'],
  ['n_{vG}','n_vg','van Genuchten n',DEF.n_vg,'-','D','Panel 3 fit'],
  ['S_{wr}','S_wr','Residual water saturation',DEF.S_wr,'-','R','Panel 2: assumed zero'],
  ['\\rho_o','rho_o','Oil density',DEF.rho_o,'kg/m³','R','854 reported[[cite:E93]], 850 used'],
- ['\\mu_o','mu_o','Oil viscosity',DEF.mu_o,'Pa·s','C','Calibrated (Section 7.2), light crude'],
+ ['\\mu_o','mu_o','Oil viscosity',DEF.mu_o,'Pa·s','C','Calibrated (Section 8.2), light crude'],
  ['\\beta_{ow}','beta_ow','Oil-water scaling factor',DEF.beta_ow,'-','D','Panel 3 fit'],
  ['\\beta_{ao}','(derived)','Air-oil scaling factor',(DEF.beta_ow/(DEF.beta_ow-1)).toFixed(3),'-','T','Closure [2.4.8]'],
- ['V_s','V_spill','Infiltrated oil per meter width',DEF.V_spill,'m³/m','C','Calibrated (Section 7.2)'],
+ ['V_s','V_spill','Infiltrated oil per meter width',DEF.V_spill,'m³/m','C','Calibrated (Section 8.2)'],
  ['x_0, x_1','spill_x0, spill_x1','Spill footprint',DEF.spill_x0+' to '+DEF.spill_x1,'m','D','Panel 1 oil above 424 m'],
  ['t_s','t_spill_d','Release duration',DEF.t_spill_d,'d','A',''],
  ['z_{wt,0}','wt_z0','Water table at x = 0',DEF.wt_z0,'m asl','D','Panel 1'],
  ['i','wt_grad','Regional gradient',DEF.wt_grad,'-','D','Panel 1'],
  ['t_{end}','t_end_yr','Simulated time',DEF.t_end_yr,'yr','R','Sampling about 10 years after the spill'],
- ['S_{or}','S_or','Residual oil (residual oil)',DEF.S_or,'-','C','Calibrated (Section 7.2), on by default'],
+ ['S_{or}','S_or','Residual oil (residual oil)',DEF.S_or,'-','C','Calibrated (Section 8.2), on by default'],
  ['S_{tr,max}','S_trmax','Maximum trapped oil (oil entrapment)',DEF.S_trmax,'-','D','Panel 3 wetting curves start at Sw = 0.8'],
  ['A','wt_amp','Water table amplitude (water table fluctuation)',DEF.wt_amp,'m','A',''],
  ['T','wt_period_d','Fluctuation period (water table fluctuation)',DEF.wt_period_d,'d','A','Seasonal'],
