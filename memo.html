@@ -231,8 +231,13 @@ figure:has(> .fsbtn) > h2,[data-livefs] > h2{padding-right:40px}
 // Figures 6 and 7 share frame times and frame delays. Load both, then start them in the same frame so they stay in step
 (function(){
   const ims = [...document.querySelectorAll('img[data-sync]')]; if (!ims.length) return;
-  Promise.all(ims.map(im => new Promise(ok => { const p = new Image(); p.onload = p.onerror = ok; p.src = im.dataset.src; })))
-    .then(() => requestAnimationFrame(() => ims.forEach(im => { im.src = im.dataset.src; })));
+  // load each GIF once as a blob, then restart all of them together at the start of every loop (15.78 s) so decoding delays never add up
+  const LOOP = 15780;
+  Promise.all(ims.map(im => fetch(im.dataset.src).then(r => r.blob()).catch(() => null))).then(blobs => {
+    if (blobs.some(b => !b)) { ims.forEach(im => { im.src = im.dataset.src; }); return; }   // file:// without fetch: start together once
+    const start = () => requestAnimationFrame(() => ims.forEach((im, k) => { const old = im.src; im.src = URL.createObjectURL(blobs[k]); if (old.startsWith('blob:')) URL.revokeObjectURL(old); }));
+    start(); setInterval(start, LOOP);
+  });
 })();
 </script>
 </div>
