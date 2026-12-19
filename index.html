@@ -103,7 +103,7 @@ figure:has(> .fsbtn) > h2,[data-livefs] > h2{padding-right:40px}
 <header style="display:flex;flex-wrap:wrap;gap:8px 20px;align-items:baseline;justify-content:space-between">
   <div>
     <h1>LNAPL Spill Simulator</h1>
-<p class="revdate"><em>Last revised 18 December 2026, v1.46.0</em></p>
+<p class="revdate"><em>Last revised 18 December 2026, v1.46.1</em></p>
     <p class="sub">Light nonaqueous phase liquid (LNAPL) infiltration and spreading in a 2D vertical cross-section, oil and water flowing with air at atmospheric pressure, solved in your browser. Shading = oil saturation. Defaults are the Bemidji, Minnesota case study.</p>
   </div>
 
@@ -1379,8 +1379,9 @@ const CALC = {
 // solver functions on the main thread too, so the test cases call the same code as the worker
 { const sc = document.createElement('script'); sc.textContent = $('solverSrc').textContent; document.head.appendChild(sc); }
 
-const APP_VERSION = 'v1.46.0, 2026-12-18';
+const APP_VERSION = 'v1.46.1, 2026-12-18';
 const REVISIONS = [
+  ['v1.46.1','2026-12-18','Changed: Memo file list one item per line and introduction figure layout fixed. Removed: Documentation summary box.'],
   ['v1.46.0','2026-12-18','Changed: Memo text revised by the author. Method rewritten with Table 1 (calibrated parameters) and Table 2 (borehole 015 at 10 years).'],
   ['v1.45.1','2026-12-18','Changed: figure positioning on the Memo tab.'],
   ['v1.45.0','2026-12-18','Changed: Documentation simplified from 10 to 8 sections. Numerical method and numerical solution merged (Section 3), function reference and files merged (Section 6), calibration and validation reorganized into data and inputs, calibration, borehole 015, six wells (validation), verification and grid, departures (Section 7). Equations renumbered with their sections. Removed: the sensitivity analysis section, now further work around the calibrated and measured parameters.'],
