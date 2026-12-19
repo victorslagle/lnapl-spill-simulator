@@ -1,0 +1,166 @@
+{
+ "observed_column_m": {
+  "018": 0.08,
+  "017": 0.034,
+  "016": 0.405,
+  "015": 1.216,
+  "014": 0.254,
+  "013": 0.1
+ },
+ "wells": [
+  "018",
+  "017",
+  "016",
+  "015",
+  "014",
+  "013"
+ ],
+ "rows": [
+  {
+   "group": "Before calibration",
+   "label": "Base model",
+   "tiers": [],
+   "column_015": 0.641,
+   "peak_015": 0.772,
+   "rmse_015": 0.132,
+   "well_columns": {
+    "018": 0.0,
+    "017": 0.139,
+    "016": 0.574,
+    "015": 0.641,
+    "014": 0.171,
+    "013": 0.027
+   },
+   "wells_with_oil": 5,
+   "mean_column_error": 0.181
+  },
+  {
+   "group": "Before calibration",
+   "label": "+ heterogeneous permeability",
+   "tiers": [
+    4
+   ],
+   "column_015": 0.647,
+   "peak_015": 0.765,
+   "rmse_015": 0.1034,
+   "well_columns": {
+    "018": 0.0,
+    "017": 0.022,
+    "016": 0.675,
+    "015": 0.647,
+    "014": 0.062,
+    "013": 0.0
+   },
+   "wells_with_oil": 4,
+   "mean_column_error": 0.204
+  },
+  {
+   "group": "Before calibration",
+   "label": "+ heterogeneous permeability + entrapment and fluctuation",
+   "tiers": [
+    2,
+    3,
+    4
+   ],
+   "column_015": 0.893,
+   "peak_015": 0.596,
+   "rmse_015": 0.1265,
+   "well_columns": {
+    "018": 0.0,
+    "017": 0.0,
+    "016": 0.795,
+    "015": 0.893,
+    "014": 0.0,
+    "013": 0.0
+   },
+   "wells_with_oil": 2,
+   "mean_column_error": 0.197
+  },
+  {
+   "group": "Calibrated",
+   "label": "Calibrated model (residual oil)",
+   "tiers": [
+    1
+   ],
+   "column_015": 0.932,
+   "peak_015": 0.563,
+   "rmse_015": 0.0847,
+   "well_columns": {
+    "018": 0.0,
+    "017": 0.0,
+    "016": 0.882,
+    "015": 0.933,
+    "014": 0.0,
+    "013": 0.0
+   },
+   "wells_with_oil": 2,
+   "mean_column_error": 0.205
+  },
+  {
+   "group": "Calibrated",
+   "label": "+ heterogeneous permeability",
+   "tiers": [
+    1,
+    4
+   ],
+   "column_015": 0.968,
+   "peak_015": 0.478,
+   "rmse_015": 0.0977,
+   "well_columns": {
+    "018": 0.0,
+    "017": 0.0,
+    "016": 0.883,
+    "015": 0.969,
+    "014": 0.0,
+    "013": 0.0
+   },
+   "wells_with_oil": 2,
+   "mean_column_error": 0.199
+  },
+  {
+   "group": "Calibrated",
+   "label": "+ entrapment and fluctuation",
+   "tiers": [
+    1,
+    2,
+    3
+   ],
+   "column_015": 0.952,
+   "peak_015": 0.334,
+   "rmse_015": 0.0922,
+   "well_columns": {
+    "018": 0.0,
+    "017": 0.0,
+    "016": 0.902,
+    "015": 0.95,
+    "014": 0.0,
+    "013": 0.0
+   },
+   "wells_with_oil": 2,
+   "mean_column_error": 0.205
+  },
+  {
+   "group": "Calibrated",
+   "label": "All processes",
+   "tiers": [
+    1,
+    2,
+    3,
+    4
+   ],
+   "column_015": 0.97,
+   "peak_015": 0.333,
+   "rmse_015": 0.1107,
+   "well_columns": {
+    "018": 0.0,
+    "017": 0.0,
+    "016": 0.882,
+    "015": 0.97,
+    "014": 0.0,
+    "013": 0.0
+   },
+   "wells_with_oil": 2,
+   "mean_column_error": 0.199
+  }
+ ]
+}

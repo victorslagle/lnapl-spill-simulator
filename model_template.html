@@ -91,7 +91,9 @@ input.clamped{border-color:var(--obs)}
 label.tier.off{opacity:.55}
 .batch{margin:0 0 22px}.batch summary{cursor:pointer;list-style:none}.batch summary::-webkit-details-marker{display:none}
 .batch summary h2::before{content:'▸ ';color:var(--muted)}.batch[open] summary h2::before{content:'▾ '}
-.bdesc{font-size:14px;color:var(--muted);margin:6px 0 10px}.brow{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;font-size:14px;margin-bottom:10px}
+.bdesc{font-size:14px;color:var(--muted);margin:6px 0 10px}
+.bsaved{background:rgba(0,158,115,.12);border:1px solid #009E73;border-radius:6px;padding:8px 12px;font-size:14.5px;margin:0 0 10px}.bsaved .tic{color:#009E73;font-weight:bold;margin-right:6px}
+.btable tr.best td{background:rgba(0,158,115,.14)}.bsort{border:0;background:none;padding:0;min-height:0;font:inherit;font-weight:bold;color:inherit;text-decoration:underline dotted;cursor:pointer}.brow{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;font-size:14px;margin-bottom:10px}
 .btable{border-collapse:collapse;font-size:14px;width:100%}.btable th,.btable td{border-bottom:1px solid var(--line);padding:4px 8px;text-align:left}
 #runBarBottom{position:fixed;left:0;right:0;bottom:0;z-index:90;display:flex;align-items:center;gap:12px;padding:8px 16px;background:var(--panel);border-top:1px solid var(--line);font-size:14px;box-shadow:0 -2px 8px rgba(0,0,0,.08)}
 #runBarBottom[hidden],#runToast[hidden]{display:none}
@@ -256,7 +258,9 @@ button.stop:not(:disabled){background:#D55E00;border-color:#D55E00;color:#fff;fo
     <button id="batchStop" class="stop" disabled>Stop</button>
     <button id="batchSave" disabled>Download summary</button>
   </div>
-  <div class="scroll"><table class="btable"><thead><tr><th>Case</th><th>Grid</th><th>Processes</th><th>Estimate</th><th>Status</th><th>Oil column at x<sub>obs</sub> (m)</th><th>Mass error</th></tr></thead><tbody id="batchRows"></tbody></table></div>
+  <p id="batchSaved" class="bsaved" hidden></p>
+  <div class="scroll"><table class="btable"><thead><tr><th>Case</th><th>Grid</th><th>Processes</th><th>Estimate</th><th>Status</th><th>Oil column at x<sub>obs</sub> (m)</th><th><button type="button" class="bsort" data-sort="rmse" title="Sort by the borehole 015 error">Borehole 015 RMS error</button><br><small>calibration standard</small></th><th><button type="button" class="bsort" data-sort="wells" title="Sort by the number of cored wells reached">Wells with oil</button><br><small>of 6, validation</small></th><th>Mass error</th></tr></thead><tbody id="batchRows"></tbody></table></div>
+  <p class="bdesc">Borehole 015 RMS error: root mean square difference between the run's oil profile at x<sub>obs</sub> and the Panel 4 core profile. Wells with oil: cored wells (Panel 1) where the run holds more than 0.02 m of oil. Highlighted: lowest borehole 015 error. <a href="docs.html#panel1table">Panel 1 comparison</a>.</p>
 </details>
 <style>
 .pair{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:18px;margin-bottom:22px;align-items:start}
@@ -364,7 +368,8 @@ svg text{font-family:'Times New Roman',Georgia,serif;fill:var(--ink)}
 {
 const $ = id => document.getElementById(id);
 const DEF = JSON.parse($('dataDefaults').textContent);
-const DEF_TIERS = [1];   // calibrated case study: residual oil on (Documentation Section 9.6)
+const DEF_TIERS = [1];
+const SAVED_LISTS = __SAVED_LISTS__;   // built-in lists with a saved result file (data/saved)   // calibrated case study: residual oil on (Documentation Section 9.6)
 const CDEF = JSON.parse($('dataCacheDefaults').textContent);   // defaults the sensitivity cache was computed around
 const KF = JSON.parse($('dataK').textContent);
 const REF = JSON.parse($('dataRef').textContent);
@@ -686,8 +691,9 @@ const CALC = {
 // solver functions on the main thread too, so the test cases call the same code as the worker
 { const sc = document.createElement('script'); sc.textContent = $('solverSrc').textContent; document.head.appendChild(sc); }
 
-const APP_VERSION = 'v1.41.1, 2026-12-18';
+const APP_VERSION = 'v1.42.0, 2026-12-18';
 const REVISIONS = [
+  ['v1.42.0','2026-12-18','Added: All processes animation (calibrated, all four processes). Saved results: a built-in list that has been run shows its results and a download link without running it. Borehole 015 RMS error (calibration standard) and wells with oil (validation) columns in the calibration runs table, sortable, best run highlighted. Panel 1 comparison table (Documentation Section 9.5).'],
   ['v1.41.1','2026-12-18','Added: Calibrated, all processes list in the calibration runs. Removed: the three pre-calibration animations.'],
   ['v1.41.0','2026-12-18','Changed: the defaults are the calibrated case study (residual oil on, k 1.4 × 10⁻¹² m², μo 8 mPa·s, Sor 0.05, tag C), and the page opens on the calibrated run (Fine grid). Precomputed animations, Memo results, borehole 015 and six-well figures are the calibrated runs. Download summary is unavailable while a batch runs. Cancel and Stop are red while a run is active. The sensitivity cache stays valid for the settings it was computed at (the pre-calibration defaults).'],
   ['v1.40.0','2026-12-18','Added: calibration (Documentation Section 9.6, 51 browser runs): residual oil on, spill volume 8 m³/m, residual oil 0.05, permeability 1.4 × 10⁻¹² m², oil viscosity 8 mPa·s match the borehole 015 oil column, peak and unsaturated-zone oil. Heterogeneous permeability animation. Calibration set 2 and Calibrated runs lists. Time left in the bottom status bar. Changed: Batch runs renamed Model calibration and validation runs, a loaded list file shows as the selected list and the list is locked during a run, the status bar shows progress of the whole batch, the run time estimate for water table fluctuation refit to browser runs (it overestimated fine grids about eightfold).'],
@@ -1605,11 +1611,37 @@ const BATCH_LISTS = {
   sel.innerHTML = Object.entries(BATCH_LISTS).map(([k, v]) => `<option value="${k}">${esc(v.name)}</option>`).join('');
   const q8 = a => { let b = ''; for (const v of a) b += String.fromCharCode(Math.max(0, Math.min(255, Math.round(v*255)))); return btoa(b); };
   const caseP = c => { const p = Object.assign({}, DEF, c.set || {}); fixGeometry(p); return p; };
-  const draw = () => { $('batchRows').innerHTML = list.cases.map((c, i) => { const p = caseP(c), e = estimate(p, c.tiers || []), r = out && out.cases[i];
-    return `<tr><td>${esc(c.label || c.id)}</td><td>${p.nx}×${p.nz}</td><td>${(c.tiers||[]).length ? c.tiers.join(', ') : '0'}</td><td>${e ? fmtT(e) : ''}</td>`
-      + `<td id="bst${i}">${r ? (r.error ? 'failed' : 'done, ' + fmtT(r.wall_s)) : 'waiting'}</td><td>${r && r.metrics ? r.metrics.oil_column_m.toFixed(3) : ''}</td><td>${r && r.mass_balance ? r.mass_balance.oil_error_frac.toExponential(1) : ''}</td></tr>`; }).join(''); };
+  // scores: borehole 015 RMS error against the Panel 4 core profile (calibration standard), cored wells reached (Panel 1, validation)
+  const OB015 = OBS.observed_015.slice().sort((a, b) => a[0] - b[0]);
+  const interp = (x, xs, ys) => { if (x <= xs[0]) return ys[0]; for (let k = 1; k < xs.length; k++) if (x <= xs[k]) return ys[k-1] + (ys[k]-ys[k-1])*(x-xs[k-1])/(xs[k]-xs[k-1]); return ys[ys.length-1]; };
+  const scoreRun = r => { if (r.rmse_015 != null) return r; const po = r.profile_obs, zs = OB015.map(a => a[0]), ss = OB015.map(a => a[1]);
+    let e = 0; po.z.forEach((z, j) => { e += (po.So[j] - interp(z, zs, ss))**2; }); r.rmse_015 = Math.sqrt(e/po.z.length);
+    const So = dq(r.final.So), g = r.grid; r.wells_with_oil = WELLS.filter(([, x]) => { const i = Math.min(g.nx-1, Math.floor(x/g.dx)); let c = 0; for (let j = 0; j < g.nz; j++) c += So[j*g.nx + i]*g.dz; return c > 0.02; }).length;
+    return r; };
+  // saved results: the result file of a built-in list, shown when its cases match the current defaults
+  let saved = null, sortBy = null;
+  const relevant = c => { const skip = new Set(TIERS.filter(T => !(c.tiers || []).includes(T.t)).flatMap(T => [T.p, T.p2].filter(Boolean).map(q => q.id))); return allQ.map(q => q.id).filter(id => !skip.has(id)).concat(['nx', 'nz']); };
+  const matches = (c, s) => s && !s.error && JSON.stringify((c.tiers||[]).slice().sort()) === JSON.stringify((s.tiers||[]).slice().sort())
+    && relevant(c).every(id => { const a = caseP(c)[id], b = s.params[id]; return Math.abs(a - b) <= 1e-6*Math.abs(a) + 1e-300; });
+  const showSaved = () => { const key = sel.value, note = $('batchSaved'); saved = null; note.hidden = true;
+    if (!SAVED_LISTS.includes(key)) return draw();
+    loadData('saved_' + key, 'data/saved/' + key).then(s => { if (sel.value !== key) return;
+      if (s.cases.length !== list.cases.length || !list.cases.every((c, i) => matches(c, s.cases[i]))) return draw();
+      saved = s; const d = new Date(s.finished || s.started).toLocaleDateString('en-US', {day: 'numeric', month: 'short', year: 'numeric'});
+      note.innerHTML = `<span class="tic" aria-hidden="true">✓</span>Already run on ${d} (${esc(String(s.app).split(',')[0])}), ${s.cases.length} of ${s.cases.length} cases. Results are below. <a href="${s.file}" download>Download results</a>. Start batch runs it again in this browser.`;
+      note.hidden = false; draw(); }).catch(() => draw()); };
+  const draw = () => { const R = list.cases.map((c, i) => { const live = out && out.cases[i], r = live || (saved && saved.cases[i]);
+      if (live && live.metrics && live.final) scoreRun(live); return {c, i, r, live}; });
+    const ok = R.filter(x => x.r && x.r.rmse_015 != null), best = ok.length > 1 ? Math.min(...ok.map(x => x.r.rmse_015)) : null;
+    if (sortBy === 'rmse') R.sort((a, b) => (a.r?.rmse_015 ?? 9) - (b.r?.rmse_015 ?? 9));
+    if (sortBy === 'wells') R.sort((a, b) => (b.r?.wells_with_oil ?? -1) - (a.r?.wells_with_oil ?? -1) || (a.r?.rmse_015 ?? 9) - (b.r?.rmse_015 ?? 9));
+    $('batchRows').innerHTML = R.map(({c, i, r, live}) => { const p = caseP(c), e = estimate(p, c.tiers || []);
+    return `<tr${best != null && r && r.rmse_015 === best ? ' class="best"' : ''}><td>${esc(c.label || c.id)}</td><td>${p.nx}×${p.nz}</td><td>${(c.tiers||[]).length ? c.tiers.join(', ') : '0'}</td><td>${e ? fmtT(e) : ''}</td>`
+      + `<td id="bst${i}">${r ? (r.error ? 'failed' : (live ? 'done, ' : 'saved, ') + fmtT(r.wall_s)) : 'waiting'}</td><td>${r && r.metrics ? r.metrics.oil_column_m.toFixed(3) : ''}</td>`
+      + `<td>${r && r.rmse_015 != null ? r.rmse_015.toFixed(3) : ''}</td><td>${r && r.wells_with_oil != null ? r.wells_with_oil : ''}</td><td>${r && r.mass_balance ? r.mass_balance.oil_error_frac.toExponential(1) : ''}</td></tr>`; }).join(''); };
+  document.querySelectorAll('.bsort').forEach(b => b.onclick = () => { sortBy = sortBy === b.dataset.sort ? null : b.dataset.sort; draw(); });
   const lockList = on => { sel.disabled = on; $('batchFile').disabled = on; };
-  sel.onchange = () => { list = sel.value === 'loaded' ? loaded : BATCH_LISTS[sel.value]; out = null; draw(); };
+  sel.onchange = () => { list = sel.value === 'loaded' ? loaded : BATCH_LISTS[sel.value]; out = null; showSaved(); };
   let loaded = null;
   $('batchFile').onchange = async e => { const f = e.target.files[0]; if (!f) return;
     try { const j = JSON.parse(await f.text()); if (!Array.isArray(j.cases)) throw new Error('no cases array');
@@ -1640,6 +1672,7 @@ const BATCH_LISTS = {
   $('batchStart').onclick = async () => {
     if (bw) bw.terminate(); bw = new Worker(workerURL); stop = false;
     out = {format: 'lnapl-batch-1', app: APP_VERSION, list: list.name, started: new Date().toISOString(), user_agent: navigator.userAgent, cases: []};
+    saved = null; $('batchSaved').hidden = true;
     ests = list.cases.map(c => estimate(caseP(c), c.tiers || []) || 60);
     lockList(true); $('batchStart').disabled = true; $('batchStop').disabled = false; $('batchSave').disabled = true; draw(); RunUI.start('Batch running');
     for (let i = 0; i < list.cases.length && !stop; i++) { const c = list.cases[i], p = caseP(c), tiers = (c.tiers || []).slice().sort();
@@ -1654,7 +1687,7 @@ const BATCH_LISTS = {
   $('batchStop').onclick = () => { if (!stop) RunUI.stop(); stop = true; lockList(false); if (bw) { bw.terminate(); bw = null; } $('batchStart').disabled = false; $('batchStop').disabled = true; $('batchSave').disabled = !(out && out.cases.length); draw(); };
   $('batchSave').onclick = () => { if (!out) return; const stamp = new Date().toISOString().slice(0,16).replace(/[:T]/g,'');
     saveFile(`lnapl_batch_${stamp}.json`, new Blob([JSON.stringify(out)], {type: 'application/json'})); };
-  $('batchCard').addEventListener('toggle', draw); setTimeout(draw, 1500);
+  $('batchCard').addEventListener('toggle', draw); setTimeout(showSaved, 1500);
 })();
 async function saveFile(name, data){
   const dl = await DLCAP;

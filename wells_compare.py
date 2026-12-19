@@ -91,8 +91,8 @@ def load_runs(extra):
     # the calibrated runs (data/batch_calibrated.json) and any batch files given on the command line
     runs = []
     style = {"cal_base_anim": ("Calibrated model", "#0072B2", "-"), "cal_het_anim": ("+ heterogeneous permeability", "#E69F00", "--"),
-             "cal_ef_anim": ("+ entrapment and fluctuation", "#CC79A7", "-.")}
-    for f in [os.path.join(H, "data", "batch_calibrated.json")] + list(extra):
+             "cal_ef_anim": ("+ entrapment and fluctuation", "#CC79A7", "-."), "cal_all_anim": ("All processes", "#009E73", ":")}
+    for f in [os.path.join(H, "data", "batch_calibrated.json"), os.path.join(H, "data", "batch_calibrated_all.json")] + list(extra):
         for c in json.load(open(f)).get("cases", []):
             if c.get("error") or "final" not in c: continue
             lab, col, ls = style.get(c["id"], (c.get("label") or c["id"], None, "-"))

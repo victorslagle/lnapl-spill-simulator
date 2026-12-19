@@ -2,6 +2,10 @@
 
 All notable changes to the LNAPL Spill Simulator. Versions follow semantic versioning (MAJOR.MINOR.PATCH): MINOR for new features and model changes, PATCH for fixes. Each version from v1.29.0 on has a git tag and a GitHub release.
 
+## v1.42.0 (2026-12-18)
+
+Added: All processes animation (calibrated, all four processes). Saved results: a built-in list that has been run shows its results and a download link without running it. Borehole 015 RMS error (calibration standard) and wells with oil (validation) columns in the calibration runs table, sortable, best run highlighted. Panel 1 comparison table (Documentation Section 9.5).
+
 ## v1.41.1 (2026-12-18)
 
 Added: Calibrated, all processes list in the calibration runs. Removed: the three pre-calibration animations.

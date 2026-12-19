@@ -1,0 +1,6 @@
+{
+ "calib1": {"file": "data/batch_calibration1.json"},
+ "calib2": {"file": "data/batch_calibration2.json"},
+ "calibrated": {"file": "data/batch_calibrated.json"},
+ "calibrated_all": {"file": "data/batch_calibrated_all.json"}
+}

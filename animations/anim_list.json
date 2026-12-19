@@ -13,5 +13,10 @@
   "id": "cal_ef",
   "label": "+ entrapment and fluctuating water table",
   "title": "Calibrated model with oil entrapment and a 0.5 m seasonal water table, 50 by 100 grid"
+ },
+ {
+  "id": "cal_all",
+  "label": "All processes",
+  "title": "Calibrated model with heterogeneous permeability, oil entrapment and a fluctuating water table, 50 by 100 grid"
  }
 ]

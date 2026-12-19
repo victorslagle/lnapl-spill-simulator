@@ -50,6 +50,8 @@ figcaption em{color:var(--ink)}
 .alignrow figure{margin:0;flex:0 0 auto;width:min-content}.alignrow img{height:300px;width:auto;max-width:none}
 @media(max-width:700px){.alignrow img{height:auto}}
 figcaption em{color:var(--ink)}
+.p1t .grp td{font-weight:bold;background:var(--panel);font-size:13.5px}.p1t .best td{background:rgba(0,158,115,.14)}.p1t .obs td{font-style:italic}.p1t td:not(:first-child),.p1t th:not(:first-child){text-align:right}
+.tnote{font-size:14px;color:var(--muted)}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -476,20 +478,14 @@ figcaption em{color:var(--ink)}
 <h3 id="wells">9.5 Six cored wells</h3>
 <p>Panel 1 contours the oil saturation measured in cores from six wells. Each well's column was classified into the contour bands (below 0.1, 0.1 to 0.2, 0.2 to 0.3, 0.3 to 0.5, above 0.5) over its cored length and integrated at the band midpoints. At borehole 015 this gives 1.22 m against 0.92 m from the core data (Figure 5), so band estimates run about 30% high and are best read as the lateral distribution of oil.</p>
 <figure><img src="figures/fig_wells.png" alt="Observed oil saturation bands and modeled profiles at wells 018, 017, 016, 015, 014 and 013"><figcaption><em>Figure 9: Oil Saturation at the Six Cored Wells.</em> Gray: observed contour band. Lines: calibrated model profiles at 10 years.</figcaption></figure>
-<div class="scroll"><table class="stack symhead"><thead><tr><th>Oil column (m)</th><th>018</th><th>017</th><th>016</th><th>015</th><th>014</th><th>013</th></tr></thead><tbody>
-<tr><td>Observed (band estimate)</td><td>0.08</td><td>0.03</td><td>0.41</td><td>1.22</td><td>0.25</td><td>0.10</td></tr>
-<tr><td><strong>Calibrated model, 50 × 100</strong></td><td>0.00</td><td>0.00</td><td>0.88</td><td>0.93</td><td>0.00</td><td>0.00</td></tr>
-<tr><td>Calibrated + heterogeneous permeability</td><td>0.00</td><td>0.00</td><td>0.88</td><td>0.97</td><td>0.00</td><td>0.00</td></tr>
-<tr><td>Calibrated + entrapment and fluctuation</td><td>0.00</td><td>0.00</td><td>0.90</td><td>0.95</td><td>0.00</td><td>0.00</td></tr>
-<tr><td>Before calibration: base model, 50 × 100</td><td>0.00</td><td>0.14</td><td>0.57</td><td>0.64</td><td>0.17</td><td>0.03</td></tr>
-<tr><td>Before calibration: entrapment and fluctuation, 50 × 50</td><td>0.00</td><td>0.00</td><td>0.78</td><td>0.84</td><td>0.00</td><td>0.00</td></tr>
-<tr><td>Before calibration: heterogeneous permeability, 50 × 50</td><td>0.00</td><td>0.02</td><td>0.73</td><td>0.60</td><td>0.09</td><td>0.00</td></tr>
-</tbody></table></div>
+<h4 id="panel1table">Comparison with Panel 1</h4>
+__PANEL1_TABLE__
+<p class="tnote">Oil column (m) at each well at 10 years, 50 × 100 grid. Wells with oil: column above 0.02 m. Borehole 015 RMS error: root mean square difference from the Panel 4 core profile. Borehole 015 is the calibration standard (Section 9.6), and the six Panel 1 wells are the validation. Highlighted: lowest borehole 015 error.</p>
 <p>Observed oil reaches all six wells, from 018 at x = 11 m to 013 at x = 74 m. The calibrated runs hold all their oil at 016 and 015, inside the 30 to 52 m spill footprint. Before calibration, the base model holds the oil between 017 and 014, with none at 018 and little at 013, and more than observed at 017. Oil entrapment with a fluctuating water table shortens the lens further, to 016 and 015. The observed body is wider than the modeled one on both sides of the 30 to 52 m spill footprint, which points to the release geometry (footprint, rate, cleanup) and lateral flow along coarse layers rather than to the retention mechanisms that control the unsaturated-zone oil.</p>
 
 <h3 id="calibration">9.6 Calibration targets</h3>
 <p>The profile at borehole 015 is summarized by four numbers, shown under the profile plot: integrated oil <span class="m">\int S_o\,dz</span> over 420 to 430 m, peak oil saturation, peak elevation, and mean oil saturation above 424.2 m (the unsaturated zone). Observed: 0.92 m, 0.59, 423.4 m, 0.12. Essaid uniform simulation: 0.61 m, 0.83, 423.8 m, 0.00. Base model default: 0.66 m, 0.71, 423.5 m, 0.04. Multiplying <span class="m">\int S_o\,dz</span> by porosity gives oil volume per unit area.</p>
-<p>The spill volume per meter of width is not known, so it is a calibration parameter (A1, A8). Permeability and oil viscosity, the other two parameters ranked first by the sensitivity analysis, were varied with it.</p>
+<p>Borehole 015 is the calibration standard: its Panel 4 profile is the only one cored at full vertical resolution, so the model is fitted to it, and the six Panel 1 wells (<a href="#panel1table">Section 9.5</a>) are kept for validation. The spill volume per meter of width is not known, so it is a calibration parameter (A1, A8). Permeability and oil viscosity, the other two parameters ranked first by the sensitivity analysis, were varied with it.</p>
 <h4 id="calruns">Calibration runs</h4>
 <p>Set 1 (27 runs, base model, 50 × 100): V<sub>s</sub> 6, 8 or 10 m³/m, k 1.4, 2.8 or 5.6 × 10<sup>−12</sup> m², μ<sub>o</sub> 3, 5 or 8 mPa·s. No combination matches the profile. Every run holds the oil in a lens 0.5 to 0.9 m thick at the water table, so matching the oil column raises the peak to 0.84. The base model drains the unsaturated zone, where the observed profile holds about 70% of the oil.</p>
 <p>Set 2 (24 runs, residual oil on, μ<sub>o</sub> 8 mPa·s): V<sub>s</sub> 6, 8, 10 or 12 m³/m, S<sub>or</sub> 0.05, 0.10 or 0.15, k 1.4 or 2.8 × 10<sup>−12</sup> m². V<sub>s</sub> = 8 m³/m, S<sub>or</sub> = 0.05, k = 1.4 × 10<sup>−12</sup> m² matches all four targets.</p>

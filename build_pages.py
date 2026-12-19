@@ -27,6 +27,7 @@ def build_model():
         obs[k] = [[round(a, 3), round(b, 3)] for a, b in obs[k]]
     rep = {'/*__SOLVER__*/': solver,
            '__DEFAULTS__': json.dumps(jload('defaults.json')),
+           '__SAVED_LISTS__': json.dumps(list(jload('data/saved/index.json'))),
            '__CACHE_DEFAULTS__': json.dumps(jload('sensitivity/cache_defaults.json')),
            '__KFIELD__': json.dumps(jload('data/panel2_logk_grid.json'), separators=(',', ':')),
            '__REFRUN__': json.dumps(ref, separators=(',', ':')),
@@ -102,7 +103,7 @@ def build_docs():
     t = t.replace('__SENS_HTML__', open(sp).read() if os.path.exists(sp) else '')
     rep = {'__IMG_P2__': b64('usgs_panel2_k_map.jpg'), '__IMG_P3__': b64('usgs_panel3_capillary.jpg'),
            '__FIG_V2__': b64png('figures/fig_V2_buckley_leverett.png'), '__FIG_FIT__': b64png('figures/fig_panel3_fit.png'),
-           '__FIG_TORNADO__': b64png('figures/fig_sensitivity_tornado.png'), '__V4__': v4_text()}
+           '__FIG_TORNADO__': b64png('figures/fig_sensitivity_tornado.png'), '__V4__': v4_text(), '__PANEL1_TABLE__': panel1_table()}
     for k, v in rep.items(): t = t.replace(k, v)
     t = number_figures(t)
     t = make_toc(t)
@@ -151,6 +152,25 @@ def number_figures(t):
         n[0] += 1
         return '<em>Figure %d:' % n[0]
     return re.sub(r'<em>Figure \d+:', f, t)
+
+
+def panel1_table():
+    # six-well table, one row per run, from make_saved_results.py
+    j = jload('data/panel1_comparison.json'); W = j['wells']; oc = j['observed_column_m']
+    xs = {'018': 11, '017': 22, '016': 33, '015': 47, '014': 65, '013': 74}
+    best = min(r['rmse_015'] for r in j['rows'])
+    h = ['<div class="scroll"><table class="stack symhead p1t"><thead><tr><th>Run</th>' + ''.join(f'<th>{w}<br><small>x = {xs[w]} m</small></th>' for w in W)
+         + '<th>Wells with oil</th><th>Mean column error (m)</th><th>Borehole 015 RMS error<br><small>calibration standard</small></th></tr></thead><tbody>',
+         '<tr class="obs"><td>Observed (Panel 1 band estimate)</td>' + ''.join(f'<td>{oc[w]:.2f}</td>' for w in W) + '<td>6 of 6</td><td></td><td></td></tr>']
+    grp = None
+    for r in j['rows']:
+        if r['group'] != grp:
+            grp = r['group']; h.append(f'<tr class="grp"><td colspan="{len(W) + 4}">{grp}</td></tr>')
+        cls = ' class="best"' if r['rmse_015'] == best else ''
+        h.append(f'<tr{cls}><td>{r["label"]}</td>' + ''.join(f'<td>{r["well_columns"][w]:.2f}</td>' for w in W)
+                 + f'<td>{r["wells_with_oil"]}</td><td>{r["mean_column_error"]:.2f}</td><td>{r["rmse_015"]:.3f}</td></tr>')
+    h.append('</tbody></table></div>')
+    return '\n'.join(h)
 
 
 def redirect(old, new, anchor):
