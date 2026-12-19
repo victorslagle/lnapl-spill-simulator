@@ -1,36 +1,49 @@
-"""make_profile_fig.py: borehole 015 profile figure drawn on the same elevation scale as USGS Panel 4,
-so the two images line up when shown at the same height (results page).
-Panel 4 image: 467 px tall, 430 m at row 14, 420 m at row 422 (40.8 px per m)."""
+"""make_profile_fig.py: borehole 015 profiles laid out like USGS Panel 4 (one panel per simulation, observed at right),
+on the same elevation scale as the Panel 4 image so the two figures line up at the same height.
+Panel 4 image: 467 px tall, 430 m at row 14, 420 m at row 422 (40.8 px per m).
+Writes figures/fig_profile_015.png (this model's calibrated runs) and figures/fig_profile_015_usgs.png
+(the three digitized USGS simulations redrawn on the same axes)."""
 import json, os
 import numpy as np
 import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
+
 H = os.path.dirname(os.path.abspath(__file__))
 P4_H, R430, R420 = 467, 14, 422
 plt.rcParams.update({"font.family": "serif", "font.serif": ["Times New Roman", "DejaVu Serif"], "font.size": 10})
-ref = json.load(open(os.path.join(H, "reference_run.json")))
 d = json.load(open(os.path.join(H, "data", "panel4_profiles_digitized.json")))
-o, u = np.array(d["observed_015"]), np.array(d["essaid_uniform_015"])
-fig = plt.figure(figsize=(5.6, P4_H / 100), dpi=200, facecolor="#FAF9F6")
-bottom = (P4_H - R420) / P4_H; top = (P4_H - R430) / P4_H
-ax = fig.add_axes([0.13, bottom, 0.40, top - bottom], facecolor="#FAF9F6")
-ax.fill_betweenx(o[:, 0], 0, o[:, 1], color="#D55E00", alpha=0.35, step="mid", label="Observed")
-ax.plot(u[:, 1], u[:, 0], color="#56B4E9", lw=1.2, label="USGS uniform simulation")
-pr = ref["profile_obs"]
-ax.plot(pr["So"], pr["z"], color="#5F5E5A", lw=1.0, ls=":", label="Base model, before calibration")
+obs = np.array(d["observed_015"])
 cal = {c["id"]: c for f in ("batch_calibrated.json", "batch_calibrated_all.json") for c in json.load(open(os.path.join(H, "data", f)))["cases"]}
-for cid, col, ls, lab in [("cal_base_anim", "#0072B2", "-", "Calibrated model"), ("cal_het_anim", "#E69F00", "--", "+ heterogeneous permeability"),
-                          ("cal_ef_anim", "#CC79A7", "-.", "+ entrapment and fluctuation"),
-                          ("cal_all_anim", "#009E73", (0, (1, 1)), "All processes")]:
-    p = cal[cid]["profile_obs"]; ax.plot(p["So"], p["z"], color=col, ls=ls, lw=1.5, label=lab)
-ax.set_xlim(0, 1); ax.set_ylim(420, 430)
-ax.set_xlabel("Oil saturation, $S_o$ (-)", labelpad=2); ax.set_ylabel("Elevation (m above sea level)")
-ax.legend(frameon=False, fontsize=7.5, loc="upper left", bbox_to_anchor=(1.02, 1.0))
-import sys; sys.path.insert(0, "/tmp/ptools")
-try:
-    from fig_overlap_check import check_overlaps; check_overlaps(fig)
-except ImportError:
-    pass
-fig.savefig(os.path.join(H, "figures", "fig_profile_015.png"), dpi=200, facecolor="#FAF9F6")
-print("figures/fig_profile_015.png", fig.get_size_inches() * 200)
+
+
+def figure(panels, fname, fill):
+    n = len(panels) + 1
+    fig = plt.figure(figsize=(1.35 * n + 0.75, P4_H / 100), dpi=200, facecolor="#FAF9F6")
+    bottom = (P4_H - R420) / P4_H; top = (P4_H - R430) / P4_H
+    left, w, gap = 0.55 / (1.35 * n + 0.75), 1.25 / (1.35 * n + 0.75), 0.10 / (1.35 * n + 0.75)
+    for k, (title, z, s) in enumerate(panels + [("Observed,\nborehole 015", obs[:, 0], obs[:, 1])]):
+        ax = fig.add_axes([left + k * (w + gap), bottom, w, top - bottom], facecolor="#FAF9F6")
+        last = k == n - 1
+        if not last:   # observed profile as a thin outline for reference
+            ax.plot(obs[:, 1], obs[:, 0], color="#5F5E5A", lw=0.6, drawstyle="steps-mid", alpha=0.8)
+        ax.fill_betweenx(z, 0, s, color="#D55E00" if last else fill, alpha=0.75, lw=0, step="mid")
+        ax.axhline(423.4, color="#5F5E5A", lw=0.5, ls=":")
+        ax.set_xlim(0, 1); ax.set_ylim(420, 430); ax.set_xticks([0, 0.5]); ax.set_xticks([1], minor=True)
+        ax.tick_params(labelsize=8.5)
+        if k: ax.set_yticklabels([])
+        else: ax.set_ylabel("Elevation (m above sea level)", fontsize=9)
+        ax.text(0.06, 0.02, title, transform=ax.transAxes, va="bottom", fontsize=8.5, linespacing=1.1)   # titles in the empty band below the oil
+    fig.text(left + (n * (w + gap) - gap) / 2, 0.005, "Oil saturation, $S_o$ (-)", ha="center", va="bottom", fontsize=9)
+    fig.savefig(os.path.join(H, "figures", fname), dpi=200, facecolor="#FAF9F6")
+    print("figures/" + fname, fig.get_size_inches() * 200)
+
+
+ours = []
+for cid, title in [("cal_base_anim", "Calibrated model\n(residual oil)"), ("cal_het_anim", "+ heterogeneous\npermeability"),
+                   ("cal_ef_anim", "+ entrapment and\nfluctuation"), ("cal_all_anim", "All processes")]:
+    p = cal[cid]["profile_obs"]; ours.append((title, np.array(p["z"]), np.array(p["So"])))
+figure(ours, "fig_profile_015.png", "#0072B2")
+usgs = [(t, np.array(d[k])[:, 0], np.array(d[k])[:, 1]) for k, t in [("essaid_uniform_015", "USGS: uniform"),
+        ("essaid_het_015", "USGS: heterogeneous"), ("essaid_het_hyst_015", "USGS: heterogeneous\n+ hysteresis")]]
+figure(usgs, "fig_profile_015_usgs.png", "#CC79A7")

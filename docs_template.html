@@ -52,6 +52,7 @@ figcaption em{color:var(--ink)}
 figcaption em{color:var(--ink)}
 .p1t .grp td{font-weight:bold;background:var(--panel);font-size:13.5px}.p1t .best td{background:rgba(0,158,115,.14)}.p1t .obs td{font-style:italic}.p1t td:not(:first-child),.p1t th:not(:first-child){text-align:right}
 .tnote{font-size:14px;color:var(--muted)}
+table .grp td{font-weight:bold;background:var(--panel);font-size:13.5px}table tr.best td{background:rgba(0,158,115,.14)}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -462,21 +463,31 @@ figcaption em{color:var(--ink)}
 <div class="scroll"><table class="stack" id="ptable"><thead><tr><th>Symbol</th><th>Code name</th><th>Meaning</th><th>Default</th><th>Units</th><th>Label</th><th>Basis</th></tr></thead><tbody></tbody></table></div>
 
 <h3 id="borehole">9.4 Borehole 015 comparison</h3>
-<p>The base model reproduces the lens: its peak sits within 0.1 m of the observed peak and its column is 30% short. The 50 × 100 row (0.1 m cells) is the reported result, about 3% from grid-converged. Every run misses the 0.1 to 0.3 oil saturation observed between 424 and 430 m.</p>
-<div class="scroll"><table class="stack"><thead><tr><th>Profile</th><th>Oil column (m)</th><th>Peak S<sub>o</sub></th><th>Peak at (m)</th><th>Mean S<sub>o</sub> above 424.2 m</th></tr></thead><tbody>
-<tr><td>Observed (USGS Panel 4)</td><td>0.92</td><td>0.59</td><td>423.4</td><td>0.12</td></tr>
-<tr><td>USGS uniform simulation (Essaid et al. 1993)</td><td>0.61</td><td>0.83</td><td>423.8</td><td>0.00</td></tr>
-<tr><td>Base model, 50 × 50</td><td>0.66</td><td>0.71</td><td>423.5</td><td>0.04</td></tr>
-<tr><td><strong>Base model, 50 × 100 (reported)</strong></td><td>0.64</td><td>0.77</td><td>423.45</td><td>0.04</td></tr>
-<tr><td>Entrapment and water table fluctuation, 50 × 50</td><td>0.84</td><td>0.72</td><td>423.1</td><td>0.05</td></tr>
+<p>Borehole 015 is the calibration standard (Section 9.6). Panel 4 shows three USGS simulations beside the observed profile: uniform mean properties, heterogeneity without hysteresis, and heterogeneity with hysteresis (Essaid et al., 1993). All three were digitized and are compared here with this model's runs on the same measures. The USGS runs are built on the measured site properties. The calibrated runs below were fitted to this profile, so their error here measures the fit, not predictive skill. Predictive skill is tested against data not used in the fit: the six Panel 1 wells (Section 9.5).</p>
+<div class="scroll"><table class="stack"><thead><tr><th>Profile</th><th>Oil column (m)</th><th>Peak S<sub>o</sub></th><th>Peak at (m)</th><th>Mean S<sub>o</sub> above 424.2 m</th><th>RMS error</th></tr></thead><tbody>
+<tr><td>Observed (USGS Panel 4)</td><td>0.92</td><td>0.59</td><td>423.4</td><td>0.12</td><td></td></tr>
+<tr class="grp"><td colspan="6">USGS simulations (Essaid et al., 1993)</td></tr>
+<tr><td>Uniform mean properties</td><td>0.61</td><td>0.83</td><td>423.8</td><td>0.00</td><td>0.151</td></tr>
+<tr><td>Heterogeneity, no hysteresis</td><td>0.42</td><td>0.89</td><td>423.8</td><td>0.00</td><td>0.144</td></tr>
+<tr><td>Heterogeneity and hysteresis</td><td>0.59</td><td>0.90</td><td>423.7</td><td>0.02</td><td>0.142</td></tr>
+<tr class="grp"><td colspan="6">This model, 50 × 100, not fitted to this profile</td></tr>
+<tr><td>Base model before calibration</td><td>0.64</td><td>0.77</td><td>423.45</td><td>0.04</td><td>0.132</td></tr>
+<tr class="grp"><td colspan="6">This model, 50 × 100, fitted to this profile (Section 9.6)</td></tr>
+<tr><td>Calibrated model (residual oil)</td><td>0.93</td><td>0.56</td><td>423.45</td><td>0.12</td><td>0.085</td></tr>
+<tr><td>+ heterogeneous permeability</td><td>0.97</td><td>0.48</td><td>423.55</td><td>0.14</td><td>0.098</td></tr>
+<tr><td>+ entrapment and fluctuation</td><td>0.95</td><td>0.33</td><td>423.15</td><td>0.12</td><td>0.092</td></tr>
+<tr><td>All processes</td><td>0.97</td><td>0.33</td><td>425.05</td><td>0.14</td><td>0.111</td></tr>
 </tbody></table></div>
+<p class="tnote">RMS error: root mean square difference from the observed profile over 420 to 430 m. Oil column: <span class="m">\int S_o\,dz</span> at the digitized resolution. Digitized saturations are within about ±0.02.</p>
+<p>Unfitted, this model's base run and the USGS uniform run are comparable (RMS 0.132 and 0.151): both drain the unsaturated zone and over-concentrate the lens. The USGS simulations hold almost no oil above the water table and concentrate it in a lens that peaks at 0.83 to 0.90. Their heterogeneous runs place separate lenses below the water table, at about 422.5 and 423 m, where the observed profile also has oil. The calibrated runs match the unsaturated-zone oil and the peak height through residual oil and fitted parameters: permeability half the Panel 2 value and a viscosity at the top of the tested range. These values likely compensate for processes and geometry the model leaves out, and the same runs reach only 2 of the 6 cored wells. None of them forms the lenses below the water table. Before calibration, the base model reproduces the lens position within 0.1 m and has a column 30% short.</p>
 <div class="alignrow">
-<figure><img src="figures/fig_profile_015.png" alt="Oil saturation profile at borehole 015: observed, USGS uniform simulation and this model"><figcaption><em>Figure 4: Simulated Oil Saturation Profile, Borehole 015.</em> The calibrated runs (50 × 100) and the base model before calibration (50 × 50) against the digitized Panel 4 profiles.</figcaption></figure>
-<figure><img src="assets/usgs_panel4_profiles.jpg" alt="USGS Panel 4 simulated and observed oil saturation profiles at borehole 015"><figcaption><em>Figure 5: Published Oil Saturation Profiles, Borehole 015 (USGS Panel 4).</em> USGS simulations (left three) and the observed profile (right). <a href="https://mn.water.usgs.gov/projects/bemidji/results/panel4.html" target="_blank" rel="noopener">Panel 4 of 4</a>.</figcaption></figure>
+<figure><img src="figures/fig_profile_015.png" alt="Oil saturation profiles at borehole 015: the four calibrated runs and the observed profile"><figcaption><em>Figure 4: Simulated Oil Saturation Profiles, Borehole 015.</em> Calibrated runs (blue) and the observed profile (orange, gray outline in each panel), laid out like Panel 4.</figcaption></figure>
+<figure><img src="figures/fig_profile_015_usgs.png" alt="The three USGS simulations at borehole 015, digitized and redrawn"><figcaption><em>Figure 5: USGS Simulations, Borehole 015 (digitized from Panel 4).</em> Same axes as the calibrated runs at left.</figcaption></figure>
+<figure><img src="assets/usgs_panel4_profiles.jpg" alt="USGS Panel 4 simulated and observed oil saturation profiles at borehole 015"><figcaption><em>Figure 6: Published Oil Saturation Profiles, Borehole 015 (USGS Panel 4).</em> <a href="https://mn.water.usgs.gov/projects/bemidji/results/panel4.html" target="_blank" rel="noopener">Panel 4</a>.</figcaption></figure>
 </div>
 
 <h3 id="wells">9.5 Six cored wells</h3>
-<p>Panel 1 contours the oil saturation measured in cores from six wells. Each well's column was classified into the contour bands (below 0.1, 0.1 to 0.2, 0.2 to 0.3, 0.3 to 0.5, above 0.5) over its cored length and integrated at the band midpoints. At borehole 015 this gives 1.22 m against 0.92 m from the core data (Figure 5), so band estimates run about 30% high and are best read as the lateral distribution of oil.</p>
+<p>Panel 1 contours the oil saturation measured in cores from six wells. Each well's column was classified into the contour bands (below 0.1, 0.1 to 0.2, 0.2 to 0.3, 0.3 to 0.5, above 0.5) over its cored length and integrated at the band midpoints. At borehole 015 this gives 1.22 m against 0.92 m from the core data (Panel 4), so band estimates run about 30% high and are best read as the lateral distribution of oil.</p>
 <figure><img src="figures/fig_wells.png" alt="Observed oil saturation bands and modeled profiles at wells 018, 017, 016, 015, 014 and 013"><figcaption><em>Figure 9: Oil Saturation at the Six Cored Wells.</em> Gray: observed contour band. Lines: calibrated model profiles at 10 years.</figcaption></figure>
 <h4 id="panel1table">Comparison with Panel 1</h4>
 __PANEL1_TABLE__
@@ -541,7 +552,7 @@ __PANEL1_TABLE__
 <div class="eq md">n \sum_{\text{cells}} S_o\,\Delta x\,\Delta z = V_s = 8\ \text{m}^3/\text{m} \tag*{[C.8]}</div>
 <p>Model: 8.000011 m³/m, relative error 1.4 × 10<sup>−6</sup> (V3).</p>
 <p><strong>H7. Water mass</strong> (same assumptions, water may cross the side boundaries). The change in stored water must equal the net inflow through the sides. Model: storage change −4.38625 m³/m, net inflow −4.38624 m³/m, relative difference 1.5 × 10<sup>−6</sup>. The oil pushed 4.39 m³/m of water out through the sides. The other 3.61 m³/m of oil filled pore space that held air.</p>
-<p><strong>H8. Oil-water displacement front</strong> (Buckley-Leverett, capillarity negligible). The Welge tangent construction gives the front at 5.000 m. Model (V2, 200 cells of 0.05 m): 5.125 m, 2.5%, about two cells (Figure 4).</p>
+<p><strong>H8. Oil-water displacement front</strong> (Buckley-Leverett, capillarity negligible). The Welge tangent construction gives the front at 5.000 m. Model (V2, 200 cells of 0.05 m): 5.125 m, 2.5%, about two cells (Figure 12).</p>
 <p><strong>H9. Lens size consistency</strong> (order of magnitude). If the 8 m³/m sat in a lens as thick as the oil column at borehole 015, its length would be</p>
 <div class="eq md">L_{\text{eff}} = \frac{V_s}{n\int S_o\,dz} = \frac{8\ \text{m}^3/\text{m}}{(0.38)(0.664\ \text{m})} = 31.7\ \text{m} \tag*{[C.9]}</div>
 <p>Units: (m³/m)/m = m. The model lens is 52 m long, so its average thickness is 61% of the thickness at 015. A lens that thins toward its edges gives 50% (triangular) to 67% (parabolic), so the shape is consistent.</p>
@@ -579,12 +590,12 @@ __PANEL1_TABLE__
 <p>Drainage slows sharply as S<sub>o</sub> falls, and after 10 years the unsaturated zone sits near the saturation whose drainage time equals the elapsed time, a few percent. The observed 0.12, with values of 0.1 to 0.3 persisting a decade after the spill, requires oil whose relative permeability is zero. The equations provide three ways to hold it:</p>
 <ul>
 <li><strong>Residual oil.</strong> Oil left as disconnected ganglia behind a draining front cannot flow [5.1.1]. This is a property of drainage, so a residual that applies only after a cell has drained, with a lower value against air than against water, is the physically consistent form. The single S<sub>or</sub> used here applies from first invasion and stops the infiltrating oil instead (Limitations of the case study inputs).</li>
-<li><strong>Capillary barriers.</strong> Finer layers have a higher entry pressure. By Miller-Miller scaling [5.1.4], a layer ten times less permeable has α lower by <span class="m">\sqrt{10} \approx 3.2</span>, so its entry head <span class="m">1/\alpha</span> rises from about 0.16 m to about 0.5 m. Oil perches above such a layer until its capillary head exceeds the entry head. The separate lenses at 426 and 428 to 429 m in Figure 8 have the form of perched oil. The heterogeneous permeability run raises the unsaturated mean only to 0.05 because the digitized field resolves layers about a meter thick, while beds a few centimeters thick are averaged out at 0.2 m cells.</li>
+<li><strong>Capillary barriers.</strong> Finer layers have a higher entry pressure. By Miller-Miller scaling [5.1.4], a layer ten times less permeable has α lower by <span class="m">\sqrt{10} \approx 3.2</span>, so its entry head <span class="m">1/\alpha</span> rises from about 0.16 m to about 0.5 m. Oil perches above such a layer until its capillary head exceeds the entry head. The separate lenses at 426 and 428 to 429 m in Figure 9 have the form of perched oil. The heterogeneous permeability run raises the unsaturated mean only to 0.05 because the digitized field resolves layers about a meter thick, while beds a few centimeters thick are averaged out at 0.2 m cells.</li>
 <li><strong>Retention curve shape.</strong> The fitted n<sub>vG</sub> = 3.12 describes a well-sorted sand whose relative permeability falls steeply with saturation. A broader pore size distribution (lower n<sub>vG</sub>) holds more liquid at a given capillary head, and the sensitivity analysis ranks n<sub>vG</sub> fourth.</li>
 </ul>
 
 <h4>The lens is too concentrated</h4>
-<p>The base model holds the water table fixed, so oil collects in one band where its pressure head balances the capillary relation [2.4.4] and reaches high saturation (0.77 at 0.1 m cells). A water table that rises and falls redistributes the oil over the band it moves through, and where water returns the Land model[[cite:L68]] [5.1.2] traps part of it below the water table. The entrapment and fluctuation runs show this trade-off: the column grows to 0.75 to 0.86 m while the peak falls to 0.37 to 0.62, the direction reported for the USGS hysteresis simulations[[cite:E93]]. Oil observed below 423 m in Figure 8 is consistent with past water table positions lower than the present one.</p>
+<p>The base model holds the water table fixed, so oil collects in one band where its pressure head balances the capillary relation [2.4.4] and reaches high saturation (0.77 at 0.1 m cells). A water table that rises and falls redistributes the oil over the band it moves through, and where water returns the Land model[[cite:L68]] [5.1.2] traps part of it below the water table. The entrapment and fluctuation runs show this trade-off: the column grows to 0.75 to 0.86 m while the peak falls to 0.37 to 0.62, the direction reported for the USGS hysteresis simulations[[cite:E93]]. Oil observed below 423 m in Figure 9 is consistent with past water table positions lower than the present one.</p>
 
 <h4>The column is too short</h4>
 <p>For a lens of length L the column at its center scales with the volume per unit width [C.9]:</p>

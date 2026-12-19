@@ -691,8 +691,9 @@ const CALC = {
 // solver functions on the main thread too, so the test cases call the same code as the worker
 { const sc = document.createElement('script'); sc.textContent = $('solverSrc').textContent; document.head.appendChild(sc); }
 
-const APP_VERSION = 'v1.42.0, 2026-12-18';
+const APP_VERSION = 'v1.43.0, 2026-12-18';
 const REVISIONS = [
+  ['v1.43.0','2026-12-18','Added: the two heterogeneous USGS simulations in Panel 4 digitized. Borehole 015 profiles laid out like Panel 4, one panel per run, for this model and the USGS runs (Documentation Section 9.4), with the fitted and unfitted runs separated. Changed: Memo animations stacked at the right.'],
   ['v1.42.0','2026-12-18','Added: All processes animation (calibrated, all four processes). Saved results: a built-in list that has been run shows its results and a download link without running it. Borehole 015 RMS error (calibration standard) and wells with oil (validation) columns in the calibration runs table, sortable, best run highlighted. Panel 1 comparison table (Documentation Section 9.5).'],
   ['v1.41.1','2026-12-18','Added: Calibrated, all processes list in the calibration runs. Removed: the three pre-calibration animations.'],
   ['v1.41.0','2026-12-18','Changed: the defaults are the calibrated case study (residual oil on, k 1.4 × 10⁻¹² m², μo 8 mPa·s, Sor 0.05, tag C), and the page opens on the calibrated run (Fine grid). Precomputed animations, Memo results, borehole 015 and six-well figures are the calibrated runs. Download summary is unavailable while a batch runs. Cancel and Stop are red while a run is active. The sensitivity cache stays valid for the settings it was computed at (the pre-calibration defaults).'],
