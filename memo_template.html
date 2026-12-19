@@ -80,13 +80,13 @@ h2{clear:none}
 <h2 id="letter">Cover letter</h2>
 <div class="letter">
 <p>Dear Reviewer,</p>
-<p>I am submitting the LNAPL Spill Simulator, a two-dimensional oil and water flow model that runs in a web browser, evaluated against the 1979 crude oil spill near Bemidji, Minnesota. Calibrated with residual oil, the model matches the oil column, peak and unsaturated-zone oil at borehole 015, but its oil body is narrower than observed across the six cored wells. The code was written with AI assistance. It passes the <a href="docs.html#verification">verification checks</a> but has not been independently reviewed.</p>
+<p>I am submitting the LNAPL Spill Simulator, a two-dimensional oil and water flow model that runs in any web browser with no installation. Any light oil spill can be modeled by entering its soil, fluid, spill and water table properties. This memo tests it against the 1979 crude oil spill near Bemidji, Minnesota. Calibrated with residual oil, the model matches the oil column, peak and unsaturated-zone oil at borehole 015, but its oil body is narrower than observed across the six cored wells. The code was written with AI assistance. It passes the <a href="docs.html#verification">verification checks</a> but has not been independently reviewed.</p>
 <p>Victor Slagle</p>
 </div>
 
 <h2 id="attachments">Attachments</h2>
 <p><strong>A. Figures and tables.</strong> A1 oil saturation over 10 years and A2 borehole 015 profiles are in Results. A3 the six cored wells and A4 the verification checks are in <a href="docs.html#calibration-validation">Documentation Section 7</a>.</p>
-<p><strong>B. Software.</strong> The repository at <a href="https://github.com/victorslagle/lnapl-spill-simulator" target="_blank" rel="noopener">github.com/victorslagle/lnapl-spill-simulator</a>, release v1.45.1, also submitted as a zip. Main contents:</p>
+<p><strong>B. Software.</strong> The repository at <a href="https://github.com/victorslagle/lnapl-spill-simulator" target="_blank" rel="noopener">github.com/victorslagle/lnapl-spill-simulator</a>, release v1.45.2, also submitted as a zip. Main contents:</p>
 <ul class="files">
 <li><code>index.html</code> the simulator (open in a browser), <code>docs.html</code> the documentation, <code>memo.html</code> this memo, <code>solver_core.js</code> the solver</li>
 <li><code>data/</code>, <code>figures/</code>, <code>animations/</code> digitized USGS panels, calibration and validation runs, figures and GIFs</li>
@@ -102,7 +102,7 @@ h2{clear:none}
 <figure><img src="assets/usgs_panel4_profiles.jpg" alt="USGS Panel 4, borehole 015 profiles"><figcaption>4 Borehole 015 profiles</figcaption></figure>
 </div><div class="cap">USGS poster Panels 1 to 4, the data for this study. Panel 1 is used for validation, Panels 2 and 3 for the inputs, Panel 4 for the calibration target and the published benchmark.</div></figure>
 <p>In 1979 a crude oil pipeline ruptured near Bemidji, Minnesota, spraying about 1.7 million liters of light crude oil. About 75% was recovered at the surface. The rest infiltrated about 6 m of glacial outwash sand and spread at the water table. About 10 years later the USGS cored a transect through the north oil pool (Panels 1 to 4, right). A published two-dimensional simulation reproduced the oil at the water table but not the oil retained above it (Essaid et al., 1993).</p>
-<p>This memo asks which physical processes explain the observed oil distribution over the first 10 years. Remediation, dissolution and biodegradation are excluded.</p>
+<p>This memo asks which physical processes explain the observed oil distribution over the first 10 years. Bemidji is the test case: the simulator itself is general, with the site entered as parameters. Remediation, dissolution and biodegradation are excluded.</p>
 
 <h2 id="method">Method</h2>
 <figure class="mside ibox"><table>
@@ -155,7 +155,7 @@ h2{clear:none}
 <li><strong>Weathering does not explain it.</strong> Dissolution and biodegradation remove oil at the site (Essaid et al., 2011), which would widen the gap above the water table. <a href="docs.html#divergence">Departures from the observations</a>.</li>
 </ol>
 <h3 id="further">Further work</h3>
-<p>Residual oil that forms on drainage. Thin fine layers and a sloped ground surface. Sensitivity analysis around the calibrated and the measured USGS parameters. Calibration against all six wells with the spill footprint as a parameter. A published oil viscosity and water table record. Interface improvements are tracked as <a href="https://github.com/victorslagle/lnapl-spill-simulator/issues" target="_blank" rel="noopener">GitHub issues</a>.</p>
+<p>The simulator already models other LNAPL spills, such as gasoline, diesel or other crude oils, by changing its inputs. The structure is built to take more physics: each added process is a switch on the same solver. Next steps for this case: residual oil that forms on drainage. Thin fine layers. Sensitivity analysis around the calibrated and the measured USGS parameters. Calibration against all six wells with the spill footprint as a parameter. A published oil viscosity and water table record. For other sites and questions: dissolution and transport of the dissolved plume, weathering and biodegradation, a sloped surface, recharge and pumping, and recovery wells for remediation design. Interface improvements are tracked as <a href="https://github.com/victorslagle/lnapl-spill-simulator/issues" target="_blank" rel="noopener">GitHub issues</a>.</p>
 <p class="plan">References are numbered as in the <a href="docs.html#references">Documentation</a>. Hover a number for the full reference.</p>
 </main>
 <script>
