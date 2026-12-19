@@ -103,7 +103,7 @@ figure:has(> .fsbtn) > h2,[data-livefs] > h2{padding-right:40px}
 <header style="display:flex;flex-wrap:wrap;gap:8px 20px;align-items:baseline;justify-content:space-between">
   <div>
     <h1>LNAPL Spill Simulator</h1>
-<p class="revdate"><em>Last revised 18 December 2026, v1.43.0</em></p>
+<p class="revdate"><em>Last revised 18 December 2026, v1.43.1</em></p>
     <p class="sub">Light nonaqueous phase liquid (LNAPL) infiltration and spreading in a 2D vertical cross-section, oil and water flowing with air at atmospheric pressure, solved in your browser. Shading = oil saturation. Defaults are the Bemidji, Minnesota case study.</p>
   </div>
 
@@ -1379,8 +1379,9 @@ const CALC = {
 // solver functions on the main thread too, so the test cases call the same code as the worker
 { const sc = document.createElement('script'); sc.textContent = $('solverSrc').textContent; document.head.appendChild(sc); }
 
-const APP_VERSION = 'v1.43.0, 2026-12-18';
+const APP_VERSION = 'v1.43.1, 2026-12-18';
 const REVISIONS = [
+  ['v1.43.1','2026-12-18','Changed: Memo uses the full page width, animations in a 2 × 2 grid at the right, borehole 015 figures side by side under a title per figure (1993 USGS simulations, this model).'],
   ['v1.43.0','2026-12-18','Added: the two heterogeneous USGS simulations in Panel 4 digitized. Borehole 015 profiles laid out like Panel 4, one panel per run, for this model and the USGS runs (Documentation Section 9.4), with the fitted and unfitted runs separated. Changed: Memo animations stacked at the right.'],
   ['v1.42.0','2026-12-18','Added: All processes animation (calibrated, all four processes). Saved results: a built-in list that has been run shows its results and a download link without running it. Borehole 015 RMS error (calibration standard) and wells with oil (validation) columns in the calibration runs table, sortable, best run highlighted. Panel 1 comparison table (Documentation Section 9.5).'],
   ['v1.41.1','2026-12-18','Added: Calibrated, all processes list in the calibration runs. Removed: the three pre-calibration animations.'],

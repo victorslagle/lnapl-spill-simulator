@@ -45,7 +45,10 @@ figcaption em{color:var(--ink)}
 ol.refs{font-size:15px}
 @media print{.ainote{break-inside:avoid}main{max-width:none}}
 .plan{color:var(--muted);font-style:italic}
-.gifstack{float:right;clear:right;width:340px;margin:0 0 12px 24px}.gifstack .mside{float:none;width:auto;margin:0 0 10px}
+.gifstack{float:right;clear:right;width:min(640px,52%);margin:0 0 12px 24px;display:grid;grid-template-columns:1fr 1fr;gap:10px}.gifstack .mside{float:none;width:auto;margin:0}
+.profrow{clear:both;display:grid;grid-template-columns:1230fr 1500fr;gap:16px;align-items:start;margin:14px 0}.profrow figure{margin:0}.profrow img{width:100%;height:auto}.profrow figcaption{font-size:14px;margin-top:4px}
+@media(max-width:860px){.profrow{grid-template-columns:1fr}}
+@media(min-width:1100px){main .docgrid{grid-template-columns:240px minmax(0,1500px)}}
 figure.wide{margin:12px 0;clear:none;display:flow-root;overflow:hidden}figure.wide img{width:100%;height:auto}figure.wide figcaption{font-size:14px;margin-top:4px}
 @media(max-width:860px){.gifstack{float:none;width:auto;margin:12px 0}}
 .evorow{clear:both;display:grid;grid-template-columns:1fr 1fr;gap:12px;align-items:start;margin:12px 0}
@@ -132,7 +135,7 @@ figure:has(> .fsbtn) > h2,[data-livefs] > h2{padding-right:40px}
 <div id="page">
 <main><div class="docgrid"><aside class="toc" aria-label="Contents"><details open><summary class="toch">Contents</summary><ul><li><a href="#letter">Cover letter</a></li><li><a href="#attachments">Attachments</a></li><li><a href="#introduction">Introduction</a></li><li><a href="#method">Method</a></li><li><a href="#results">Results</a></li><li><a href="#discussion">Discussion and conclusions</a></li></ul></details></aside><div class="doccontent">
 <h1>LNAPL Spill Simulator: Technical Memorandum</h1>
-<p class="revdate"><em>Last revised 18 December 2026, v1.43.0</em></p>
+<p class="revdate"><em>Last revised 18 December 2026, v1.43.1</em></p>
 <div class="ainote" role="note"><strong>AI-assisted code, validation in progress.</strong> This simulator and its documentation were written with AI assistance (Claude, Anthropic) and reviewed by the author, Victor Slagle. The verification checks pass, but the model has not been independently validated. Check results against independent calculations or field data before relying on them. <a href="docs.html#verification">Verification status</a>.</div>
 <dl class="memohead">
 <dt>To</dt><dd>Reviewer</dd>
@@ -149,8 +152,8 @@ figure:has(> .fsbtn) > h2,[data-livefs] > h2{padding-right:40px}
 </div>
 
 <h2 id="attachments">Attachments</h2>
-<p><strong>A. Figures and tables.</strong> A1 oil saturation over 10 years beside the observed section, A2 borehole 015 profile, A3 the six cored wells, A4 sensitivity ranking, A5 verification and validation checks. A1 is in the Results section below, A2 to A5 in <a href="docs.html#calibration-validation">Documentation Section 9</a>.</p>
-<p><strong>B. Software.</strong> The repository at <a href="https://github.com/victorslagle/lnapl-spill-simulator" target="_blank" rel="noopener">github.com/victorslagle/lnapl-spill-simulator</a>, release v1.38.0, also submitted as a zip. Main contents:</p>
+<p><strong>A. Figures and tables.</strong> A1 oil saturation over 10 years for the four calibrated runs, A2 borehole 015 profiles beside the 1993 USGS simulations, A3 the six cored wells, A4 sensitivity ranking, A5 verification and validation checks. A1 is in the Results section below, A2 to A5 in <a href="docs.html#calibration-validation">Documentation Section 9</a>.</p>
+<p><strong>B. Software.</strong> The repository at <a href="https://github.com/victorslagle/lnapl-spill-simulator" target="_blank" rel="noopener">github.com/victorslagle/lnapl-spill-simulator</a>, release v1.43.1, also submitted as a zip. Main contents:</p>
 <ul class="files">
 <li><code>index.html</code> the simulator (open in a browser), with <code>docs.html</code> and this memo
   <ul><li><code>solver_core.js</code> the solver, run in a background worker of the page</li></ul></li>
@@ -196,15 +199,13 @@ figure:has(> .fsbtn) > h2,[data-livefs] > h2{padding-right:40px}
 
 <h2 id="results">Results</h2>
 <div class="gifstack">
-<figure class="mside"><img src="assets/usgs_panel1_oil_section.jpg" alt="USGS observed oil saturation cross-section"><figcaption><em>Figure 1: Observed, 10 Years (Panel 1).</em></figcaption></figure>
-<figure class="mside"><img data-sync src="data:image/gif;base64,R0lGODlhAQABAAAAACw=" data-src="animations/bemidji_calibrated.gif" width="588" height="569" alt="Calibrated model oil saturation over 10 years"><figcaption><em>Figure 2:</em> Calibrated model: uniform sand, residual oil, steady water table.</figcaption></figure>
-<figure class="mside"><img data-sync src="data:image/gif;base64,R0lGODlhAQABAAAAACw=" data-src="animations/bemidji_calibrated_het.gif" width="588" height="584" alt="Calibrated model with heterogeneous permeability, oil saturation over 10 years"><figcaption><em>Figure 3:</em> + heterogeneous permeability (Panel 2 field).</figcaption></figure>
-<figure class="mside"><img data-sync src="data:image/gif;base64,R0lGODlhAQABAAAAACw=" data-src="animations/bemidji_calibrated_ef.gif" width="588" height="584" alt="Calibrated model with oil entrapment and water table fluctuation, oil saturation over 10 years"><figcaption><em>Figure 4:</em> + oil entrapment and a fluctuating water table.</figcaption></figure>
-<figure class="mside"><img data-sync src="data:image/gif;base64,R0lGODlhAQABAAAAACw=" data-src="animations/bemidji_calibrated_all.gif" width="588" height="584" alt="Calibrated model with all processes, oil saturation over 10 years"><figcaption><em>Figure 5:</em> All processes.</figcaption></figure>
+<figure class="mside"><img data-sync src="data:image/gif;base64,R0lGODlhAQABAAAAACw=" data-src="animations/bemidji_calibrated.gif" width="588" height="569" alt="Calibrated model oil saturation over 10 years"><figcaption><em>Figure 1:</em> Calibrated model: uniform sand, residual oil, steady water table.</figcaption></figure>
+<figure class="mside"><img data-sync src="data:image/gif;base64,R0lGODlhAQABAAAAACw=" data-src="animations/bemidji_calibrated_het.gif" width="588" height="584" alt="Calibrated model with heterogeneous permeability, oil saturation over 10 years"><figcaption><em>Figure 2:</em> + heterogeneous permeability (Panel 2 field).</figcaption></figure>
+<figure class="mside"><img data-sync src="data:image/gif;base64,R0lGODlhAQABAAAAACw=" data-src="animations/bemidji_calibrated_ef.gif" width="588" height="584" alt="Calibrated model with oil entrapment and water table fluctuation, oil saturation over 10 years"><figcaption><em>Figure 3:</em> + oil entrapment and a fluctuating water table.</figcaption></figure>
+<figure class="mside"><img data-sync src="data:image/gif;base64,R0lGODlhAQABAAAAACw=" data-src="animations/bemidji_calibrated_all.gif" width="588" height="584" alt="Calibrated model with all processes, oil saturation over 10 years"><figcaption><em>Figure 4:</em> All processes.</figcaption></figure>
 </div>
-<p>The calibrated model, then one added process at a time. The animations at right run from 1 day to 10 years on the same frame times.</p>
-<figure class="wide"><img src="figures/fig_profile_015.png" alt="Oil saturation profiles at borehole 015: the four calibrated runs and the observed profile"><figcaption><em>Figure 6: Borehole 015 at 10 Years, the Calibration Standard.</em> Calibrated runs (blue), observed profile (orange, and gray outline in each panel). Same layout and scale as USGS Panel 4<sup class="cite"><a href="docs.html#ref-4" data-ref="[4] Herkelrath, W.N., Essaid, H.I., and Dillard, L.A. (1998). Estimating Multiphase Hydraulic Properties at a Crude-Oil Spill Site. USGS poster, Panels 1 to 4, web version." aria-label="Reference 4: Herkelrath, W.N., Essaid, H.I., and Dillard, L.A. (1998). Estimating Multiphase Hydraulic Properties at a Crude-Oil Spill Site. USGS poster, Panels 1 to 4, web version.">4</a></sup>.</figcaption></figure>
-<figure class="wide"><img src="figures/fig_profile_015_usgs.png" alt="The three USGS simulations at borehole 015, redrawn"><figcaption><em>Figure 7: USGS Simulations at Borehole 015 (Panel 4, digitized).</em> Essaid et al. (1993)<sup class="cite"><a href="docs.html#ref-5" data-ref="[5] Essaid, H.I., Herkelrath, W.N., and Hess, K.M. (1993). Simulation of fluid distributions observed at a crude oil spill site incorporating hysteresis, oil entrapment, and spatial variability of hydraulic properties. Water Resources Research, 29(6), 1753-1770. https://doi.org/10.1029/93WR00370" aria-label="Reference 5: Essaid, H.I., Herkelrath, W.N., and Hess, K.M. (1993). Simulation of fluid distributions observed at a crude oil spill site incorporating hysteresis, oil entrapment, and spatial variability of hydraulic properties. Water Resources Research, 29(6), 1753-1770. https://doi.org/10.1029/93WR00370">5</a></sup>.</figcaption></figure>
+<p>The calibrated model, then one added process at a time. The animations run from 1 day to 10 years on the same frame times.</p>
+
 
 
 <ul>
@@ -217,6 +218,11 @@ figure:has(> .fsbtn) > h2,[data-livefs] > h2{padding-right:40px}
 <li><strong>All six wells.</strong> Observed oil reaches every well, from x = 11 m to 74 m. Every calibrated run holds the oil at wells 016 and 015, inside the 30 to 52 m spill footprint. <a href="docs.html#panel1table">Panel 1 comparison</a>.</li>
 <li><strong>Sensitivity.</strong> Permeability, spill volume and oil viscosity rank first, each changing at least one result by 80 to 120%. The retention curve shape follows at 53%. <a href="docs.html#sensitivity">Sensitivity</a>.</li>
 </ul>
+<div class="profrow">
+<figure class="pf usgs"><img src="figures/fig_profile_015_usgs.png" alt="The three USGS simulations at borehole 015, redrawn"><figcaption><em>Figure 5: 1993 USGS Simulations at Borehole 015.</em> Digitized from Panel 4 (Essaid et al., 1993)<sup class="cite"><a href="docs.html#ref-5" data-ref="[5] Essaid, H.I., Herkelrath, W.N., and Hess, K.M. (1993). Simulation of fluid distributions observed at a crude oil spill site incorporating hysteresis, oil entrapment, and spatial variability of hydraulic properties. Water Resources Research, 29(6), 1753-1770. https://doi.org/10.1029/93WR00370" aria-label="Reference 5: Essaid, H.I., Herkelrath, W.N., and Hess, K.M. (1993). Simulation of fluid distributions observed at a crude oil spill site incorporating hysteresis, oil entrapment, and spatial variability of hydraulic properties. Water Resources Research, 29(6), 1753-1770. https://doi.org/10.1029/93WR00370">5</a></sup>.</figcaption></figure>
+<figure class="pf ours"><img src="figures/fig_profile_015.png" alt="Oil saturation profiles at borehole 015: the four calibrated runs and the observed profile"><figcaption><em>Figure 6: Borehole 015 at 10 Years, the Calibration Standard.</em> This model's calibrated runs (blue) and the observed profile (orange, and gray outline in each panel), laid out like Panel 4.</figcaption></figure>
+</div>
+
 
 <h2 id="discussion">Discussion and conclusions</h2>
 <p>The misfits follow from the model's assumptions, not from the numerics. <a href="docs.html#divergence">Full discussion</a>.</p>

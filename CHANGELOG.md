@@ -2,6 +2,10 @@
 
 All notable changes to the LNAPL Spill Simulator. Versions follow semantic versioning (MAJOR.MINOR.PATCH): MINOR for new features and model changes, PATCH for fixes. Each version from v1.29.0 on has a git tag and a GitHub release.
 
+## v1.43.1 (2026-12-18)
+
+Changed: Memo uses the full page width, animations in a 2 × 2 grid at the right, borehole 015 figures side by side under a title per figure (1993 USGS simulations, this model).
+
 ## v1.43.0 (2026-12-18)
 
 Added: the two heterogeneous USGS simulations in Panel 4 digitized. Borehole 015 profiles laid out like Panel 4, one panel per run, for this model and the USGS runs (Documentation Section 9.4), with the fitted and unfitted runs separated. Changed: Memo animations stacked at the right.
