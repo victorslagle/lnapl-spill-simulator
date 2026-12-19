@@ -52,6 +52,7 @@ figcaption em{color:var(--ink)}
 figcaption em{color:var(--ink)}
 .p1t td.yes{font-weight:600}.p1t td.no{color:var(--muted,#5F5E5A)}.p1t .grp td{font-weight:bold;background:var(--panel);font-size:13.5px}.p1t .best td{background:rgba(0,158,115,.14)}.p1t .obs td{font-style:italic}.p1t td:not(:first-child),.p1t th:not(:first-child){text-align:right}
 .tnote{font-size:14px;color:var(--muted)}
+.worked{margin:10px 0 16px;border:1px solid var(--line);border-radius:6px;padding:6px 14px;background:var(--panel)}.worked>summary{cursor:pointer;font-weight:600;padding:4px 0}
 table .grp td{font-weight:bold;background:var(--panel);font-size:13.5px}table tr.best td{background:rgba(0,158,115,.14)}
 
 sup.cite{font-size:0.72em;line-height:0;vertical-align:super;margin-left:1px}
@@ -612,7 +613,7 @@ figure:has(> .fsbtn) > h2,[data-livefs] > h2{padding-right:40px}
 <h3 id="verification">7.5 Verification and grid resolution</h3>
 <p><strong>Verification</strong> asks whether the code solves [2.2.5] to [2.3.6] correctly. <strong>Validation</strong> asks whether those equations describe the site.</p>
 <h4>Hand calculations from first principles</h4>
-<p>Each check names the assumption it rests on, works the number by hand with units, and compares it with the model (10-year run, 50 × 50 cells). The worked calculations are in <code>bemidji_lnapl.py</code>. H4 differs by 13% because the 0.2 m cells are as tall as the capillary fringe. </p>
+<p>Each check names the assumption it rests on, works the number by hand with units, and compares it with the model. Model values are from the 10-year base model run before calibration (50 × 50 cells, k = 2.8 × 10<sup>−12</sup> m², μ<sub>o</sub> = 5 mPa·s), the run the checks were built on. They test the code, so they hold for any parameter set.</p>
 <div class="scroll"><table class="stack"><thead><tr><th>Check</th><th>Assumption tested</th><th>Hand</th><th>Model</th><th>Difference</th></tr></thead><tbody>
 <tr><td>H1 Hydrostatic start</td><td>No flow, water table on gradient</td><td>3.2983 m</td><td>3.2983 m</td><td>0</td></tr>
 <tr><td>H2 Darcy flux</td><td>Saturated Darcy, uniform k</td><td>4.670 × 10<sup>−8</sup> m/s</td><td>4.670 × 10<sup>−8</sup> m/s</td><td>1.6 × 10<sup>−14</sup></td></tr>
@@ -624,6 +625,34 @@ figure:has(> .fsbtn) > h2,[data-livefs] > h2{padding-right:40px}
 <tr><td>H8 Displacement front</td><td>Buckley-Leverett</td><td>5.000 m</td><td>5.125 m</td><td>2.5%</td></tr>
 <tr><td>H9 Lens size</td><td>Volume conservation</td><td>31.7 m equivalent</td><td>52 m, 61% shape</td><td>consistent</td></tr>
 </tbody></table></div>
+<details class="worked"><summary>Worked calculations, H1 to H9 (assumptions, hand calculation with units, model value)</summary>
+<p><strong>H1. Hydrostatic start</strong> (no flow, water table on the regional gradient, [2.3.5], [2.3.6]). At the bottom-left cell center, x = 1 m and z = 420.1 m:</p>
+<div class="eq md">\psi_w = h_0 - i\,x - z = 423.4\ \text{m} - (0.0017)(1\ \text{m}) - 420.1\ \text{m} = 3.2983\ \text{m} \tag*{[C.1]}</div>
+<p>Units: m − (m/m)(m) − m = m. Model: 3.2983 m, identical.</p>
+<p><strong>H2. Darcy flux below the water table</strong> (saturated, uniform k, [2.2.1], [2.2.2], [2.2.3]):</p>
+<div class="eq md">K = \frac{k\,\rho_w\,g}{\mu_w} = \frac{(2.8\times10^{-12}\ \text{m}^2)(1000\ \text{kg/m}^3)(9.81\ \text{m/s}^2)}{1.0\times10^{-3}\ \text{Pa}\cdot\text{s}} = 2.747\times10^{-5}\ \text{m/s} \tag*{[C.2]}</div>
+<div class="eq md">q = K\,i = (2.747\times10^{-5}\ \text{m/s})(0.0017) = 4.670\times10^{-8}\ \text{m/s} \tag*{[C.3]}</div>
+<p>Units: m²·(kg/m³)·(m/s²)/(Pa·s) = m/s, since Pa = kg/(m·s²). The flux is 4.03 mm/d. Model (V1): 4.670 × 10<sup>−8</sup> m/s, relative error 1.6 × 10<sup>−14</sup>.</p>
+<p><strong>H3. Water saturation above the water table</strong> (static capillary equilibrium, van Genuchten [2.4.4], [2.4.5], S<sub>wr</sub> = 0). At z = 0.502 m above the water table the capillary head is ψ<sub>C</sub> = −ψ<sub>w</sub> = 0.502 m, with m = 1 − 1/n<sub>vG</sub> = 0.6795:</p>
+<div class="eq md">S_w = \left[1 + (\alpha\,\psi_C)^{n_{vG}}\right]^{-m} = \left[1 + \left((6.26\ \text{m}^{-1})(0.502\ \text{m})\right)^{3.12}\right]^{-0.6795} = \left[1 + 35.5\right]^{-0.6795} = 0.0867 \tag*{[C.4]}</div>
+<p>Units: αψ<sub>C</sub> is dimensionless. Model: 0.0867, identical.</p>
+<p><strong>H4. Capillary fringe height</strong> (same assumptions). Setting S<sub>w</sub> = 0.5 in [C.4] and solving for ψ<sub>C</sub>:</p>
+<div class="eq md">\psi_{C,50} = \frac{1}{\alpha}\left(2^{1/m} - 1\right)^{1/n_{vG}} = \frac{1}{6.26\ \text{m}^{-1}}\left(2^{1.4717} - 1\right)^{0.3205} = \frac{1.773^{0.3205}}{6.26\ \text{m}^{-1}} = 0.192\ \text{m} \tag*{[C.5]}</div>
+<p>Model: 0.218 m, read by linear interpolation between cell centers 0.2 m apart. The 0.026 m (13%) difference is a grid effect: the cells are as tall as the fringe. It is the same resolution limit found in the grid study below, where halving dz changes peak oil saturation by about 10%.</p>
+<p><strong>H5. All spilled oil infiltrates</strong> (assumption that no oil ponds or runs off). Compare the spill flux with the oil-saturated conductivity:</p>
+<div class="eq md">q_s = \frac{V_s}{W_s\,t_s} = \frac{8\ \text{m}^3/\text{m}}{(22\ \text{m})(10\ \text{d})} = 0.036\ \text{m/d} \tag*{[C.6]}</div>
+<div class="eq md">K_o = \frac{k\,\rho_o\,g}{\mu_o} = \frac{(2.8\times10^{-12})(850)(9.81)}{5.0\times10^{-3}}\ \text{m/s} = 0.40\ \text{m/d} \tag*{[C.7]}</div>
+<p>Units: (m³/m)/(m·d) = m/d. The ratio q<sub>s</sub>/K<sub>o</sub> = 0.09, so the sand can take the oil at under 10% of its oil capacity and no ponding is expected. Model: 8.000 m³/m entered.</p>
+<p><strong>H6. Oil mass</strong> (incompressible fluids, no-flow oil boundaries, [2.2.4], [2.3.4]). Oil in the domain must equal oil spilled:</p>
+<div class="eq md">n \sum_{\text{cells}} S_o\,\Delta x\,\Delta z = V_s = 8\ \text{m}^3/\text{m} \tag*{[C.8]}</div>
+<p>Model: 8.000011 m³/m, relative error 1.4 × 10<sup>−6</sup> (V3).</p>
+<p><strong>H7. Water mass</strong> (same assumptions, water may cross the side boundaries). The change in stored water must equal the net inflow through the sides. Model: storage change −4.38625 m³/m, net inflow −4.38624 m³/m, relative difference 1.5 × 10<sup>−6</sup>. The oil pushed 4.39 m³/m of water out through the sides. The other 3.61 m³/m of oil filled pore space that held air.</p>
+<p><strong>H8. Oil-water displacement front</strong> (Buckley-Leverett, capillarity negligible). The Welge tangent construction gives the front at 5.000 m. Model (V2, 200 cells of 0.05 m): 5.125 m, 2.5%, about two cells (Figure 11).</p>
+<p><strong>H9. Lens size consistency</strong> (order of magnitude). If the 8 m³/m sat in a lens as thick as the oil column at borehole 015, its length would be</p>
+<div class="eq md">L_{\text{eff}} = \frac{V_s}{n\int S_o\,dz} = \frac{8\ \text{m}^3/\text{m}}{(0.38)(0.664\ \text{m})} = 31.7\ \text{m} \tag*{[C.9]}</div>
+<p>Units: (m³/m)/m = m. The model lens is 52 m long, so its average thickness is 61% of the thickness at 015. A lens that thins toward its edges gives 50% (triangular) to 67% (parabolic), so the shape is consistent.</p>
+</details>
+
 <h4>Validation against the field data</h4>
 <p>The model is compared with borehole 015 (Panel 4, <a href="#borehole">Section 7.3</a>) and with the six cored wells (Panel 1, <a href="#wells">Section 7.4</a>). Before calibration the base model places the lens at the observed elevation, like the USGS uniform simulation, but holds too little oil above the water table. These differences test the assumptions (uniform properties, no hysteresis) rather than the code.</p>
 <h4>Automated checks</h4>
